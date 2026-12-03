@@ -701,7 +701,7 @@ def render_all(m: dict, ccfa: dict, derived: dict) -> None:
     header = (
         "% PROVISIONAL LAYOUT-TEST METRICS — DO NOT FINALIZE WITHOUT LIVE SUMMARY\n"
         if is_prov
-        else "% AUTO-GENERATED FROM LIVE PURE-ENTITIR MASTER SUMMARIES — DO NOT EDIT MANUALLY\n"
+        else "% AUTO-GENERATED FROM LIVE PURE-ENTITIR MASTER SUMMARIES -- DO NOT EDIT MANUALLY\n"
     )
     lines = [header]
     for k in sorted(macros.keys()):

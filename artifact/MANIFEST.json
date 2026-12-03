@@ -206,8 +206,8 @@
       "sha256": "5f98c77f06944696edf885ef951ef33f2adca9f49f192b02c11444f3c228b1d8"
     },
     "scripts/render_metrics_tex.py": {
-      "bytes": 61440,
-      "sha256": "4844d0b93d647ce84e6118e5551b9f145484770758f538f0dafe8f241de55c29"
+      "bytes": 61439,
+      "sha256": "1c9883ccd53f9a7801df4d0df91595f1a9fcdde563a36249fc3ef2d148bfb57f"
     },
     "scripts/reproduce_from_raw_trajectories.py": {
       "bytes": 15307,
