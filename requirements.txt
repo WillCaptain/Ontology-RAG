@@ -1,0 +1,11 @@
+# Optional neural dependencies ONLY needed for running live open-weights neural
+# retrieval on new/custom corpora via `artifact/scripts/run_standalone_light_demo.py`
+# or rebuilding dense BGE vectors via `build_multihop_corpus_graph.py`.
+#
+# Note: `./reproduce.sh`, `verify_paper_tables.py`, `reproduce_zero_llm_graphs.py`,
+# `reproduce_from_raw_trajectories.py`, and `render_metrics_tex.py` require ZERO
+# external packages beyond standard Python 3.9+.
+numpy>=1.24.0
+torch>=2.1.0
+transformers>=4.38.0
+sentencepiece>=0.1.99

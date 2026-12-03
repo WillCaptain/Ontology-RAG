@@ -35,6 +35,7 @@ import os
 import queue
 import random
 import re
+import shutil
 import socket
 import statistics
 import string
@@ -45,7 +46,9 @@ import time
 import urllib.request
 from pathlib import Path
 
-BASE_DIR = Path(os.environ.get("PURE_ONTOLOGY_DIR", "/var/tmp/pure-ontology-3000"))
+JAVA_BIN = os.environ.get("JAVA_BIN") or shutil.which("java") or "java"
+JAVAC_BIN = os.environ.get("JAVAC_BIN") or shutil.which("javac") or "javac"
+BASE_DIR = Path(os.environ.get("PURE_ONTOLOGY_DIR") or os.environ.get("ENTITIR_HOME") or Path(__file__).resolve().parents[1])
 sys.path.insert(0, str(BASE_DIR))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
@@ -100,7 +103,7 @@ class FastJvm:
         for p in self.ports:
             proc = subprocess.Popen(
                 [
-                    "/opt/jdk/current/bin/java",
+                    JAVA_BIN,
                     "-Xms256m",
                     f"-Xmx{self.xmx}",
                     "-XX:+UseG1GC",
@@ -834,16 +837,17 @@ def run_phase_e4_scale_and_bge(wiki_meta: dict) -> dict:
         f"{BASE_DIR}/entitir-unpacked/BOOT-INF/classes:"
         f"{BASE_DIR}/entitir-unpacked/BOOT-INF/lib/*"
     )
-    subprocess.run(["/opt/jdk/current/bin/javac", "-cp", cp, str(java_path)], check=True, timeout=60)
+    subprocess.run([JAVAC_BIN, "-cp", cp, str(java_path)], check=True, timeout=60)
 
-    spine_path = Path("/var/lib/entitir-server/data/worlds/musique-subject-v5/snapshot.json")
-    sqlite_db = Path("/var/lib/entitir-server/data/worlds/musique-subject-v5/data.db")
+    worlds_root = Path(os.environ.get("ENTITIR_WORLDS_DIR", f"{BASE_DIR}/all-worlds"))
+    spine_path = Path(os.environ.get("MUSIQUE_SPINE_JSON", str(worlds_root / "musique-subject-v5/snapshot.json")))
+    sqlite_db = Path(os.environ.get("MUSIQUE_SQLITE_DB", str(worlds_root / "musique-subject-v5/data.db")))
 
     raw_pg_out = BASE_DIR / "tmp_pg_scale_raw.json"
     try:
         subprocess.run(
             [
-                "/opt/jdk/current/bin/java",
+                JAVA_BIN,
                 "-Xms512m",
                 "-Xmx3072m",
                 "-cp",

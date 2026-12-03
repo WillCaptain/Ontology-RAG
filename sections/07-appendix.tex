@@ -5,7 +5,7 @@
 \subsection{Entitir \texttt{OntologyWorld} Runtime, Storage Backends, and Evaluation Protocols}
 All four benchmark worlds (\textbf{793,490} tuples across \texttt{musique-subject-v5}, \texttt{2wikimultihopqa-subject-v4}, \texttt{hotpotqa-subject-v4}, and \texttt{multihop-subject-v4}) run inside Entitir's \texttt{OntologyWorld} over the 12-definition schema (\texttt{spine\_v3\_subject\_definitions.json}). Entitir's \texttt{EntitirRepository} supports both \textbf{\texttt{SQLiteRepository}} (FTS5, B-tree FK indexes, and batched 400-ID \texttt{IN (...)} hydration via \texttt{LazySetValue.warmSingleFkCache} on our 8-vCPU Xeon Platinum 8369B server) and \textbf{\texttt{PostgreSQLRepository}} (GIN \texttt{to\_tsvector} and \texttt{pgvector} \texttt{<=>} HNSW pushdown, benchmarked to $100{,}000$ chunks in Table~7 Panel~C).
 
-Dense embeddings run via local loopback HTTP (\texttt{BAAI/bge-base-en-v1.5}, 109M, 768d, \textbf{\BgePassPerSec~passages/s} unbatched CPU HTTP), and \texttt{VirtualSet.rerank} uses \texttt{BAAI/bge-reranker-v2-m3} (568M, ONNX int8). Heavy Mode ($B \le 5$ rounds) and Controlled Single-Turn Fixed-Top-5 Reader QA (0 rounds) use \texttt{deepseek-v4.1-flash-1017} at temperature $0.0$ (\texttt{thinking: disabled} for Reader QA):
+Dense embeddings run via local loopback HTTP (\texttt{BAAI/bge-base-en-v1.5}, 109M, 768d, \textbf{\BgePassPerSec~passages/s} unbatched CPU HTTP), and \texttt{VirtualSet.rerank} uses \texttt{BAAI/bge-reranker-v2-m3} (568M, ONNX int8). Heavy Mode ($B \le 5$ rounds, thinking enabled) and Controlled Single-Turn Fixed-Top-5 Reader QA / E3 non-thinking flat-agent baseline use \texttt{deepseek-v4.1-flash-1017} at temperature $0.0$ (\texttt{thinking: disabled} for Reader QA and E3; OpenAI-compatible API endpoint):
 \begin{itemize}
   \item \textbf{MuSiQue, 2WikiMultiHopQA, and HotpotQA ($N = 3{,}000$ Light; $2{,}850$ held-out; $1{,}000$ Heavy):} Uses the official \texttt{OSU-NLP-Group/HippoRAG} \texttt{get\_gold\_docs} mapping, \texttt{Recall@2/5/10}, \texttt{AllGold@5}, and normalized SQuAD/HippoRAG EM/F1 with two-sided 10,000-resample paired bootstrap $p$-values. Weights in \mainlstref\ were calibrated once on the leading $50$ queries per dataset ($150$ total), leaving $2{,}850$ held-out Wikipedia queries and all $2{,}255$ MultiHop-RAG queries untouched.
   \item \textbf{MultiHop-RAG ($N = 2{,}255$ full set + $n = 300$ slice):} Evaluates both published chunk-overlap \texttt{Hits@4/10} and 100\% verbatim substring containment (\texttt{StrictFact@4/10}) within the gold article title, plus \texttt{AllDocs@10}, \texttt{AllFacts@10}, \texttt{MAP@10}, and \texttt{AvgUniqDocs@4}.
@@ -60,7 +60,7 @@ Pure-Entitir \texttt{VirtualSet} Pipeline & Hits@4 & SF@4 & AD@10 & Hits@4 & SF@
 \bottomrule
 \end{tabular}%
 }
-\vspace{1.5pt}\par\noindent{\footnotesize On the deterministic $n{=}300$ stratified subset (\texttt{seed=42}), \texttt{Light Mode} scores \MHLightSFfour\% \texttt{SF@4} (\MHLightSFten\% \texttt{SF@10}, \MHLightADten\% \texttt{AD@10}), and \textbf{Heavy + Dual RRF} (\mainrrfref, $\le 5$ rounds, avg \MHHeavyRds\ rounds, \MHHeavyTok\ tok/q) reaches \textbf{\MHHeavyHitsFour\%} \texttt{Hits@4}/\texttt{SF@4} (\textbf{\MHHeavyHitsTen\%} \texttt{Hits@10}/\texttt{SF@10}, \textbf{94.00\%} \texttt{DocHits@4}).}
+\vspace{1.5pt}\par\noindent{\footnotesize On the deterministic $n{=}300$ stratified subset (\texttt{seed=42}), \texttt{Light Mode} scores \MHLightSFfour\% \texttt{SF@4} (\MHLightSFten\% \texttt{SF@10}, \MHLightADten\% \texttt{AD@10}), and \textbf{Heavy + Dual RRF} (\mainrrfref, $\le 4$ rounds, avg \MHHeavyRds\ rounds, \MHHeavyTok\ tok/q, raw Heavy 65.67\% \texttt{Hits@4}) reaches \textbf{\MHHeavyHitsFour\%} \texttt{Hits@4}/\texttt{SF@4} (\textbf{\MHHeavyHitsTen\%} \texttt{Hits@10}/\texttt{SF@10}, \textbf{94.00\%} \texttt{DocHits@4}).}
 \end{table*}
 
 \begin{table*}[t]
@@ -132,7 +132,7 @@ Every chunk_key in final_chunks MUST appear in prior round observations. Return 
 \end{lstlisting}
 \end{minipage}
 
-\begin{lstlisting}[language={},float=false,caption={Verbatim Controlled Single-Turn Fixed-Top-5 QA Reader prompt (0 agentic rounds, fixed Top-5 passages) shared identically across \texttt{Entitir Flat Dense}, \texttt{Light Mode w/o rerank}, and \texttt{Ontology-RAG Light Mode}.},label={lst:prompt-reader}]
+\begin{lstlisting}[language={},float=b,caption={Verbatim Controlled Single-Turn Fixed-Top-5 QA Reader prompt (0 agentic rounds, fixed Top-5 passages) shared identically across \texttt{Entitir Flat Dense}, \texttt{Light Mode w/o rerank}, and \texttt{Ontology-RAG Light Mode}.},label={lst:prompt-reader}]
 You are a concise extractive multi-hop QA reader. Given 5 retrieved Wikipedia passages and a
 question, reason over the passages and output ONLY a JSON object {"answer": "..."} containing
 the shortest exact answer span (for yes/no questions output ONLY "yes" or "no"; otherwise

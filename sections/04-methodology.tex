@@ -8,7 +8,7 @@ Ontology-RAG exposes \textbf{only two generic retrieval modes}---\textbf{Light M
 
 Light Mode (\texttt{mode="light"}) invokes \textbf{zero} LLMs at indexing time and \textbf{zero} LLMs at query time. Every world executes the \emph{exact same} declarative \texttt{Outline} \texttt{VirtualSet} expression (Listing~\ref{lst:light-seed}), parameterized solely by the query string \texttt{q} and output budget $K$. Each algebraic stage inside Listing~\ref{lst:light-seed} addresses a specific failure mode of multi-hop retrieval:
 
-\begin{lstlisting}[caption={The single generic \texttt{Outline} \texttt{VirtualSet} expression executed by Light Mode across every Entitir \texttt{OntologyWorld} (zero dataset-specific branches, zero LLM calls).},label={lst:light-seed}]
+\begin{lstlisting}[float=*t,caption={The single generic \texttt{Outline} \texttt{VirtualSet} expression executed by Light Mode across every Entitir \texttt{OntologyWorld} (zero dataset-specific branches, zero LLM calls).},label={lst:light-seed}]
 let ql = q.to_lower(); let zc = chunks.take(0);
 let s_vec = chunks.nearest(c -> c.chunk_vector)(q);
 let s_lex = chunks.fts(c -> [c.section_path, c.content])(q);
@@ -18,8 +18,7 @@ let q_subjs = subjects.fts(s -> [s.canonical_name, s.aliases])(q).take(150)
 let q_chunk = chunks.scatter(subjectMentions.gather(q_subjs)(m -> m.subject_id)(0.0)
   .reweight(m -> if (m.salience >= 1.9) { 0.90 * spec(m) } else { ... }))(m -> m.chunk_id)(0.0);
 let hop1_raw = zc.blend(s_vec)(0.75).blend(s_lex)(0.25).blend(q_chunk)(0.32);
-let hop1_ce = hop1_raw.take(10).union(s_vec.take(8)).take(14)
-  .rerank(c -> [c.section_path, c.content])(q)(0.55)(0.65);
+let hop1_ce = hop1_raw.take(10).union(s_vec.take(8)).take(14).rerank(c -> [c.section_path, c.content])(q)(0.55)(0.65);
 let hop1 = hop1_ce.union(hop1_raw.take(24)); let seeds4 = hop1_ce.take(4);
 // 2. Hop-2 & Hop-3 bipartite SubjectMention gather/reweight/scatter + residual gating
 let subjs1 = subjects.scatter(subjectMentions.gather(seeds4)(m -> m.chunk_id)(1.0)
@@ -35,8 +34,7 @@ let lat = seeds4.document().outgoing_doc_links().filter(l -> l.weight >= 0.5).ta
   .nearest_residual(c -> c.chunk_vector)(q)(seeds4.take(3)).take(6);
 let cand = hop1.blend(hop2)(1.0).blend(hop3)(0.50).blend(lat)(0.18).take(32)
   .mmr(c -> c.chunk_vector)(c -> [c.section_path, c.content])(c -> c.document_id)(q).take(14);
-cand.rerank(c -> [c.section_path, c.content])(q)(0.50)(1.00)
-  .diversify(c -> c.document_id)(0.12).take(K)
+cand.rerank(c -> [c.section_path, c.content])(q)(0.50)(1.00).diversify(c -> c.document_id)(0.12).take(K)
 \end{lstlisting}
 
 \subsubsection{Hybrid Hop-1 Seeding and Pass-1 \texttt{rerank} Verification}

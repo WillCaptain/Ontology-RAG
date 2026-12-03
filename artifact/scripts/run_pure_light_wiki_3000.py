@@ -16,7 +16,7 @@ import time
 import urllib.request
 from pathlib import Path
 
-BASE_DIR = Path(os.environ.get("PURE_ONTOLOGY_DIR", "/var/tmp/pure-ontology-3000"))
+BASE_DIR = Path(os.environ.get("PURE_ONTOLOGY_DIR") or os.environ.get("ENTITIR_HOME") or Path(__file__).resolve().parents[1] / "benchmarks")
 sys.path.insert(0, str(BASE_DIR))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from run_pure_entitir_post_eval import light_rerank_body

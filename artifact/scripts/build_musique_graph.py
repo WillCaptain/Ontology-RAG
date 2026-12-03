@@ -13,8 +13,10 @@ def encode_shard(args):
     torch.set_num_threads(1)
     from transformers import AutoTokenizer, AutoModel
     shard_id, texts, is_query = args
-    tok = AutoTokenizer.from_pretrained("BAAI/bge-base-en-v1.5", local_files_only=True)
-    enc = AutoModel.from_pretrained("BAAI/bge-base-en-v1.5", local_files_only=True).eval()
+    local_only = os.environ.get("HF_LOCAL_FILES_ONLY", "0") == "1"
+    model_id = os.environ.get("BGE_EMBED_MODEL", "BAAI/bge-base-en-v1.5")
+    tok = AutoTokenizer.from_pretrained(model_id, local_files_only=local_only)
+    enc = AutoModel.from_pretrained(model_id, local_files_only=local_only).eval()
     prefix = "Represent this sentence for searching relevant passages: " if is_query else ""
     vecs = []
     bs = 64

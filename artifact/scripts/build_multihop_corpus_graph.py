@@ -8,20 +8,29 @@ STRICT BENCHMARK INTEGRITY:
 """
 import collections
 import datetime
+import gzip
 import json
 import os
 from pathlib import Path
 import math
-import os
 import re
 import time
 import numpy as np
 import torch
 from transformers import AutoTokenizer, AutoModel
 
-CORPUS_PATH = os.environ.get("MULTIHOP_CORPUS", str(Path(__file__).resolve().parents[1] / "work/multihop_corpus.json"))
-OUT_DIR = os.environ.get("MULTIHOP_PREP_DIR", str(Path(__file__).resolve().parents[1] / "work/multihop_prepared"))
-EMBED_MODEL = "BAAI/bge-base-en-v1.5"
+CORPUS_PATH = os.environ.get("MULTIHOP_CORPUS", str(Path(__file__).resolve().parents[1] / "benchmarks/multihop_corpus_609.json.gz"))
+OUT_DIR = os.environ.get("MULTIHOP_PREP_DIR", str(Path(__file__).resolve().parents[1] / ".cache/multihop_prepared"))
+EMBED_MODEL = os.environ.get("BGE_EMBED_MODEL", "BAAI/bge-base-en-v1.5")
+HF_LOCAL_ONLY = os.environ.get("HF_LOCAL_FILES_ONLY", "0") == "1"
+
+
+def select_torch_device() -> str:
+    if torch.cuda.is_available():
+        return "cuda"
+    if getattr(torch.backends, "mps", None) and torch.backends.mps.is_available():
+        return "mps"
+    return "cpu"
 
 STOP_PROPER = {
     "The", "This", "That", "These", "Those", "There", "Their", "They", "What", "When",
@@ -187,8 +196,8 @@ def build_extractive_summary(title: str, source: str, category: str, author: str
     return meta + ". " + " ".join(selected)
 
 
-def embed_texts_mps(texts: list[str], tok, mod, batch_size: int = 16, max_length: int = 384) -> np.ndarray:
-    """Memory-safe length-sorted fp16 batch embedding on Apple M2 MPS."""
+def embed_texts_mps(texts: list[str], tok, mod, batch_size: int = 16, max_length: int = 384, device: str = "cpu") -> np.ndarray:
+    """Memory-safe length-sorted batch embedding across CUDA, Apple MPS, or CPU."""
     n = len(texts)
     order = sorted(range(n), key=lambda i: len(texts[i]))
     dim = mod.config.hidden_size
@@ -198,16 +207,22 @@ def embed_texts_mps(texts: list[str], tok, mod, batch_size: int = 16, max_length
         for start in range(0, n, batch_size):
             batch_idx = order[start:start + batch_size]
             batch_txt = [texts[i] for i in batch_idx]
-            enc = tok(batch_txt, padding=True, truncation=True, max_length=max_length, return_tensors="pt").to("mps")
+            enc = tok(batch_txt, padding=True, truncation=True, max_length=max_length, return_tensors="pt").to(device)
             emb = mod(**enc).last_hidden_state[:, 0]
             emb = torch.nn.functional.normalize(emb, p=2, dim=-1).cpu().to(torch.float32).numpy()
             for bi, orig_idx in enumerate(batch_idx):
                 out_arr[orig_idx] = emb[bi]
             if (start // batch_size) % 50 == 0 and start > 0:
-                torch.mps.synchronize()
+                if device == "mps":
+                    torch.mps.synchronize()
+                elif device == "cuda":
+                    torch.cuda.synchronize()
                 elapsed = time.time() - t0
                 print(f"    embedded {start}/{n} ({start/elapsed:.1f} texts/s)")
-        torch.mps.synchronize()
+        if device == "mps":
+            torch.mps.synchronize()
+        elif device == "cuda":
+            torch.cuda.synchronize()
     elapsed = time.time() - t0
     print(f"  -> Embedded {n} texts in {elapsed:.2f}s ({n/max(elapsed,1e-3):.1f} texts/s)")
     return out_arr
@@ -216,9 +231,10 @@ def embed_texts_mps(texts: list[str], tok, mod, batch_size: int = 16, max_length
 def main():
     os.makedirs(OUT_DIR, exist_ok=True)
     t_start = time.time()
-    with open(CORPUS_PATH, "r", encoding="utf-8") as f:
+    opener = gzip.open if CORPUS_PATH.endswith(".gz") else open
+    with opener(CORPUS_PATH, "rt", encoding="utf-8") as f:
         corpus = json.load(f)
-    print(f"[1/5] Loaded corpus.json: {len(corpus)} documents")
+    print(f"[1/5] Loaded {CORPUS_PATH}: {len(corpus)} documents")
 
     # 1. Build Folder hierarchy: ROOT -> CATEGORY -> PUBLISHER
     folders = []
@@ -396,18 +412,23 @@ def main():
 
     print(f"[3/5] Extracted {len(documents)} documents and {len(chunks)} sentence-aligned chunks (avg {len(chunks)/len(documents):.1f} chunks/doc)")
 
-    # 3. Compute Neural Embeddings on M2 MPS (fp16)
-    print(f"[4/5] Computing {EMBED_MODEL} embeddings on Apple M2 MPS...")
-    tok = AutoTokenizer.from_pretrained(EMBED_MODEL, local_files_only=True)
-    mod = AutoModel.from_pretrained(EMBED_MODEL, dtype=torch.float16, local_files_only=True).to("mps").eval()
+    # 3. Compute Neural Embeddings across CUDA / MPS / CPU
+    device = select_torch_device()
+    dtype = torch.float16 if device in ("cuda", "mps") else torch.float32
+    print(f"[4/5] Computing {EMBED_MODEL} embeddings on {device} ({dtype})...")
+    tok = AutoTokenizer.from_pretrained(EMBED_MODEL, local_files_only=HF_LOCAL_ONLY)
+    mod = AutoModel.from_pretrained(EMBED_MODEL, torch_dtype=dtype, local_files_only=HF_LOCAL_ONLY).to(device).eval()
 
-    folder_vecs = embed_texts_mps([f["summary"] for f in folders], tok, mod, batch_size=16, max_length=256)
-    doc_vecs = embed_texts_mps([d["summary"] for d in documents], tok, mod, batch_size=16, max_length=320)
-    chunk_vecs_ontorag = embed_texts_mps([c["embed_text"] for c in chunks], tok, mod, batch_size=16, max_length=384)
-    chunk_vecs_flat = embed_texts_mps([c["content"] for c in chunks], tok, mod, batch_size=16, max_length=320)
+    folder_vecs = embed_texts_mps([f["summary"] for f in folders], tok, mod, batch_size=16, max_length=256, device=device)
+    doc_vecs = embed_texts_mps([d["summary"] for d in documents], tok, mod, batch_size=16, max_length=320, device=device)
+    chunk_vecs_ontorag = embed_texts_mps([c["embed_text"] for c in chunks], tok, mod, batch_size=16, max_length=384, device=device)
+    chunk_vecs_flat = embed_texts_mps([c["content"] for c in chunks], tok, mod, batch_size=16, max_length=320, device=device)
 
     del mod, tok
-    torch.mps.empty_cache()
+    if device == "mps":
+        torch.mps.empty_cache()
+    elif device == "cuda":
+        torch.cuda.empty_cache()
 
     # 4. Construct Corpus-Derived Lateral Edges: DocumentLink & non-child FolderLink
     print("[5/5] Constructing lateral DocumentLink and non-child FolderLink graphs...")

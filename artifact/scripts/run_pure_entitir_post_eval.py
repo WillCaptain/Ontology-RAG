@@ -38,8 +38,12 @@ import urllib.request
 from pathlib import Path
 
 
+import shutil
 import socket
 import subprocess as _sp
+
+JAVA_BIN = os.environ.get("JAVA_BIN") or shutil.which("java") or "java"
+BASE_DIR = Path(os.environ.get("PURE_ONTOLOGY_DIR") or os.environ.get("ENTITIR_HOME") or Path(__file__).resolve().parents[1])
 
 class SingleWorldJvm:
     def __init__(self, port: int):
@@ -48,18 +52,19 @@ class SingleWorldJvm:
 
     def __enter__(self):
         env = dict(os.environ, ENTITIR_EVAL_TIMEOUT_SECONDS="600")
-        cp = (
-            "/var/tmp/pure-ontology-3000/fast-classes-v2:"
-            "/var/tmp/pure-ontology-3000/entitir-unpacked/BOOT-INF/classes:"
-            "/var/tmp/pure-ontology-3000/entitir-unpacked/BOOT-INF/lib/*"
+        cp = os.environ.get(
+            "ENTITIR_CLASSPATH",
+            f"{BASE_DIR}/fast-classes-v2:{BASE_DIR}/entitir-unpacked/BOOT-INF/classes:{BASE_DIR}/entitir-unpacked/BOOT-INF/lib/*",
         )
+        worlds_dir = os.environ.get("ENTITIR_WORLDS_DIR", f"{BASE_DIR}/all-worlds")
+        embed_url = os.environ.get("BGE_OPENAI_EMBED_URL", "http://127.0.0.1:8119/v1/embeddings")
         self.proc = _sp.Popen(
             [
-                "/opt/jdk/current/bin/java",
+                JAVA_BIN,
                 "-Xms512m", "-Xmx2560m", "-XX:+UseG1GC", "-XX:+ExitOnOutOfMemoryError",
                 f"-Dbench.ports={self.port}", "-Dbench.pool=2", "-Dbench.prewarm=",
-                "-Dbench.dataDir=/var/tmp/pure-ontology-3000/all-worlds",
-                "-Dbench.embedUrl=http://127.0.0.1:8119/v1/embeddings",
+                f"-Dbench.dataDir={worlds_dir}",
+                f"-Dbench.embedUrl={embed_url}",
                 "-Dbench.rerankModel=BAAI/bge-reranker-v2-m3-int8",
                 "-cp", cp,
                 "org.twelve.entitir.server.app.FastPureWorldServerV2",
@@ -84,7 +89,6 @@ class SingleWorldJvm:
             except Exception:
                 pass
 
-BASE_DIR = Path(os.environ.get("PURE_ONTOLOGY_DIR", "/var/tmp/pure-ontology-3000"))
 sys.path.insert(0, str(BASE_DIR))
 
 FLAT_BODY = "chunks.nearest(c -> c.chunk_vector)(q).take(10).map(c -> c.chunk_key).to_list()"

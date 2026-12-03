@@ -3,15 +3,15 @@
   "paper": "Ontology-RAG: Pure-Entitir Zero-LLM Executable Subject-Document Ontologies and Receiver-Typed VirtualSet Algebras for Multi-Hop Retrieval",
   "pure_entitir_verified": true,
   "provisional": false,
-  "file_count": 61,
+  "file_count": 63,
   "files": {
     "ONTOLOGY_RAG_TECHNICAL_REPORT.md": {
-      "bytes": 1595,
-      "sha256": "363d25f9eaada97bb32ea6e4a767536495f52b726d7343dd9c5ac1348ea0b6f2"
+      "bytes": 1898,
+      "sha256": "53f7b340e06e5f9f6024a8d2ced789f6f9bf0f71b39fcdb39a4d7a2be1eacea3"
     },
     "README.md": {
-      "bytes": 1595,
-      "sha256": "363d25f9eaada97bb32ea6e4a767536495f52b726d7343dd9c5ac1348ea0b6f2"
+      "bytes": 1898,
+      "sha256": "53f7b340e06e5f9f6024a8d2ced789f6f9bf0f71b39fcdb39a4d7a2be1eacea3"
     },
     "SUBJECT_HEAVY_DESIGN.md": {
       "bytes": 5147,
@@ -190,12 +190,12 @@
       "sha256": "12f5c7108ba17c6ad45e9501cf7ed2b6045f42e6b26ae22a89643f861c7cc93d"
     },
     "scripts/build_multihop_corpus_graph.py": {
-      "bytes": 22846,
-      "sha256": "f6d877c72d0e9251b35062d59c655ad7c9345b0356ce31202a8cff7d50169f5c"
+      "bytes": 23789,
+      "sha256": "971dfffde3d427e6784bd9a2b6f0c75a0549cf336a02e70ead3ea4b94d6da1ed"
     },
     "scripts/build_musique_graph.py": {
-      "bytes": 11435,
-      "sha256": "405c5c413110fe9068bd9d8ff8e625263ffdc96931385f203352ed10a596ca16"
+      "bytes": 11558,
+      "sha256": "12acdcb36f6836c37bee1b7d079dc0b97eaeec47bbc20d67bba401947e9a34ee"
     },
     "scripts/build_subject_worlds.py": {
       "bytes": 34483,
@@ -206,8 +206,12 @@
       "sha256": "5f98c77f06944696edf885ef951ef33f2adca9f49f192b02c11444f3c228b1d8"
     },
     "scripts/render_metrics_tex.py": {
-      "bytes": 60961,
-      "sha256": "6f44ac62f38ae220e43d3d8ed4de4c5e35ffef721433cb7f26df3dc39c67149c"
+      "bytes": 61440,
+      "sha256": "4844d0b93d647ce84e6118e5551b9f145484770758f538f0dafe8f241de55c29"
+    },
+    "scripts/reproduce_from_raw_trajectories.py": {
+      "bytes": 15307,
+      "sha256": "086251e63046dbb0f662485c843229e9a0894392108920e936739e7296cb1543"
     },
     "scripts/reproduce_zero_llm_graphs.py": {
       "bytes": 6912,
@@ -218,16 +222,20 @@
       "sha256": "1babd41caf92df9f849bc185deb6b833890dd042bc58ec16854d3c7f9f809c27"
     },
     "scripts/run_ccfa_upgrade_suite.py": {
-      "bytes": 89797,
-      "sha256": "196ed823103c8581730e92199d2b598024b53b605801f71b5f58c5a2ad43d524"
+      "bytes": 90072,
+      "sha256": "d8bcff55ba8cced574eb356a09a326e4503c749339c28aa2984f814afa4bd580"
     },
     "scripts/run_pure_entitir_post_eval.py": {
-      "bytes": 47939,
-      "sha256": "c4f776a27ec40bba18b487ba3ca606aaea65b2112c3031d72f1bec00bf5f1cd1"
+      "bytes": 48151,
+      "sha256": "d219353f7648d4f5114262fb442bb7515065be3192d4fbfe68b6d1545879465e"
     },
     "scripts/run_pure_light_wiki_3000.py": {
-      "bytes": 12765,
-      "sha256": "2a859388ee8c9c13022e5f2123a14e1328aa06ba997bfe7f263baaed70021ef5"
+      "bytes": 12822,
+      "sha256": "856593ed420f29dc8a4883d64fe23f9768ea3a18b087681141048ce64a9e62e5"
+    },
+    "scripts/run_standalone_light_demo.py": {
+      "bytes": 19669,
+      "sha256": "4cfa274636c88f2f7f1d83052d2f267dcacd2849a357af0864bbd579eb78aac0"
     },
     "scripts/verify_paper_tables.py": {
       "bytes": 16837,

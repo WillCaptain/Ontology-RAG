@@ -782,15 +782,16 @@ School of Software, Shanghai Jiao Tong University (`will_zhang@sjtu.edu.cn`)
     wc = len(abstract_plain.split())
     assert wc < 200, f"Abstract word count {wc} >= 200!"
 
-    subm = f"""{banner}# Ontology-RAG — IEEE TKDE, arXiv & Zenodo Release Package (`2026-12-02.v11-ccfa`)
+    subm = f"""{banner}# Ontology-RAG — IEEE TKDE, arXiv & Zenodo Release Package (`v1.0.0`)
 
-- **Target Primary Venue**: **IEEE Transactions on Knowledge and Data Engineering (IEEE TKDE)** (CCF-A)
+- **Target Primary Venue**: **IEEE Transactions on Knowledge and Data Engineering (IEEE TKDE)**
 - **IEEE TKDE Main Manuscript PDF**: `main.pdf` (**strict 14 pages** in `\\documentclass[10pt,journal,compsoc]{{IEEEtran}}` including references & biography, `0` Overfull boxes, `0` undefined refs)
 - **IEEE TKDE Electronic Supplemental Material PDF**: `supplement.pdf` (**strict 2 pages**, `0` Overfull boxes, `0` undefined refs)
-- **Cover Letter**: `COVER_LETTER_TKDE.md`
+- **Cover Letter**: `COVER_LETTER_TKDE.md` (`cover_letter_tkde.pdf`)
 - **Overleaf / IEEE Author Portal Source Zip**: `ontology-rag-overleaf.zip`
-- **Pure-LaTeX arXiv Upload Bundle**: `ontology-rag-arxiv.tar.gz` (includes compiled `main.bbl` for arXiv AutoTeX)
-- **Standalone Zenodo / GitHub Release Artifact Archive**: `ontology-rag-artifact-v11-ccfa.tar.gz` (`artifact/` directory with `61/61` SHA-256 checksums in `artifact/MANIFEST.json`)
+- **Pure-LaTeX arXiv Upload Bundle**: `ontology-rag-arxiv.tar.gz` (`submit/8419177`, includes compiled `main.bbl` for arXiv AutoTeX)
+- **Public Flagship Code & Artifact Repository**: [`https://github.com/WillCaptain/Ontology-RAG`](https://github.com/WillCaptain/Ontology-RAG) (Release [`v1.0.0`](https://github.com/WillCaptain/Ontology-RAG/releases/tag/v1.0.0))
+- **Published Zenodo Permanent DOI**: [`10.5281/zenodo.24768577`](https://doi.org/10.5281/zenodo.24768577) (Concept DOI: [`10.5281/zenodo.24768576`](https://doi.org/10.5281/zenodo.24768576))
 
 ## Abstract (`{wc}` words, `< 200`-word IEEE TKDE limit)
 
@@ -809,10 +810,10 @@ python3 artifact/scripts/verify_paper_tables.py
 ```
 Expected: `ALL 7/7 PURE-ENTITIR CCF-A VERIFICATION CHECKS PASSED WITH ZERO DISCREPANCIES.`
 
-### Step 2 — Mint Archival Artifact DOI (Zenodo / GitHub Release)
-1. Upload **`ontology-rag-artifact-v11-ccfa.tar.gz`** to **Zenodo** (Dataset / Software record) or attach it to a tagged GitHub Release (`v2026.12.02-v11-ccfa`).
-2. Suggested Title: *Ontology-RAG Pure-Entitir Reproducibility Artifact (v11-ccfa): 4 Zero-LLM Worlds, 5,255 Light & 1,300 Heavy Trajectories, Causal GCP-for-RAG Ablation, and 100K pgvector Benchmarks*.
-3. Copy the minted Zenodo DOI (if desired for camera-ready) alongside the bundled `artifact/` directory.
+### Step 2 — Archival Artifact DOI (Zenodo `10.5281/zenodo.24768577` / GitHub `v1.0.0`)
+1. Published on **Zenodo** (`v1.0.0`): [`https://zenodo.org/records/24768577`](https://zenodo.org/records/24768577) (`10.5281/zenodo.24768577`).
+2. Published on **GitHub**: [`https://github.com/WillCaptain/Ontology-RAG/releases/tag/v1.0.0`](https://github.com/WillCaptain/Ontology-RAG/releases/tag/v1.0.0).
+3. Cited in `sections/06-conclusion.tex` (`Data and Code Availability`) and `COVER_LETTER_TKDE.md`.
 
 ### Step 3 — Post Preprint on arXiv (`cs.IR` primary; cross-list `cs.DB`, `cs.CL`, `cs.PL`)
 1. Start a new submission at `https://arxiv.org/submit` under **Computer Science -> Information Retrieval (`cs.IR`)**, cross-listed to **`cs.DB`** and **`cs.CL`**.
@@ -830,9 +831,9 @@ Expected: `ALL 7/7 PURE-ENTITIR CCF-A VERIFICATION CHECKS PASSED WITH ZERO DISCR
 """
     (PAPER_ROOT / "SUBMISSION.md").write_text(subm, encoding="utf-8")
 
-    art_readme = f"""{banner}# Ontology-RAG Pure-Entitir Reproducibility Artifact (`2026-12-02.v11-ccfa`)
+    art_readme = f"""{banner}# Ontology-RAG Pure-Entitir Reproducibility Artifact (`v1.0.0`)
 
-Self-contained benchmark reproducibility archive accompanying *Ontology-RAG: Zero-LLM-Index Subject--Document Ontologies and Receiver-Typed `VirtualSet` Traversal for Multi-Hop Reasoning* (`../main.pdf`).
+Self-contained benchmark reproducibility archive accompanying *Ontology-RAG: Zero-LLM-Index Subject--Document Ontologies and Receiver-Typed `VirtualSet` Traversal for Multi-Hop Reasoning* ([`https://github.com/WillCaptain/Ontology-RAG`](https://github.com/WillCaptain/Ontology-RAG), Zenodo DOI [`10.5281/zenodo.24768577`](https://doi.org/10.5281/zenodo.24768577)).
 
 ## Key Pure-Entitir Results (`artifact/results/`)
 
@@ -840,16 +841,18 @@ Self-contained benchmark reproducibility archive accompanying *Ontology-RAG: Zer
 - `live_ccfa_e2_multihop_2255.json` & `live_ccfa_e2_multihop_heavy_300.json` — MultiHop-RAG evaluation across all `N = 2,255` answerable queries including Light Mode (**`{mc['MHFullLightHitsFour']}%` `Hits@4`**, **`{mc['MHFullLightSFfour']}%` `StrictFact@4`**) + `n = 300` Heavy + Dual-RRF (**`{mc['MHHeavyHitsFour']}%` `Hits@4`**) + Proposition 1 `Parent-Boosted Tree` validation.
 - `live_ccfa_upgrade_master.json` & `live_ccfa_gcp_rag_accuracy_ablation.json` — Consolidated 8-stage `VirtualSet` ablations (`N = 3,000`), `Flat Dense + Rerank` (`{mc['FlatRrMacroRFive']}%` R@5), paired `n = 300` Proposition 2 (`{mc['UncondMacroRFive']}% -> {mc['ProvMacroRFive']}%` R@5, $p = {mc['PvalPropTwoRFive']}$), untruncated Same-LLM `Iterative Hybrid + Rerank` agent (`{mc['SameLLMFlatMacroRFive']}%` R@5 / `{mc['SameLLMFlatMacroFOne']}` F1 vs. `{mc['HeavyPairedThreeHMacroRFive']}%` R@5 / `{mc['HeavyPairedThreeHMacroFOne']}` F1 paired Heavy), GCP `ExpressionDiagnosis` compile-and-RAG-accuracy audits (`{mc['GcpPairedTrials']}` natural error states: `{mc['GcpRepairWithoutPct']}% -> {mc['GcpRepairWithPct']}%`, $p = {mc['GcpRepairPval']}`; 3-arm paired zero-schema RAG R@5: `{mc['GcpRagKZeroRFive']}%` [$k=0$] / `{mc['GcpRagWithoutRFive']}%` [untyped loop] -> **`{mc['GcpRagWithRFive']}%`** [`+{mc['GcpRagDeltaRFive']} pp`, $p = {mc['GcpRagPvalRFive']}$]), and `100K`-chunk `PostgreSQL + pgvector` HNSW scale benchmark (`{mc['PgHundKMedMs']} ms` vs. `{mc['SqHundKMedMs']} ms`).
 
-## One-Command Verification
+## Zero-Dependency Reproduction & Verification (`< 10s`)
 
 ```bash
 python3 artifact/scripts/verify_paper_tables.py
+python3 artifact/scripts/reproduce_zero_llm_graphs.py
+python3 artifact/scripts/reproduce_from_raw_trajectories.py
 ```
 """
     (PAPER_ROOT / "artifact" / "README.md").write_text(art_readme, encoding="utf-8")
     (PAPER_ROOT / "artifact" / "ONTOLOGY_RAG_TECHNICAL_REPORT.md").write_text(art_readme, encoding="utf-8")
 
-    review_report = f"""{banner}# Independent CCF-A & IEEE TKDE Forensic Audit Report (`2026-12-02.v11-ccfa`)
+    review_report = f"""{banner}# Independent Forensic Audit Report (`v1.0.0`)
 
 ## Executive Verdict (Post-Round-2 Final Verification)
 
