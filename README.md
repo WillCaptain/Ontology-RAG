@@ -2,7 +2,7 @@
 
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24773623.svg)](https://doi.org/10.5281/zenodo.24773623)
 [![Paper PDF](https://img.shields.io/badge/Paper-PDF_(14p)-b31b1b.svg)](main.pdf)
-[![Supplement PDF](https://img.shields.io/badge/Supplement-PDF_(2p)-0284c7.svg)](supplement.pdf)
+[![Supplement PDF](https://img.shields.io/badge/Supplement-PDF_(3p)-0284c7.svg)](supplement.pdf)
 [![Artifact Verified](https://img.shields.io/badge/Artifact-64%2F64_SHA--256_Verified-059669.svg)](artifact/MANIFEST.json)
 [![License](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
 
@@ -30,9 +30,9 @@ cd Ontology-RAG
 
 `./reproduce.sh` executes three independent verification & from-scratch reproduction suites:
 
-1. **`python3 artifact/scripts/verify_paper_tables.py`** — Mechanically verifies `64/64` SHA-256 file digests in `artifact/MANIFEST.json`, 12-definition Spine parity (`spine_v3_subject_definitions.json`), 4 zero-LLM world tuple counts (`793,490` tuples), `557` auto-generated LaTeX macros (`sections/00-metrics.tex`), cross-references, and `main.pdf` (`14` pages) / `supplement.pdf` (`2` pages) gates.
+1. **`python3 artifact/scripts/verify_paper_tables.py`** — Mechanically verifies `64/64` SHA-256 file digests in `artifact/MANIFEST.json`, 12-definition Spine parity (`spine_v3_subject_definitions.json`), 4 zero-LLM world tuple counts (`793,490` tuples), `571` auto-generated LaTeX macros (`sections/00-metrics.tex`), cross-references, and `main.pdf` (`14` pages) / `supplement.pdf` (`3` pages) gates.
 2. **`python3 artifact/scripts/reproduce_zero_llm_graphs.py`** — Deterministically rebuilds the MuSiQue zero-LLM document/passage/IDF-wikilink ontology graph (`9,838` docs, `11,656` passages, `8,583` links) bit-for-bit from raw `artifact/benchmarks/*.json.gz` (`0` LLM calls, `0` APIs) and verifies MultiHop-RAG world alignment (`609` articles, `6,660` chunks, `2,255` queries).
-3. **`python3 artifact/scripts/reproduce_from_raw_trajectories.py`** — Ignores cached summary floats and **recomputes all headline metrics from scratch** directly from raw ground-truth `artifact/benchmarks/*.json.gz` + per-query `pred[]` passage lists and raw `ans` strings (`3,000` Light + `2,850` held-out, `9,000` Reader QA, `1,000` Heavy + `300` Thinking-Enabled Same-LLM Flat-Agent + Global-$\tau$ Router, `2,255` MultiHop-RAG + `Hybrid+Rerank+Div.` + Proposition 1, `202` GCP `ExpressionDiagnosis` repair trials + `450` strict pre-DB chains, `100K` `pgvector` HNSW, and live zero-LLM 12-class `Subject` + `SubjectMention` extraction).
+3. **`python3 artifact/scripts/reproduce_from_raw_trajectories.py`** — Ignores cached summary floats and **recomputes all headline metrics from scratch** directly from raw ground-truth `artifact/benchmarks/*.json.gz` + per-query `pred[]` passage lists and raw `ans` strings (`3,000` Light + `2,850` held-out, `9,600` Reader QA, `1,000` Heavy + `300` Thinking-Enabled Same-LLM Flat-Agent + Global-$\tau$ Router, `2,255` MultiHop-RAG + `Hybrid+Rerank+Div.` + Proposition 1, `202` GCP `ExpressionDiagnosis` repair trials + `450` strict pre-DB chains, `100K` `pgvector` HNSW, and live zero-LLM 12-class `Subject` + `SubjectMention` extraction).
 
 ### Want to Run Live Open-Weights Retrieval on Your Own Corpus or Queries?
 
@@ -56,7 +56,7 @@ Multi-hop retrieval-augmented generation (RAG) confronts four coupled failure mo
 
 1. **OpenIE Graph-RAG Indexing Tax**: Systems such as HippoRAG, HippoRAG 2, GraphRAG, and LightRAG invoke tens of thousands of offline LLM calls (`27.6K` calls / `26M–152M` tokens) to extract triples before a single query can be answered.
 2. **Parent-Boosted Tree Monopolization (Proposition 1)**: Adding an ancestor document bonus $\alpha s_p$ to sibling chunks inside a $b$-chunk parent document causes top-$k$ sibling monopolization whenever $\alpha s_p > s_{(k)}^{-p} - s_{(k)}^{(p)}$, collapsing cross-document diversity (`AllDocs@10`: `24.75% -> 16.76% -> 13.84%` across all `2,255` MultiHop-RAG queries).
-3. **Cross-Encoder Hidden-Bridge Inversion (Proposition 2)**: Standard query-passage cross-encoders demote second-hop target passages whose bridge entity $e^*$ is unstated in the surface query $q$. Lazy edge-sentence provenance conditioning inside `VirtualSet.rerank` restores bridge relevance (`85.75% -> 87.97%` paired Recall@5, `+2.22 pp`, $p = 0.0016$, and `83.49% -> 86.48%` across `N = 3,000` queries).
+3. **Cross-Encoder Hidden-Bridge Inversion (Lemma 1)**: Standard query-passage cross-encoders demote second-hop target passages whose bridge entity $e^*$ is unstated in the surface query $q$. Lazy edge-sentence provenance conditioning inside `VirtualSet.rerank` restores bridge relevance (`85.75% -> 87.97%` paired Recall@5, `+2.22 pp`, $p = 0.0016$; `+3.06 pp` on strictly held-out `idx 50..99`, and `83.49% -> 86.48%` across `N = 3,000` queries).
 4. **Silent Dynamic Empty Projections in Agentic Graph Queries**: In untyped / dynamically evaluated query DSLs, hallucinated lambda projections (e.g., `x.text`) evaluate missing properties to empty strings and silently return `[]` (`60.4%` silent empties, `0.0%` Recall@5 at $k=0$). Pre-execution **Generic Constraints Projection (GCP)** self-type (`~this`) `ExpressionDiagnosis` converges to **`99.5%` (`201/202`, mean `1.59` rounds vs. `87.6%` untyped, $p = 0.0001$)** on cold-start syntax repair, and under strict pre-DB gating lifts compiled multi-hop chains from `5.6%` to **`52.4%`** and Recall@5 from `0.0%` to **`61.7%`** ($p = 0.0001$).
 
 ---
@@ -146,8 +146,8 @@ Ontology-RAG/
 ├── reproduce.sh                        # One-command zero-dependency full reproduction (< 10s)
 ├── requirements.txt                    # Optional PyTorch/Transformers deps for live neural demo
 ├── main.pdf / main.tex                 # 14-page IEEE TKDE compsoc manuscript
-├── supplement.pdf / supplement.tex     # 2-page Electronic Supplemental Material (Appendix A)
-├── sections/                           # Modular LaTeX sections + 557 auto-generated macros (00-metrics.tex)
+├── supplement.pdf / supplement.tex     # 3-page Electronic Supplemental Material (Appendix A + full Light expression)
+├── sections/                           # Modular LaTeX sections + 571 auto-generated macros (00-metrics.tex)
 ├── assets/                             # Vector SVG architecture & Pareto frontier figures
 └── artifact/
     ├── MANIFEST.json                   # SHA-256 checksums for all 64 artifact files
@@ -160,7 +160,7 @@ Ontology-RAG/
         ├── verify_paper_tables.py              # [0-dep] 7-gate SHA-256, schema, macro & PDF page verifier
         ├── reproduce_zero_llm_graphs.py        # [0-dep] Bit-for-bit zero-LLM ontology graph builder from raw corpora
         ├── reproduce_from_raw_trajectories.py  # [0-dep] From-scratch metric & Reader QA re-scorer over raw pred[]/ans
-        ├── render_metrics_tex.py               # [0-dep] Regenerates all 557 LaTeX macros in sections/00-metrics.tex
+        ├── render_metrics_tex.py               # [0-dep] Regenerates all 571 LaTeX macros in sections/00-metrics.tex
         ├── run_standalone_light_demo.py        # [Open-weights] Standalone Python + SQLite FTS5 + BGE Light Mode runner
         ├── build_subject_worlds.py             # Deterministic zero-LLM 12-class Subject + SubjectMention compiler
         ├── build_multihop_corpus_graph.py      # Corpus-only MultiHop-RAG world & BGE embedding builder (CUDA/MPS/CPU)

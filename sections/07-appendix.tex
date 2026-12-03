@@ -3,9 +3,9 @@
 \label{app:protocols}
 
 \subsection{Entitir \texttt{OntologyWorld} Runtime, Storage Backends, and Evaluation Protocols}
-All four benchmark worlds (\textbf{793,490} tuples across \texttt{musique-subject-v5}, \texttt{2wikimultihopqa-subject-v4}, \texttt{hotpotqa-subject-v4}, and \texttt{multihop-subject-v4}) run inside Entitir's \texttt{OntologyWorld} over the 12-definition schema (\texttt{spine\_v3\_subject\_definitions.json}). Entitir's \texttt{EntitirRepository} supports both \textbf{\texttt{SQLiteRepository}} (FTS5, B-tree FK indexes, and batched 400-ID \texttt{IN (...)} hydration via \texttt{LazySetValue.warmSingleFkCache} on our 8-vCPU Xeon Platinum 8369B server) and \textbf{\texttt{PostgreSQLRepository}} (GIN \texttt{to\_tsvector} and \texttt{pgvector} \texttt{<=>} HNSW pushdown, benchmarked to $100{,}000$ chunks in Table~7 Panel~C).
+All four benchmark worlds (\textbf{793,490} tuples across \texttt{musique-subject-v5}, \texttt{2wikimultihopqa-subject-v4}, \texttt{hotpotqa-subject-v4}, and \texttt{multihop-subject-v4}) run inside Entitir's \texttt{OntologyWorld} over the 12-definition schema (\texttt{spine\_v3\_subject\_definitions.json}). Entitir's \texttt{EntitirRepository} supports both \textbf{\texttt{SQLiteRepository}} (FTS5, B-tree FK indexes, and batched 400-ID \texttt{IN (...)} hydration via \texttt{LazySetValue.warmSingleFkCache} on our 8-vCPU Xeon Platinum 8369B server) and \textbf{\texttt{PostgreSQLRepository}} (which supports \texttt{pgvector} \texttt{<=>} HNSW vector pushdown and \texttt{to\_tsvector} full-text pushdown; our 100K-chunk synthetic scale benchmark in Table~7 Panel~C explicitly creates \texttt{idx\_chunk\_vec\_hnsw} and \texttt{idx\_chunk\_doc\_fk} without a GIN \texttt{to\_tsvector} index, isolating pure HNSW \texttt{nearest} scaling while leaving GIN-indexed 100K multi-hop \texttt{SubjectMention} join scaling to future work).
 
-Dense embeddings run via local loopback HTTP (\texttt{BAAI/bge-base-en-v1.5}, 109M, 768d, \textbf{\BgePassPerSec~passages/s} unbatched CPU HTTP), and \texttt{VirtualSet.rerank} uses \texttt{BAAI/bge-reranker-v2-m3} (568M, ONNX int8). Heavy Mode ($B \le 5$ rounds, thinking enabled), the Controlled Same-LLM Flat-Agent baselines (evaluated under both \texttt{thinking: disabled} and \texttt{thinking: enabled}), and Controlled Single-Turn Fixed-Top-5 Reader QA (\texttt{thinking: disabled}) all use \texttt{deepseek-v4.1-flash-1017} at temperature $0.0$ (OpenAI-compatible API endpoint):
+Dense embeddings run via local loopback HTTP (\texttt{BAAI/bge-base-en-v1.5}, 109M, 768d, \textbf{\BgePassPerSec~passages/s} unbatched CPU HTTP), and \texttt{VirtualSet.rerank} uses \texttt{BAAI/bge-reranker-v2-m3} (568M, ONNX int8). Heavy Mode ($B \le 5$ rounds, \texttt{thinking: enabled}), the Controlled Same-LLM Flat-Agent baselines (evaluated under both \texttt{thinking: disabled} and \texttt{thinking: enabled}), and Controlled Single-Turn Fixed-Top-5 Reader QA (\texttt{thinking: disabled}) all use \texttt{deepseek-v4.1-flash-1017} (a hosted OpenAI-compatible reasoning LLM with 128K context window and explicit \texttt{thinking} toggle, decoded at temperature $0.0$):
 \begin{itemize}
   \item \textbf{MuSiQue, 2WikiMultiHopQA, and HotpotQA ($N = 3{,}000$ Light; $2{,}850$ held-out; $1{,}000$ Heavy):} Uses the official \texttt{OSU-NLP-Group/HippoRAG} \texttt{get\_gold\_docs} mapping, \texttt{Recall@2/5/10}, \texttt{AllGold@5}, and normalized SQuAD/HippoRAG EM/F1 with two-sided 10,000-resample paired bootstrap $p$-values. Weights in \mainlstref\ were calibrated once on the leading $50$ queries per dataset ($150$ total), leaving $2{,}850$ held-out Wikipedia queries and all $2{,}255$ MultiHop-RAG queries untouched.
   \item \textbf{MultiHop-RAG ($N = 2{,}255$ full set + $n = 300$ slice):} Evaluates both published chunk-overlap \texttt{Hits@4/10} and 100\% verbatim substring containment (\texttt{StrictFact@4/10}) within the gold article title, plus \texttt{AllDocs@10}, \texttt{AllFacts@10}, \texttt{MAP@10}, and \texttt{AvgUniqDocs@4}.
@@ -16,7 +16,7 @@ Tables~\ref{tab:rq2-granular}--\ref{tab:subtype-breakdown} detail the 8-stage \t
 
 \begin{table*}[t]
 \centering
-\caption{Granular 8-stage \texttt{VirtualSet} operator progression across all $3 \times 1{,}000 = 3{,}000$ Wikipedia queries, plus paired $n=300$ ($100{\times}3$) Proposition~2 single-parameter sign-flip verification.}
+\caption{Granular 8-stage \texttt{VirtualSet} operator progression across all $3 \times 1{,}000 = 3{,}000$ Wikipedia queries, plus paired $n=300$ ($100{\times}3$) Lemma~1 single-parameter sign-flip verification.}
 \label{tab:rq2-granular}
 \scriptsize
 \setlength{\tabcolsep}{3.0pt}
@@ -34,8 +34,8 @@ Pure-Entitir \texttt{VirtualSet} Stage & \textbf{MuSiQue R@5} & \textbf{2Wiki R@
 7. \texttt{+ MMR} (\textbf{\texttt{Light Mode w/o rerank}}, 109M) & \LnrMuRFive & \LnrTwRFive & \LnrHpRFive & \LnrMacroRTwo & \textbf{\LnrMacroRFive} & \LnrMacroRTen & \LnrMacroAGFive & 0 / 0 \\
 8. \textbf{\texttt{+ Provenance Rerank}} (\textbf{Light Mode}, $N{=}3{,}000$) & \textbf{\LightMuRFive} & \textbf{\LightTwRFive} & \textbf{\LightHpRFive} & \textbf{\LightMacroRTwo} & \textbf{\LightMacroRFive} & \textbf{\LightMacroRTen} & \textbf{\LightMacroAGFive} & \textbf{0 / 0} \\
 \midrule
-Prop.~2 ($n{=}300$ paired): \texttt{Unconditioned} ($w_{\mathrm{ce}}{=}-1$) & \UncondMuRFive & \UncondTwRFive & \UncondHpRFive & \UncondMacroRTwo & \UncondMacroRFive & \UncondMacroRTen & \UncondMacroAGFive & 0 / 0 \\
-Prop.~2 ($n{=}300$ paired): \textbf{\texttt{Provenance}} ($w_{\mathrm{ce}}{=}+1$) & \textbf{\ProvMuRFive} & \textbf{\ProvTwRFive} & \textbf{\ProvHpRFive} & \textbf{\ProvMacroRTwo} & \textbf{\ProvMacroRFive} & \textbf{\ProvMacroRTen} & \textbf{\ProvMacroAGFive} & \textbf{0 / 0} \\
+Lemma~1 ($n{=}300$ paired): \texttt{Unconditioned} ($w_{\mathrm{ce}}{=}-1$) & \UncondMuRFive & \UncondTwRFive & \UncondHpRFive & \UncondMacroRTwo & \UncondMacroRFive & \UncondMacroRTen & \UncondMacroAGFive & 0 / 0 \\
+Lemma~1 ($n{=}300$ paired): \textbf{\texttt{Provenance}} ($w_{\mathrm{ce}}{=}+1$) & \textbf{\ProvMuRFive} & \textbf{\ProvTwRFive} & \textbf{\ProvHpRFive} & \textbf{\ProvMacroRTwo} & \textbf{\ProvMacroRFive} & \textbf{\ProvMacroRTen} & \textbf{\ProvMacroAGFive} & \textbf{0 / 0} \\
 \bottomrule
 \end{tabularx}
 \end{table*}
@@ -61,7 +61,7 @@ Pure-Entitir \texttt{VirtualSet} Pipeline & Hits@4 & SF@4 & AD@10 & Hits@4 & SF@
 \bottomrule
 \end{tabular}%
 }
-\vspace{1.5pt}\par\noindent{\footnotesize On the deterministic $n{=}300$ stratified subset (\texttt{seed=42}), \texttt{Light Mode} scores \MHLightSFfour\% \texttt{SF@4} (\MHLightSFten\% \texttt{SF@10}, \MHLightADten\% \texttt{AD@10}), and \textbf{Heavy + Dual RRF} (\mainrrfref, $\le 4$ rounds, avg \MHHeavyRds\ rounds, \MHHeavyTok\ tok/q, raw Heavy 65.67\% \texttt{Hits@4}) reaches \textbf{\MHHeavyHitsFour\%} \texttt{Hits@4}/\texttt{SF@4} (\textbf{\MHHeavyHitsTen\%} \texttt{Hits@10}/\texttt{SF@10}, \textbf{94.00\%} \texttt{DocHits@4}).}
+\vspace{2pt}\par\noindent\parbox{\textwidth}{\raggedright\footnotesize On the deterministic $n{=}300$ stratified subset (\texttt{seed=42}), \texttt{Light Mode} scores \MHLightSFfour\% \texttt{SF@4} (\MHLightSFten\% \texttt{SF@10}, \MHLightADten\% \texttt{AD@10}), and \textbf{Heavy + Dual RRF} (\mainrrfref, $\le 4$ rounds, avg \MHHeavyRds\ rounds, \MHHeavyTok\ tok/q, raw Heavy 65.67\% \texttt{Hits@4}) reaches \MHHeavyHitsFour\% \texttt{Hits@4}/\texttt{SF@4} (\MHHeavyHitsTen\% \texttt{Hits@10}/\texttt{SF@10}, 94.00\% \texttt{DocHits@4}).}
 \end{table*}
 
 \begin{table*}[t]
@@ -105,7 +105,7 @@ Budget & Global $\tau$ & \texttt{auto} R@5 & \texttt{dual} RRF & Routed F1 & Rou
 \bottomrule
 \end{tabular}%
 }
-\vspace{1.0pt}\par\noindent{\footnotesize Forced 40\% per-dataset quantiles score \RoutQuantFortyRFive\% R@5 vs.\ \textbf{\RoutFortyMacroRFive\%} under global $\tau{=}\RoutTauForty$.}
+\vspace{2pt}\par\noindent\parbox{\columnwidth}{\raggedright\footnotesize Forced 40\% per-dataset quantiles score \RoutQuantFortyRFive\% R@5 vs.\ \textbf{\RoutFortyMacroRFive\%} under global $\tau{=}\RoutTauForty$. All macro columns average the three dataset scores equally.}
 \end{table}
 
 \begin{lstlisting}[float=false,caption={Representative Heavy Mode \texttt{VirtualSet} trajectory (2-hop Subject bridge traversal).},label={lst:trace-subject}]
@@ -122,8 +122,7 @@ chunks.filter(c -> c.chunk_key == "p:00007").subject_mentions().filter(m -> m.sa
   .take(6).map(c -> [c.chunk_key, c.document().title, c.content]).to_list()
 \end{lstlisting}
 
-\par\noindent\begin{minipage}{\columnwidth}
-\begin{lstlisting}[language={},float=false,caption={Summary of the generic Heavy Mode system prompt in \texttt{OntologyRagRetriever.retrieveHeavy} (auto-introspected schema + \mainlstref\ syntactic reference).},label={lst:prompt-heavy}]
+\begin{lstlisting}[language={},float=t,caption={Summary of the generic Heavy Mode system prompt in \texttt{OntologyRagRetriever.retrieveHeavy} (auto-introspected schema + \mainlstref\ syntactic reference).},label={lst:prompt-heavy}]
 You are an Ontology-RAG Heavy-Mode multi-hop retrieval agent operating over a live Entitir
 OntologyWorld via read-only Outline VirtualSet expressions (<= 5 rounds).
 Provided context: (1) live world schema (Folder, Document, DocumentLink, Chunk, Subject,
@@ -131,7 +130,67 @@ SubjectMention); (2) generic Light Mode Outline expression as a VirtualSet opera
 Every chunk_key in final_chunks MUST appear in prior round observations. Return JSON:
 {"done": true|false, "expressions": ["..."], "final_chunks": ["p:XXXXX", ...], "answer": "..."}
 \end{lstlisting}
-\end{minipage}
+
+\begin{lstlisting}[float=*t,basicstyle=\ttfamily\fontsize{6.5}{7.3}\selectfont,caption={Complete unabridged verbatim Light Mode \texttt{Outline} \texttt{VirtualSet} expression (\texttt{light\_rerank\_body}, zero dataset-specific branches, zero LLM calls). Setting the final \texttt{rerank} cross-encoder weight from \texttt{1.00} to \texttt{-1.00} disables provenance conditioning for the paired Lemma~1 ablation.},label={lst:light-full}]
+// Specificity helper inlined at each occurrence of spec(m):
+// (if (m.subject().mentions().count() <= 3) { 1.05 } else {
+//  if (m.subject().mentions().count() <= 10) { 0.88 } else {
+//  if (m.subject().mentions().count() <= 35) { 0.72 } else { 0.52 } } })
+let ql = q.to_lower();
+let zc = chunks.take(0);
+let s_vec = chunks.nearest(c -> c.chunk_vector)(q);
+let s_lex = chunks.fts(c -> [c.section_path, c.content])(q);
+let q_subjs = subjects.fts(s -> [s.canonical_name, s.aliases])(q).take(150)
+  .filter(s -> s.mentions().count() <= 160 && ql.contains(s.canonical_name.to_lower())).take(12);
+let q_edges = subjectMentions.gather(q_subjs)(m -> m.subject_id)(0.0)
+  .reweight(m -> if (m.salience >= 1.9) { 0.90 * spec(m) } else {
+    if (m.subject().mentions().count() <= 28) { 0.18 * m.salience * spec(m) } else { 0.0 }
+  });
+let q_chunk = chunks.scatter(q_edges)(m -> m.chunk_id)(0.0);
+let hop1_raw = zc.blend(s_vec)(0.75).blend(s_lex)(0.25).blend(q_chunk)(0.32);
+let hop1_ce = hop1_raw.take(10).union(s_vec.take(8)).take(14)
+  .rerank(c -> [c.section_path, c.content])(q)(0.55)(0.65);
+let hop1 = hop1_ce.union(hop1_raw.take(24));
+let seeds4 = hop1_ce.take(4);
+let s1_edges = subjectMentions.gather(seeds4)(m -> m.chunk_id)(1.0)
+  .reweight(m -> if (m.subject().mentions().count() >= 2 && m.subject().mentions().count() <= 160) {
+    if (ql.contains(m.subject().canonical_name.to_lower())) {
+      if (m.salience >= 1.9) { 0.15 * 1.15 * spec(m) } else { 0.15 * m.salience * spec(m) }
+    } else {
+      if (m.salience >= 1.9) { 1.15 * spec(m) } else { m.salience * spec(m) }
+    }
+  } else { 0.0 });
+let subjs1 = subjects.scatter(s1_edges)(m -> m.subject_id)(1.0).take(48);
+let h2_edges = subjectMentions.gather(subjs1)(m -> m.subject_id)(0.0)
+  .reweight(m -> if (m.salience >= 1.9) { 0.78 } else {
+    if (m.subject().mentions().count() <= 38) { 0.055 * m.salience * spec(m) } else { 0.0 }
+  });
+let hop2_sat = chunks.scatter(h2_edges)(m -> m.chunk_id)(0.0);
+let orth2 = hop2_sat.nearest_residual(c -> c.chunk_vector)(q)(seeds4.take(3));
+let rbm2 = hop2_sat.fts_residual(c -> [c.section_path, c.content])(q)(seeds4.take(2));
+let sig2 = zc.blend(orth2)(0.85).blend(rbm2)(0.95);
+let hop2 = hop2_sat.gate(sig2)(0.20);
+let h2_win = hop2.except(seeds4.take(2)).take(2);
+let s2_edges = subjectMentions.gather(h2_win)(m -> m.chunk_id)(1.0)
+  .reweight(m -> if (m.subject().mentions().count() >= 2 && m.subject().mentions().count() <= 160
+                     && m.salience < 1.9) { m.salience * spec(m) } else { 0.0 });
+let subjs2 = subjects.scatter(s2_edges)(m -> m.subject_id)(1.0).except(subjs1).take(28);
+let h3_edges = subjectMentions.gather(subjs2)(m -> m.subject_id)(0.0)
+  .reweight(m -> if (m.salience >= 1.9) { 0.85 } else { 0.0 });
+let hop3_sat = chunks.scatter(h3_edges)(m -> m.chunk_id)(0.0);
+let orth3 = hop3_sat.nearest_residual(c -> c.chunk_vector)(q)(seeds4.take(3));
+let rbm3 = hop3_sat.fts_residual(c -> [c.section_path, c.content])(q)(seeds4.take(2).union(h2_win));
+let sig3 = zc.blend(orth3)(0.80).blend(rbm3)(1.00);
+let hop3 = hop3_sat.gate(sig3)(0.20);
+let lat = seeds4.document().outgoing_doc_links().filter(l -> l.weight >= 0.5).target_doc().chunks()
+  .fts_residual(c -> [c.section_path, c.content])(q)(seeds4.take(2))
+  .nearest_residual(c -> c.chunk_vector)(q)(seeds4.take(3)).take(6);
+let merged = hop1.blend(hop2)(1.0).blend(hop3)(0.50).blend(lat)(0.18);
+let cand = merged.take(32)
+  .mmr(c -> c.chunk_vector)(c -> [c.section_path, c.content])(c -> c.document_id)(q).take(14);
+cand.rerank(c -> [c.section_path, c.content])(q)(0.50)(1.00)
+  .diversify(c -> c.document_id)(0.12).take(K).map(c -> c.chunk_key).to_list()
+\end{lstlisting}
 
 \begin{lstlisting}[language={},float=b,caption={Verbatim Controlled Single-Turn Fixed-Top-5 QA Reader prompt (0 agentic rounds, fixed Top-5 passages) shared identically across \texttt{Entitir Flat Dense}, \texttt{Light Mode w/o rerank}, and \texttt{Ontology-RAG Light Mode}.},label={lst:prompt-reader}]
 You are a concise extractive multi-hop QA reader. Given 5 retrieved Wikipedia passages and a

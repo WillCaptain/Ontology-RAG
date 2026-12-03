@@ -31,10 +31,10 @@
 \usepackage[colorlinks=true,linkcolor=blue!60!black,citecolor=blue!60!black,urlcolor=blue!60!black]{hyperref}
 
 \emergencystretch=1.5em
-\setlength{\textfloatsep}{4.8pt plus 1.5pt minus 1.8pt}
-\setlength{\dbltextfloatsep}{4.8pt plus 1.5pt minus 1.8pt}
-\setlength{\floatsep}{4.0pt plus 1.5pt minus 1.8pt}
-\setlength{\dblfloatsep}{4.0pt plus 1.5pt minus 1.8pt}
+\setlength{\textfloatsep}{4.0pt plus 1.2pt minus 1.5pt}
+\setlength{\dbltextfloatsep}{4.0pt plus 1.2pt minus 1.5pt}
+\setlength{\floatsep}{3.5pt plus 1.2pt minus 1.5pt}
+\setlength{\dblfloatsep}{3.5pt plus 1.2pt minus 1.5pt}
 \setlength{\abovecaptionskip}{3.5pt}
 \setlength{\belowcaptionskip}{1.5pt}
 \renewcommand{\topfraction}{0.92}
@@ -52,6 +52,7 @@
 
 \theoremstyle{plain}
 \newtheorem{proposition}{Proposition}
+\newtheorem{lemma}{Lemma}
 
 \theoremstyle{definition}
 \newtheorem{definition}{Definition}
@@ -84,11 +85,17 @@
   keepspaces=true,
   showstringspaces=false,
   float=t,
+  captionpos=t,
+  framesep=3pt,
   aboveskip=0.45em,
   belowskip=0.45em,
   xleftmargin=0.3em,
   xrightmargin=0.3em
 }
+\makeatletter
+\let\orig@lst@MakeCaption\lst@MakeCaption
+\def\lst@MakeCaption#1{\orig@lst@MakeCaption{#1}\if#1t\vspace{6pt}\fi}
+\makeatother
 
 \input{sections/00-metrics.tex}
 
@@ -106,7 +113,7 @@ E-mail: will\_zhang@sjtu.edu.cn}%
 
 \IEEEtitleabstractindextext{%
 \begin{abstract}
-Multi-hop retrieval-augmented generation confronts a sharp cost--accuracy dilemma: flat retrieval misses cross-document bridges, OpenIE Graph-RAG invokes tens of thousands of indexing LLM calls, parent-boosted containment trees monopolize single documents, and standard cross-encoders demote unstated second-hop passages. We present \textbf{Ontology-RAG}, a generic retrieval architecture built purely on Entitir's executable \texttt{OntologyWorld} and receiver-typed \texttt{Outline} \texttt{VirtualSet} algebra. With \textbf{zero offline LLM calls}, raw repositories compile into a normalized 12-definition subject--document ontology whose sentence-scoped \texttt{SubjectMention} incidences raise complete gold-chain connectivity to 88.1\%, 69.1\%, and 88.9\% on MuSiQue, 2WikiMultiHopQA, and HotpotQA. Over this single ontology, Ontology-RAG exposes two generic modes: \textbf{Light Mode}, which evaluates \emph{one fixed \texttt{VirtualSet} expression} across every corpus with zero query LLM calls using residual-gated bipartite propagation and lazy edge-sentence provenance inside \texttt{VirtualSet.rerank}; and \textbf{Heavy Mode}, which performs multi-round receiver-typed \texttt{VirtualSet} traversal with pre-execution Generic Constraints Projection (GCP) self-type (\texttt{\textasciitilde this}) inference and member-guided repair. Across 3,000 Wikipedia queries and MultiHop-RAG news queries, Light Mode reaches \LightMacroRFive\% macro Recall@5 (+\GainLightEM~pp EM / +\GainLightFOne\ F1 in same-reader QA) and \MHFullLightHitsFour\% \texttt{Hits@4} (\MHFullLightSFfour\% verbatim \texttt{StrictFact@4}), while Heavy Mode reaches \HeavyMacroRFive\% macro Recall@5 and \HeavyMacroFOne\ F1 across 1,000 queries.
+Multi-hop retrieval-augmented generation confronts a sharp cost--accuracy dilemma: flat retrieval misses cross-document bridges, OpenIE Graph-RAG invokes tens of thousands of indexing LLM calls, parent-boosted containment trees monopolize single documents, and standard cross-encoders demote unstated second-hop passages. We present \textbf{Ontology-RAG}, a generic retrieval architecture built purely on Entitir's executable \texttt{OntologyWorld} and receiver-typed \texttt{Outline} \texttt{VirtualSet} algebra. With \textbf{zero offline LLM calls}, raw repositories compile into a normalized 12-definition subject--document ontology whose sentence-scoped \texttt{SubjectMention} incidences raise complete gold-chain connectivity to 88.1\%, 69.1\%, and 88.9\% on MuSiQue, 2WikiMultiHopQA, and HotpotQA. Over this single ontology, Ontology-RAG exposes two modes: \textbf{Light Mode} evaluates \emph{one fixed \texttt{VirtualSet} expression} across every corpus with zero query LLM calls via residual-gated bipartite propagation and lazy edge-sentence provenance in \texttt{VirtualSet.rerank}; \textbf{Heavy Mode} performs multi-round receiver-typed \texttt{VirtualSet} traversal with pre-execution Generic Constraints Projection (GCP) self-type (\texttt{\textasciitilde this}) inference and member-guided repair. Across 3,000 Wikipedia queries, Light Mode reaches \LightMacroRFive\% macro Recall@5 (+\GainLightEM~pp EM / +\GainLightFOne\ F1 in same-reader QA) and Heavy Mode reaches \HeavyMacroRFive\% Recall@5 (\HeavyMacroFOne\ F1, 1,000 queries); on 2,255 MultiHop-RAG news queries, Light Mode transfers zero-shot at \MHFullLightHitsFour\% \texttt{Hits@4} (leading \emph{Inference} at \MHFullLightInfSFfour\%) while ontology-free Entitir \texttt{Hybrid+Rerank+Div.} leads explicit-clause queries at \MHFullHrdHitsFour\%.
 \end{abstract}
 
 \begin{IEEEkeywords}
@@ -124,9 +131,11 @@ Multi-hop retrieval-augmented generation, executable ontology, hybrid graph-vect
 \input{sections/05-evaluation.tex}
 \input{sections/06-conclusion.tex}
 
+\renewcommand{\IEEEbibitemsep}{0pt plus 0.2pt}
 \bibliographystyle{IEEEtran}
 \bibliography{refs}
 
+\vspace{-1.2em}
 \begin{IEEEbiographynophoto}{Qunhui Zhang}
 is a Ph.D.\ candidate in the School of Software at Shanghai Jiao Tong University, Shanghai, China. His research interests include executable ontologies, type-safe relational--vector query processing, multi-hop retrieval-augmented generation, and programming language support for database-backed AI systems.
 \end{IEEEbiographynophoto}

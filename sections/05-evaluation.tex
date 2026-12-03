@@ -3,10 +3,10 @@
 
 We evaluate Ontology-RAG across \textbf{four canonical multi-hop RAG benchmarks}---\textbf{MuSiQue}, \textbf{2WikiMultiHopQA}, \textbf{HotpotQA}, and \textbf{MultiHop-RAG}---executing \textbf{100\% inside Entitir's \texttt{OntologyWorld} and \texttt{Outline} \texttt{VirtualSet} runtime}, with zero dataset-specific query branches and zero external scoring code. All worlds share the identical 12-definition schema (\texttt{spine\_v3\_subject\_definitions.json}), local loopback \texttt{BAAI/bge-base-en-v1.5} (109M, 768d) embeddings, local \texttt{BAAI/bge-reranker-v2-m3} (568M, ONNX int8) cross-encoding inside \texttt{VirtualSet.rerank}, and \texttt{deepseek-v4.1-flash-1017} at temperature $0.0$ for Heavy Mode traversal and controlled single-turn Reader QA. Our evaluation addresses four research questions:
 \begin{itemize}
-  \item \textbf{RQ1 (Generic Light Mode vs.\ 7B dense, zero-LLM graph, and 70B OpenIE baselines):} Executing \emph{one unmodified \texttt{VirtualSet} expression} (Listing~\ref{lst:light-seed}) with \textbf{zero} indexing and \textbf{zero} query LLM calls across all 3,000 Wikipedia queries (including the disjoint 2,850 held-out test split) and all $N{=}2{,}255$ MultiHop-RAG news queries, how does Light Mode compare against \texttt{Flat Dense + Rerank}, 7B encoders, \texttt{LinearRAG}~\cite{zhuang2025linearrag}, and 70B \texttt{HippoRAG~2}~\cite{gutierrez2025hipporag2}?
-  \item \textbf{RQ2 (Granular 8-stage \texttt{VirtualSet} ablation \& verification of Propositions~\ref{prop:monopolization}--\ref{prop:prov-rerank}):} What is the incremental contribution of each \texttt{VirtualSet} operator across all 3,000 queries, does parent-boosting without lateral/diversity operators trigger tree monopolization across all 2,255 MultiHop-RAG queries (Proposition~\ref{prop:monopolization}), and what is the exact paired causal gain of edge-sentence provenance ($w_{\mathrm{ce}}{=}-1$ vs.\ $+1$, Proposition~\ref{prop:prov-rerank})?
-  \item \textbf{RQ3 (Heavy Mode vs.\ controlled same-LLM multi-round search \& hop-depth scaling):} How much does receiver-typed \texttt{VirtualSet} traversal over \texttt{OntologyWorld} improve over a controlled same-LLM multi-round \texttt{Hybrid + Rerank} agent without ontology edges, and how does it scale to 3--4-hop chains?
-  \item \textbf{RQ4 (Physical latencies, GCP self-type repair, 100K-chunk \texttt{pgvector} scale-up, \& global-$\tau$ routing):} What are the physical operator latencies (including 2-pass CPU reranking and separate BGE indexing throughput), GCP \texttt{repairNotes} recovery rates, \texttt{PostgreSQL + pgvector} HNSW latencies up to 100K chunks, and global-$\tau$ cost--accuracy trade-offs?
+  \item \textbf{RQ1 (Generic Light Mode vs.\ 7B dense, \texttt{LinearRAG}, and 70B OpenIE):} With one fixed expression (Listing~\ref{lst:light-seed}) and zero LLMs across 3,000 Wikipedia (2,850 held-out) and $N{=}2{,}255$ MultiHop-RAG queries, how does Light Mode compare to \texttt{Flat+Rerank}, 7B encoders, \texttt{LinearRAG}~\cite{zhuang2025linearrag}, and 70B \texttt{HippoRAG~2}~\cite{gutierrez2025hipporag2}?
+  \item \textbf{RQ2 (8-stage ablation \& Proposition~\ref{prop:monopolization} / Lemma~\ref{prop:prov-rerank}):} What does each \texttt{VirtualSet} stage add across 3,000 queries, does parent-boosting cause tree monopolization across $2{,}255$ news queries, and what is the causal provenance gain ($w_{\mathrm{ce}}{=}-1\to+1$)?
+  \item \textbf{RQ3 (Heavy Mode vs.\ controlled same-LLM search \& hop scaling):} How much does receiver-typed \texttt{OntologyWorld} traversal gain over ontology-free same-LLM multi-round \texttt{Hybrid+Rerank}, and how does it scale to 3--4 hops?
+  \item \textbf{RQ4 (Latencies, GCP typing, 100K \texttt{pgvector}, \& global-$\tau$ routing):} What are physical operator latencies, GCP cold-start repair rates, 100K-chunk HNSW pushdown latency, and global-$\tau$ cost--accuracy frontiers?
 \end{itemize}
 
 \subsection{Benchmarks and Four Zero-LLM Entitir \texttt{OntologyWorld} Instances (793,490 Tuples)}
@@ -44,71 +44,73 @@ Gold chain conn. & Pub.+Date & \textbf{15.0$\to$88.1\%} & \textbf{44.0$\to$69.1\
 
 \begin{table*}[t]
 \centering
-\caption{Master retrieval (\texttt{Recall@2}, \texttt{Recall@5}) and end-to-end QA (\texttt{F1}, \texttt{EM}) across \textbf{MuSiQue}, \textbf{2WikiMultiHopQA}, and \textbf{HotpotQA}. Published baselines are verbatim from HippoRAG~2~\cite{gutierrez2025hipporag2} and LinearRAG~\cite{zhuang2025linearrag} (Llama-3.3-70B or GPT-4o-mini$^{\diamond}$). Pure-Entitir Zero-Query-LLM rows evaluate all $3{,}000$ queries (on the disjoint $2{,}850$ held-out test split excluding the $3{\times}50$ calibration slice, \texttt{Flat}, \texttt{Light w/o rerank}, and \textbf{Light Mode} score \HeldFlatMacroRFive\%, \HeldLnrMacroRFive\%, and \textbf{\HeldLightMacroRFive\%} macro R@5).}
+\caption{Master retrieval (\texttt{Recall@2}, \texttt{Recall@5}) and end-to-end QA (\texttt{F1}, \texttt{EM}) across \textbf{MuSiQue}, \textbf{2WikiMultiHopQA}, and \textbf{HotpotQA}. Published rows are verbatim from HippoRAG~2~\cite{gutierrez2025hipporag2} and LinearRAG~\cite{zhuang2025linearrag} (readers: Llama-3.3-70B or GPT-4o-mini$^{\diamond}$; neither includes a 568M cross-encoder). Pure-Entitir Zero-Query-LLM rows evaluate all $3{,}000$ queries (on the disjoint $2{,}850$ held-out split excluding the $3{\times}50$ calibration slice, \texttt{Flat}, \texttt{Light w/o rerank}, and \textbf{Light Mode} score \HeldFlatMacroRFive\%, \HeldLnrMacroRFive\%, and \textbf{\HeldLightMacroRFive\%} macro R@5).}
 \label{tab:hipporag-trio}
-\renewcommand{\arraystretch}{0.84}
+\renewcommand{\arraystretch}{0.80}
+\setlength{\tabcolsep}{2.3pt}
 \resizebox{\textwidth}{!}{%
 \begin{tabular}{@{}lcccccccccccccc@{}}
 \toprule
- & & & \multicolumn{3}{c}{\textbf{MuSiQue}} & \multicolumn{3}{c}{\textbf{2WikiMultiHopQA}} & \multicolumn{3}{c}{\textbf{HotpotQA}} & \multicolumn{3}{c}{\textbf{3-Bench Macro-Avg}} \\
+ & & & \multicolumn{3}{c}{\textbf{MuSiQue}} & \multicolumn{3}{c}{\textbf{2WikiMultiHopQA}} & \multicolumn{3}{c}{\textbf{HotpotQA}} & \multicolumn{3}{c}{\textbf{3-Bench Macro}} \\
 \cmidrule(lr){4-6}\cmidrule(lr){7-9}\cmidrule(lr){10-12}\cmidrule(lr){13-15}
-System / Mode & Backb. & \shortstack{Idx / Qry\\LLM} & R@2 & R@5 & F1 & R@2 & R@5 & F1 & R@2 & R@5 & F1 & \textbf{R@2} & \textbf{R@5} & \textbf{F1 (EM)} \\
+System / Mode & Enc. & Idx/Qry & R@2 & R@5 & F1 & R@2 & R@5 & F1 & R@2 & R@5 & F1 & \textbf{R@2} & \textbf{R@5} & \textbf{F1 (EM)} \\
 \midrule
-\multicolumn{15}{@{}l}{\emph{Published single-step dense, tree, zero-LLM graph, and OpenIE Graph-RAG baselines (reader: Llama-3.3-70B or GPT-4o-mini$^{\diamond}$)}} \\
+\multicolumn{15}{@{}l}{\emph{Published single-step dense, tree, zero-LLM graph, and OpenIE Graph-RAG baselines (Llama-3.3-70B or GPT-4o-mini$^{\diamond}$)}} \\
 BM25 / Contriever (best)~\cite{gutierrez2025hipporag2} & 110M & 0 / 0 & 37.4 & 49.1 & -- & 60.2 & 67.9 & -- & 59.3 & 75.3 & -- & 52.3 & 63.6 & -- \\
-GTE-Qwen2-7B / GritLM-7B (best)~\cite{gutierrez2025hipporag2} & \textbf{7B} & 0 / 0 & 49.7 & 65.9 & -- & 67.3 & 76.0 & -- & 79.2 & 92.4 & -- & 65.4 & 78.1 & -- \\
-NV-Embed-v2 (7B)~\cite{lee2025nvembed,gutierrez2025hipporag2} & \textbf{7B} & 0 / 0 & 52.7 & 69.7 & 45.7 & 67.1 & 76.5 & 61.5 & 84.1 & 94.5 & 75.3 & 68.0 & 80.2 & 60.8 (51.7) \\
-RAPTOR~\cite{sarthi2024raptor,gutierrez2025hipporag2} & \textbf{7B} & $O(|P|)$ / 0 & 49.1 & 61.0 & 39.2$^{\diamond}$ & 58.4 & 66.0 & 48.4$^{\diamond}$ & 78.6 & 90.2 & 64.7$^{\diamond}$ & 62.0 & 72.4 & 50.8$^{\diamond}$ (39.3) \\
-LightRAG / GraphRAG (best)~\cite{guo2024lightrag,edge2024graphrag} & API & 152M tok & -- & -- & 38.5 & -- & -- & 58.6 & -- & -- & 68.6 & -- & -- & 55.2 (44.6) \\
-HippoRAG (Llama-3.3-70B)~\cite{gutierrez2024hipporag,gutierrez2025hipporag2} & \textbf{7B} & 27.6K / 1 & 41.2 & 53.2 & 35.1 & 71.9 & 90.4 & 71.8 & 60.4 & 77.3 & 63.5 & 57.8 & 73.6 & 56.8 (47.9) \\
-LinearRAG (ICLR'26, single-step)~\cite{zhuang2025linearrag} & \textbf{110M+} & \textbf{0} / 0 & -- & 58.7 & 45.1$^{\diamond}$ & -- & 89.2 & 67.3$^{\diamond}$ & -- & 90.8 & 72.0$^{\diamond}$ & -- & 79.6 & 61.5$^{\diamond}$ (51.2) \\
+GTE-Qwen2 / GritLM (best)~\cite{gutierrez2025hipporag2} & \textbf{7B} & 0 / 0 & 49.7 & 65.9 & -- & 67.3 & 76.0 & -- & 79.2 & 92.4 & -- & 65.4 & 78.1 & -- \\
+NV-Embed-v2~\cite{lee2025nvembed,gutierrez2025hipporag2} & \textbf{7B} & 0 / 0 & 52.7 & 69.7 & 45.7 & 67.1 & 76.5 & 61.5 & 84.1 & 94.5 & 75.3 & 68.0 & 80.2 & 60.8 (51.7) \\
+RAPTOR~\cite{sarthi2024raptor,gutierrez2025hipporag2} & \textbf{7B} & $O(|P|)$/0 & 49.1 & 61.0 & 39.2$^{\diamond}$ & 58.4 & 66.0 & 48.4$^{\diamond}$ & 78.6 & 90.2 & 64.7$^{\diamond}$ & 62.0 & 72.4 & 50.8$^{\diamond}$ (39.3) \\
+LightRAG / GraphRAG~\cite{guo2024lightrag,edge2024graphrag} & API & 152M tok & -- & -- & 38.5 & -- & -- & 58.6 & -- & -- & 68.6 & -- & -- & 55.2 (44.6) \\
+HippoRAG (Llama-70B)~\cite{gutierrez2024hipporag,gutierrez2025hipporag2} & \textbf{7B} & 27.6K / 1 & 41.2 & 53.2 & 35.1 & 71.9 & 90.4 & 71.8 & 60.4 & 77.3 & 63.5 & 57.8 & 73.6 & 56.8 (47.9) \\
+LinearRAG (ICLR'26)~\cite{zhuang2025linearrag} & MPNet & \textbf{0} / 0 & -- & 58.7 & 45.1$^{\diamond}$ & -- & 89.2 & 67.3$^{\diamond}$ & -- & 90.8 & 72.0$^{\diamond}$ & -- & 79.6 & 61.5$^{\diamond}$ (51.2) \\
 HippoRAG~2 (GPT-4o-mini)~\cite{gutierrez2025hipporag2} & \textbf{7B} & 27.6K / 1 & 53.5 & 74.2 & 49.3$^{\diamond}$ & 74.6 & 90.2 & 69.7$^{\diamond}$ & 80.5 & 95.7 & 71.1$^{\diamond}$ & 69.5 & 86.7 & 63.4$^{\diamond}$ (50.6) \\
-HippoRAG~2 (Llama-3.3-70B)~\cite{gutierrez2025hipporag2} & \textbf{7B} & 27.6K / 1 & 56.1 & 74.7 & 48.6 & 76.2 & 90.4 & 71.0 & 83.5 & 96.3 & 75.5 & 71.9 & 87.1 & 65.0 (55.0) \\
+HippoRAG~2 (Llama-70B)~\cite{gutierrez2025hipporag2} & \textbf{7B} & 27.6K / 1 & 56.1 & 74.7 & 48.6 & 76.2 & 90.4 & 71.0 & 83.5 & 96.3 & 75.5 & 71.9 & 87.1 & 65.0 (55.0) \\
 \midrule
 \multicolumn{15}{@{}l}{\emph{Published multi-round iterative / agentic Graph-RAG baselines}} \\
-IRCoT + HippoRAG~\cite{trivedi2023ircot,gutierrez2024hipporag} & \textbf{7B} & 27.6K / $3$--$8$ & -- & 59.9 & 39.8 & -- & 93.0 & 74.9 & -- & 89.8 & 68.5 & -- & 80.9 & 61.1 (49.7) \\
-IRCoT + LinearRAG (ICLR'26)~\cite{zhuang2025linearrag} & \textbf{110M+} & \textbf{0} / $3$--$5$ & -- & 67.2 & 53.7$^{\diamond}$ & -- & 92.6 & 76.4$^{\diamond}$ & -- & 93.4 & 75.8$^{\diamond}$ & -- & 84.4 & 68.6$^{\diamond}$ (57.9) \\
+IRCoT + HippoRAG~\cite{trivedi2023ircot,gutierrez2024hipporag} & \textbf{7B} & 27.6K / 3--8 & -- & 59.9 & 39.8 & -- & 93.0 & 74.9 & -- & 89.8 & 68.5 & -- & 80.9 & 61.1 (49.7) \\
+IRCoT + LinearRAG~\cite{zhuang2025linearrag} & MPNet & \textbf{0} / 3--5 & -- & 67.2 & 53.7$^{\diamond}$ & -- & 92.6 & 76.4$^{\diamond}$ & -- & 93.4 & 75.8$^{\diamond}$ & -- & 84.4 & 68.6$^{\diamond}$ (57.9) \\
 \midrule
-\multicolumn{15}{@{}l}{\emph{Pure-Entitir Zero-Query-LLM \texttt{VirtualSet} Execution + Controlled Single-Turn Fixed-Top-5 Reader QA ($3 \times 1{,}000 = 3{,}000$ queries; \textbf{0} idx LLM, \textbf{0} qry LLM)}} \\
-\texttt{Entitir Flat Dense} (\texttt{chunks.nearest}) & 109M & \textbf{0 / 0} & \FlatMuRTwo & \FlatMuRFive & \FlatMuFOne$^{\dagger}$ & \FlatTwRTwo & \FlatTwRFive & \FlatTwFOne$^{\dagger}$ & \FlatHpRTwo & \FlatHpRFive & \FlatHpFOne$^{\dagger}$ & \FlatMacroRTwo & \FlatMacroRFive & \FlatMacroFOne\ (\FlatMacroEM)$^{\dagger}$ \\
-\texttt{Entitir Hybrid} (\texttt{nearest} + \texttt{fts}) & 109M & \textbf{0 / 0} & \HybMuRTwo & \HybMuRFive & -- & \HybTwRTwo & \HybTwRFive & -- & \HybHpRTwo & \HybHpRFive & -- & \HybMacroRTwo & \HybMacroRFive & -- \\
-\texttt{Entitir Flat Dense + Rerank} (\texttt{rerank} only) & 109M+568M & \textbf{0 / 0} & \FlatRrMuRTwo & \FlatRrMuRFive & -- & \FlatRrTwRTwo & \FlatRrTwRFive & -- & \FlatRrHpRTwo & \FlatRrHpRFive & -- & \FlatRrMacroRTwo & \FlatRrMacroRFive & -- \\
-\texttt{Ontology-RAG Light Mode w/o rerank} & 109M & \textbf{0 / 0} & \LnrMuRTwo & \LnrMuRFive & \LnrMuFOne$^{\dagger}$ & \LnrTwRTwo & \LnrTwRFive & \LnrTwFOne$^{\dagger}$ & \LnrHpRTwo & \LnrHpRFive & \LnrHpFOne$^{\dagger}$ & \LnrMacroRTwo & \LnrMacroRFive & \LnrMacroFOne\ (\LnrMacroEM)$^{\dagger}$ \\
-\textbf{Ontology-RAG Light Mode} (Listing~\ref{lst:light-seed}) & \textbf{109M+568M} & \textbf{0 / 0} & \textbf{\LightMuRTwo} & \textbf{\LightMuRFive} & \textbf{\LightMuFOne}$^{\dagger}$ & \textbf{\LightTwRTwo} & \textbf{\LightTwRFive} & \textbf{\LightTwFOne}$^{\dagger}$ & \textbf{\LightHpRTwo} & \textbf{\LightHpRFive} & \textbf{\LightHpFOne}$^{\dagger}$ & \textbf{\LightMacroRTwo} & \textbf{\LightMacroRFive} & \textbf{\LightMacroFOne\ (\LightMacroEM)}$^{\dagger}$ \\
+\multicolumn{15}{@{}l}{\emph{Pure-Entitir Zero-Query-LLM \texttt{VirtualSet} + Controlled Fixed-Top-5 Reader QA ($N{=}3{,}000$; \textbf{0} idx LLM, \textbf{0} qry LLM)}} \\
+\texttt{Flat Dense} (\texttt{chunks.nearest}) & 109M & \textbf{0 / 0} & \FlatMuRTwo & \FlatMuRFive & \FlatMuFOne$^{\dagger}$ & \FlatTwRTwo & \FlatTwRFive & \FlatTwFOne$^{\dagger}$ & \FlatHpRTwo & \FlatHpRFive & \FlatHpFOne$^{\dagger}$ & \FlatMacroRTwo & \FlatMacroRFive & \FlatMacroFOne\ (\FlatMacroEM)$^{\dagger}$ \\
+\texttt{Hybrid} (\texttt{nearest} + \texttt{fts}) & 109M & \textbf{0 / 0} & \HybMuRTwo & \HybMuRFive & -- & \HybTwRTwo & \HybTwRFive & -- & \HybHpRTwo & \HybHpRFive & -- & \HybMacroRTwo & \HybMacroRFive & -- \\
+\texttt{Flat Dense + Rerank} & 109+568M & \textbf{0 / 0} & \FlatRrMuRTwo & \FlatRrMuRFive & -- & \FlatRrTwRTwo & \FlatRrTwRFive & -- & \FlatRrHpRTwo & \FlatRrHpRFive & -- & \FlatRrMacroRTwo & \FlatRrMacroRFive & -- \\
+\texttt{Light Mode w/o rerank} & 109M & \textbf{0 / 0} & \LnrMuRTwo & \LnrMuRFive & \LnrMuFOne$^{\dagger}$ & \LnrTwRTwo & \LnrTwRFive & \LnrTwFOne$^{\dagger}$ & \LnrHpRTwo & \LnrHpRFive & \LnrHpFOne$^{\dagger}$ & \LnrMacroRTwo & \LnrMacroRFive & \LnrMacroFOne\ (\LnrMacroEM)$^{\dagger}$ \\
+\textbf{Light Mode} (Listing~\ref{lst:light-seed}) & \textbf{109+568M} & \textbf{0 / 0} & \textbf{\LightMuRTwo} & \textbf{\LightMuRFive} & \textbf{\LightMuFOne}$^{\dagger}$ & \textbf{\LightTwRTwo} & \textbf{\LightTwRFive} & \textbf{\LightTwFOne}$^{\dagger}$ & \textbf{\LightHpRTwo} & \textbf{\LightHpRFive} & \textbf{\LightHpFOne}$^{\dagger}$ & \textbf{\LightMacroRTwo} & \textbf{\LightMacroRFive} & \textbf{\LightMacroFOne\ (\LightMacroEM)}$^{\dagger}$ \\
 \midrule
-\multicolumn{15}{@{}l}{\emph{Pure-Entitir Multi-Round Traversal, Controlled Same-LLM Flat-Agent Baseline ($n{=}300^{\ddagger}$), \& Global-$\tau$ Routing ($1{,}000$ paired: $334{+}333{+}333$; \textbf{0} idx LLM)}} \\
-\texttt{Ontology-RAG Light Mode} (paired $1{,}000$, 0\% esc.) & 109M+568M & \textbf{0 / 0} & -- & \RoutZeroMuRFive & \RoutZeroMuFOne$^{\dagger}$ & -- & \RoutZeroTwRFive & \RoutZeroTwFOne$^{\dagger}$ & -- & \RoutZeroHpRFive & \RoutZeroHpFOne$^{\dagger}$ & -- & \RoutZeroRFive & \RoutZeroFOne\ (\RoutZeroEM)$^{\dagger}$ \\
-\texttt{Same-LLM Iter.\ Hybrid+Rerank} (No Think, No Onto.)$^{\ddagger}$ & 109M+568M & \textbf{0 / $\le 5$ rds} & -- & \SameLLMFlatMuRFive & \SameLLMFlatMuFOne & -- & \SameLLMFlatTwRFive & \SameLLMFlatTwFOne & -- & \SameLLMFlatHpRFive & \SameLLMFlatHpFOne & -- & \SameLLMFlatMacroRFive & \SameLLMFlatMacroFOne\ (\SameLLMFlatMacroEM) \\
-\texttt{Same-LLM Iter.\ Hybrid+Rerank} (Thinking, No Onto.)$^{\ddagger}$ & 109M+568M & \textbf{0 / $\le 5$ rds} & -- & \SameLLMThinkMuRFive & \SameLLMThinkMuFOne & -- & \SameLLMThinkTwRFive & \SameLLMThinkTwFOne & -- & \SameLLMThinkHpRFive & \SameLLMThinkHpFOne & \SameLLMThinkMacroRTwo & \SameLLMThinkMacroRFive & \SameLLMThinkMacroFOne\ (\SameLLMThinkMacroEM) \\
-\textbf{Ontology-RAG Auto Router} (40\% esc., $\tau{=}\RoutTauForty$) & 109M+568M & \textbf{0} / $0.4{\times}$ & -- & \RoutFortyMuRFive & \RoutFortyMuFOne & -- & \RoutFortyTwRFive & \RoutFortyTwFOne & -- & \RoutFortyHpRFive & \RoutFortyHpFOne & -- & \textbf{\RoutFortyMacroRFive} & \textbf{\RoutFortyMacroFOne\ (\RoutFortyMacroEM)} \\
-\textbf{Ontology-RAG Dual Router} (40\% esc., RRF) & 109M+568M & \textbf{0} / $0.4{\times}$ & -- & \RoutFortyMuDual & -- & -- & \RoutFortyTwDual & -- & -- & \RoutFortyHpDual & -- & -- & \textbf{\RoutFortyDualMacroRFive} & -- \\
-\textbf{Ontology-RAG Heavy Mode} (Algorithm~\ref{alg:heavy}) & \textbf{109M+568M} & \textbf{0 / $\le 5$ rds} & \textbf{\HeavyMuRTwo} & \textbf{\HeavyMuRFive} & \textbf{\HeavyMuFOne} & \textbf{\HeavyTwRTwo} & \textbf{\HeavyTwRFive} & \textbf{\HeavyTwFOne} & \textbf{\HeavyHpRTwo} & \textbf{\HeavyHpRFive} & \textbf{\HeavyHpFOne} & \textbf{\HeavyMacroRTwo} & \textbf{\HeavyMacroRFive} & \textbf{\HeavyMacroFOne\ (\HeavyMacroEM)} \\
+\multicolumn{15}{@{}l}{\emph{Pure-Entitir Multi-Round Traversal, Same-LLM Flat-Agent Controls ($n{=}300^{\ddagger}$), \& Global-$\tau$ Routing ($1{,}000$ paired; \textbf{0} idx LLM)}} \\
+\texttt{Light Mode} (paired $1{,}000$, 0\% esc.) & 109+568M & \textbf{0 / 0} & -- & \RoutZeroMuRFive & \RoutZeroMuFOne$^{\dagger}$ & -- & \RoutZeroTwRFive & \RoutZeroTwFOne$^{\dagger}$ & -- & \RoutZeroHpRFive & \RoutZeroHpFOne$^{\dagger}$ & -- & \RoutZeroRFive & \RoutZeroFOne\ (\RoutZeroEM)$^{\dagger}$ \\
+\texttt{Same-LLM Hyb+RR} (No Think)$^{\ddagger}$ & 109+568M & \textbf{0}/$\le 5$r & -- & \SameLLMFlatMuRFive & \SameLLMFlatMuFOne$^{\dagger}$ & -- & \SameLLMFlatTwRFive & \SameLLMFlatTwFOne$^{\dagger}$ & -- & \SameLLMFlatHpRFive & \SameLLMFlatHpFOne$^{\dagger}$ & -- & \SameLLMFlatMacroRFive & \SameLLMFlatMacroFOne\ (\SameLLMFlatMacroEM)$^{\dagger}$ \\
+\texttt{Same-LLM Hyb+RR} (Thinking)$^{\ddagger}$ & 109+568M & \textbf{0}/$\le 5$r & -- & \SameLLMThinkMuRFive & \textbf{\SameLLMThinkMuFOne}$^{\dagger}$ & -- & \SameLLMThinkTwRFive & \SameLLMThinkTwFOne$^{\dagger}$ & -- & \SameLLMThinkHpRFive & \SameLLMThinkHpFOne$^{\dagger}$ & -- & \SameLLMThinkMacroRFive & \SameLLMThinkMacroFOne\ (\SameLLMThinkMacroEM)$^{\dagger}$ \\
+\textbf{Heavy Mode} (paired $n{=}300^{\ddagger}$) & \textbf{109+568M} & \textbf{0}/$\le 5$r & -- & \textbf{\HeavyPairedThreeHMuRFive} & \HeavyPairedThreeHMuFOne$^{\star}$ & -- & \textbf{\HeavyPairedThreeHTwRFive} & \textbf{\HeavyPairedThreeHTwFOne}$^{\star}$ & -- & \textbf{\HeavyPairedThreeHHpRFive} & \textbf{\HeavyPairedThreeHHpFOne}$^{\star}$ & -- & \textbf{\HeavyPairedThreeHMacroRFive} & \textbf{\HeavyPairedThreeHMacroFOne\ (\HeavyPairedThreeHMacroEM)}$^{\star}$ \\
+\textbf{Auto Router} (40\%, $\tau{=}\RoutTauForty$) & 109+568M & \textbf{0}/$0.4{\times}$ & -- & \RoutFortyMuRFive & \RoutFortyMuFOne & -- & \RoutFortyTwRFive & \RoutFortyTwFOne & -- & \RoutFortyHpRFive & \RoutFortyHpFOne & -- & \textbf{\RoutFortyMacroRFive} & \textbf{\RoutFortyMacroFOne\ (\RoutFortyMacroEM)} \\
+\textbf{Dual Router} (40\%, RRF) & 109+568M & \textbf{0}/$0.4{\times}$ & -- & \RoutFortyMuDual & -- & -- & \RoutFortyTwDual & -- & -- & \RoutFortyHpDual & -- & -- & \textbf{\RoutFortyDualMacroRFive} & -- \\
+\textbf{Heavy Mode} (Alg.~\ref{alg:heavy}, $1{,}000$) & \textbf{109+568M} & \textbf{0}/$\le 5$r & \textbf{\HeavyMuRTwo} & \textbf{\HeavyMuRFive} & \textbf{\HeavyMuFOne}$^{\star}$ & \textbf{\HeavyTwRTwo} & \textbf{\HeavyTwRFive} & \textbf{\HeavyTwFOne}$^{\star}$ & \textbf{\HeavyHpRTwo} & \textbf{\HeavyHpRFive} & \textbf{\HeavyHpFOne}$^{\star}$ & \textbf{\HeavyMacroRTwo} & \textbf{\HeavyMacroRFive} & \textbf{\HeavyMacroFOne\ (\HeavyMacroEM)}$^{\star}$ \\
 \bottomrule
 \end{tabular}%
 }
-\vspace{1.0pt}\par\noindent{\footnotesize $^{\dagger}$Controlled Single-Turn Fixed-Top-5 Reader QA (\texttt{deepseek-v4.1-flash-1017}, temp $0.0$, \texttt{thinking: disabled}, $\sim$\LightQATok~tok/q, 0 rounds): Light Mode beats Flat Dense on every dataset ($p{=}\PvalMuFOne, \PvalTwFOne, \PvalHpFOne$). $^{\ddagger}$Controlled multi-round flat agents ($n{=}300$ paired, full untruncated passages, \texttt{nearest}/\texttt{fts}/\texttt{rerank} without ontology edges; QA via Reader$^{\dagger}$): non-thinking (\SameLLMFlatMacroTok~tok/q; \SameLLMFlatRawAgentFOne\ raw F1) and thinking-enabled (\SameLLMThinkMacroTok~tok/q, \SameLLMThinkReasonTok\ reasoning; \SameLLMThinkRawAgentFOne\ raw F1). Paired Heavy Mode reaches \textbf{\HeavyPairedThreeHMacroRFive\%} R@5, \textbf{\HeavyPairedThreeHMacroAGFive\%} \texttt{AllGold@5}, and \textbf{\HeavyPairedThreeHMacroFOne} F1 (\textbf{+\GainHeavyOverSameLLMThinkRFive~pp R@5}, $p{=}\PvalHeavyVsSameLLMThinkRFive$, and \textbf{+\GainHeavyOverSameLLMThinkAGFive~pp AG@5}, $p{=}\PvalHeavyVsSameLLMThinkAGFive$, over thinking-enabled; \textbf{+\GainHeavyOverSameLLMRFive~pp R@5}, $p{=}\PvalHeavyVsSameLLMRFive$, over non-thinking).}
+\vspace{2.0pt}\par\noindent\parbox{\textwidth}{\raggedright\footnotesize $^{\dagger}$Controlled Single-Turn Fixed-Top-5 Reader QA (\texttt{deepseek-v4.1-flash-1017}, temp $0.0$, \texttt{thinking: disabled}, $\sim$\LightQATok~tok/q, 0 rds; Light beats Flat on all 3 datasets, $p{=}\PvalMuFOne$). $^{\star}$Heavy Mode thinking-planner grounded QA F1/EM. $^{\ddagger}$Paired $n{=}300$ ($100{\times}3$) full-passage multi-round controls without ontology edges: non-thinking (\SameLLMFlatMacroTok~tok/q; \SameLLMFlatRawAgentFOne\ raw / \SameLLMFlatMacroFOne\ Reader$^{\dagger}$ F1) and thinking-enabled (\SameLLMThinkMacroTok~tok/q, \SameLLMThinkMuTok\ MuSiQue; \SameLLMThinkRawAgentFOne\ raw / \SameLLMThinkMacroFOne\ Reader$^{\dagger}$ F1; \SameLLMThinkMacroAGFive\% AG@5) vs.\ paired Heavy (\HeavyPairedThreeHMacroTok~tok/q, \HeavyPairedThreeHMuTok\ MuSiQue; \HeavyPairedThreeHMacroAGFive\% AG@5; \HeavyPairedThreeHMacroFOne\ planner$^{\star}$ F1): Heavy gains \textbf{+\GainHeavyOverSameLLMThinkRFive~pp R@5} ($p{=}\PvalHeavyVsSameLLMThinkRFive$) and \textbf{+\GainHeavyOverSameLLMThinkAGFive~pp AG@5} ($p{=}\PvalHeavyVsSameLLMThinkAGFive$) over thinking-enabled search, beating raw agent F1 ($p{=}\PvalHeavyVsSameLLMThinkRawFOne$) while the gap over Reader$^{\dagger}$ F1 is not significant at $\alpha{=}0.05$ ($p{=}\PvalHeavyVsSameLLMThinkFOne$).}
 \end{table*}
 
-Table~\ref{tab:hipporag-trio} establishes two primary findings (because published rows use Llama-3.3-70B or GPT-4o-mini readers whereas our controlled block uses \texttt{deepseek-v4.1-flash-1017}, cross-system comparisons against published works rest on reader-independent retrieval R@2/R@5 while end-to-end F1/EM comparisons hold strictly within our controlled same-reader block):
+Table~\ref{tab:hipporag-trio} establishes two primary findings (because published rows use Llama-3.3-70B or GPT-4o-mini readers without a 568M cross-encoder whereas our controlled block uses \texttt{deepseek-v4.1-flash-1017}, cross-system comparisons rest on reader-independent R@2/R@5---with \texttt{Light w/o rerank} at 109M providing the direct encoder-only point---while F1/EM comparisons hold strictly within our controlled block):
 \begin{enumerate}
-  \item \textbf{Zero-LLM Light Mode outperforms \texttt{Flat+Rerank}, 7B encoders, and \texttt{LinearRAG}, matching 70B+7B \texttt{HippoRAG~2} within $0.6$~pp.} Adding \texttt{bge-reranker-v2-m3} to flat dense retrieval without ontology structure (\texttt{Entitir Flat Dense + Rerank}) reaches \FlatRrMacroRFive\% macro Recall@5---still missing unstated Hop-2/3 bridges. Conversely, \texttt{Light Mode w/o rerank} (109M bi-encoder alone) reaches \textbf{\LnrMacroRFive\%} macro Recall@5, surpassing 7B \texttt{NV-Embed-v2} ($80.2\%$), \texttt{LinearRAG} ($79.6\%$), and 70B \texttt{HippoRAG} ($73.6\%$). Full \textbf{Light Mode} reaches \textbf{\LightMacroRFive\%} macro Recall@5 (\textbf{+\GainLightOverFlatRrRFive~pp} over \texttt{Flat+Rerank}; \textbf{\HeldLightMacroRFive\%} on the disjoint 2,850 held-out test split, ruling out calibration overfitting), surpassing 70B+7B \texttt{HippoRAG~2} on 2Wiki R@5 (\LightTwRFive\% vs.\ 90.4\%) and HotpotQA R@2 (\LightHpRTwo\% vs.\ 83.5\%) and matching its macro R@5 (87.1\%) within $0.6$~pp at \textbf{zero} LLM cost, while lifting controlled same-reader QA from \FlatMacroFOne\ F1 (\FlatMacroEM\% EM) to \textbf{\LightMacroFOne\ F1 (\LightMacroEM\% EM)}.
-  \item \textbf{Thinking-matched multi-round ablation isolates where \texttt{OntologyWorld} edges are irreplaceable.} Across $1{,}000$ queries, Heavy Mode lifts macro Recall@5 from \RoutZeroRFive\% to \textbf{\HeavyMacroRFive\%} (\HeavyMacroFOne\ F1, \HeavyMacroEM\% EM). Evaluating \texttt{deepseek-v4.1-flash-1017} ($\le 5$ rounds, full untruncated passages, \texttt{nearest}/\texttt{fts}/\texttt{rerank} without ontology edges, $n{=}300$ paired) under both \texttt{thinking: disabled} (\SameLLMFlatMacroRFive\% R@5, \SameLLMFlatMacroFOne\ Reader F1) and \texttt{thinking: enabled} (\SameLLMThinkMacroTok~tok/q, \SameLLMThinkMacroRFive\% R@5, \SameLLMThinkMacroAGFive\% \texttt{AllGold@5}, \SameLLMThinkMacroFOne\ Reader F1, \SameLLMThinkRawAgentFOne\ raw F1) shows that chain-of-thought saturates 2-hop search on 2Wiki (\SameLLMThinkTwRFive\%) and HotpotQA (\SameLLMThinkHpRFive\%), yet stalls on hidden-bridge \textbf{MuSiQue} (\SameLLMThinkMuRFive\% R@5, \SameLLMThinkMuAGFive\% \texttt{AllGold@5} at \SameLLMThinkMuTok~tok/q), where paired \textbf{Heavy Mode} reaches \textbf{\HeavyPairedThreeHMuRFive\%} R@5 (+\GainHeavyOverSameLLMThinkMuRFive~pp, $p{=}\PvalHeavyVsSameLLMThinkMuRFive$) and \textbf{\HeavyPairedThreeHMuAGFive\%} \texttt{AllGold@5} (\textbf{+\GainHeavyOverSameLLMThinkMuAGFive~pp}, $p{=}\PvalHeavyVsSameLLMThinkMuAGFive$), lifting macro R@5 to \textbf{\HeavyPairedThreeHMacroRFive\%} ($p{=}\PvalHeavyVsSameLLMThinkRFive$), \texttt{AllGold@5} to \textbf{\HeavyPairedThreeHMacroAGFive\%} ($p{=}\PvalHeavyVsSameLLMThinkAGFive$), and F1 to \textbf{\HeavyPairedThreeHMacroFOne}.
+  \item \textbf{Zero-LLM Light Mode outperforms \texttt{Flat+Rerank}, 7B encoders, and \texttt{LinearRAG}, matching 70B+7B \texttt{HippoRAG~2} within $0.6$~pp.} Adding \texttt{bge-reranker-v2-m3} to flat dense retrieval without ontology structure (\texttt{Flat Dense + Rerank}) reaches \FlatRrMacroRFive\% macro Recall@5---still missing unstated Hop-2/3 bridges. Conversely, \texttt{Light Mode w/o rerank} (109M bi-encoder alone, zero cross-encoder) reaches \textbf{\LnrMacroRFive\%} macro Recall@5, surpassing 7B \texttt{NV-Embed-v2} ($80.2\%$), \texttt{LinearRAG} ($79.6\%$), and 70B \texttt{HippoRAG} ($73.6\%$). Full \textbf{Light Mode} reaches \textbf{\LightMacroRFive\%} macro Recall@5 (\textbf{+\GainLightOverFlatRrRFive~pp} over \texttt{Flat+Rerank}; \textbf{\HeldLightMacroRFive\%} on the disjoint 2,850 held-out test split, ruling out calibration overfitting), surpassing 70B+7B \texttt{HippoRAG~2} on 2Wiki R@5 (\LightTwRFive\% vs.\ 90.4\%) and HotpotQA R@2 (\LightHpRTwo\% vs.\ 83.5\%) and matching its macro R@5 (87.1\%) within $0.6$~pp at \textbf{zero} LLM cost, while lifting controlled same-reader QA from \FlatMacroFOne\ F1 (\FlatMacroEM\% EM) to \textbf{\LightMacroFOne\ F1 (\LightMacroEM\% EM)}.
+  \item \textbf{Thinking-matched multi-round ablation isolates where \texttt{OntologyWorld} edges are irreplaceable---and discloses token/F1 trade-offs.} Across $1{,}000$ queries, Heavy Mode lifts macro Recall@5 from \RoutZeroRFive\% to \textbf{\HeavyMacroRFive\%} (\HeavyMacroFOne\ F1, \HeavyMacroEM\% EM). On paired $n{=}300$, \texttt{deepseek-v4.1-flash-1017} without ontology edges ($\le 5$ rounds, full untruncated passages) scores \SameLLMFlatMacroRFive\% R@5 (\SameLLMFlatMacroFOne\ Reader F1) with \texttt{thinking: disabled} and \SameLLMThinkMacroRFive\% R@5 / \SameLLMThinkMacroAGFive\% \texttt{AllGold@5} (\SameLLMThinkRawAgentFOne\ raw / \SameLLMThinkMacroFOne\ Reader F1 at \SameLLMThinkMacroTok~tok/q, \SameLLMThinkMuTok\ on MuSiQue) with \texttt{thinking: enabled}, saturating 2-hop search on 2Wiki (\SameLLMThinkTwRFive\%) and HotpotQA (\SameLLMThinkHpRFive\%) yet stalling on hidden-bridge \textbf{MuSiQue} (\SameLLMThinkMuRFive\% R@5, \SameLLMThinkMuAGFive\% \texttt{AllGold@5}). Paired \textbf{Heavy Mode} lifts MuSiQue to \textbf{\HeavyPairedThreeHMuRFive\%} R@5 (+\GainHeavyOverSameLLMThinkMuRFive~pp, $p{=}\PvalHeavyVsSameLLMThinkMuRFive$) and \textbf{\HeavyPairedThreeHMuAGFive\%} \texttt{AllGold@5} (\textbf{+\GainHeavyOverSameLLMThinkMuAGFive~pp}, $p{=}\PvalHeavyVsSameLLMThinkMuAGFive$), raising macro R@5 to \textbf{\HeavyPairedThreeHMacroRFive\%} ($p{=}\PvalHeavyVsSameLLMThinkRFive$) and \texttt{AllGold@5} to \textbf{\HeavyPairedThreeHMacroAGFive\%} ($p{=}\PvalHeavyVsSameLLMThinkAGFive$). Two caveats warrant transparency: (i)~paired Heavy Mode consumes \HeavyPairedThreeHMacroTok~tok/q (\HeavyPairedThreeHMuTok\ on MuSiQue, $\sim 4\times$ the flat baseline due to schema/Listing~\ref{lst:light-seed} context and multi-hop graph observations), making the \textbf{Global-$\tau$ Router} (\RoutFortyMacroTok~tok/q at 40\% budget, \RoutFortyMacroRFive\% R@5) the cost-controlled operating point; and (ii)~Heavy Mode's planner F1 (\HeavyPairedThreeHMacroFOne) significantly beats the baseline's raw agent F1 (\SameLLMThinkRawAgentFOne, $p{=}\PvalHeavyVsSameLLMThinkRawFOne$), whereas against the baseline's single-turn Fixed-Top-5 Reader F1 (\SameLLMThinkMacroFOne, including \SameLLMThinkMuFOne\ vs.\ \HeavyPairedThreeHMuFOne\ on MuSiQue) the macro difference is not statistically significant ($p{=}\PvalHeavyVsSameLLMThinkFOne$).
 \end{enumerate}
 
-\subsection{RQ2: Granular 8-Stage \texttt{VirtualSet} Ablation (\texorpdfstring{$N = 3{,}000$}{N = 3,000}) and Paired Proposition~\ref{prop:prov-rerank} Verification}
+\subsection{RQ2: Granular 8-Stage \texttt{VirtualSet} Ablation (\texorpdfstring{$N = 3{,}000$}{N = 3,000}) and Paired Lemma~\ref{prop:prov-rerank} Verification}
 \label{sec:res-ablation}
 
 \begin{figure*}[t]
 \centering
-\begin{minipage}[t]{0.53\textwidth}
+\begin{minipage}[t]{0.52\textwidth}
 \centering
 \begin{tikzpicture}
 \begin{axis}[
   ybar,
   width=0.98\linewidth,
-  height=3.65cm,
-  bar width=9.0pt,
-  ymin=62, ymax=92,
+  height=3.20cm,
+  bar width=8.8pt,
+  ymin=62, ymax=93,
   ylabel={3-Bench Macro R@5 (\%, $N{=}3{,}000$)},
   symbolic x coords={S1,S2,S3,S4,S5,S6,S7,S8},
   xtick=data,
@@ -129,44 +131,44 @@ Table~\ref{tab:hipporag-trio} establishes two primary findings (because publishe
 \end{axis}
 \end{tikzpicture}
 \end{minipage}\hfill
-\begin{minipage}[t]{0.45\textwidth}
+\begin{minipage}[t]{0.46\textwidth}
 \centering
 \begin{tikzpicture}
 \begin{axis}[
-  ybar,
+  ybar=2.0pt,
   width=0.96\linewidth,
-  height=3.65cm,
-  bar width=7.2pt,
-  ymin=55, ymax=103,
-  ylabel={Score (\%) across $n{=}300$ Paired},
+  height=3.15cm,
+  bar width=6.5pt,
+  ymin=55, ymax=120,
+  ylabel={Score (\%, $n{=}300$)},
   symbolic x coords={MuRFive,TwRFive,HpRFive,MacroRFive,MacroAG},
   xtick=data,
   xticklabels={MuSiQue R@5,2Wiki R@5,Hotpot R@5,\textbf{Macro R@5},\textbf{Macro AG@5}},
   xticklabel style={font=\tiny, rotate=16, anchor=east},
   yticklabel style={font=\scriptsize},
   ylabel style={font=\scriptsize},
-  legend style={at={(0.02,0.98)}, anchor=north west, font=\tiny, draw=gray!40, fill=white, inner sep=1.0pt},
+  legend style={at={(0.5,1.03)}, anchor=south, legend columns=2, font=\tiny, draw=gray!40, fill=white, inner sep=1.2pt, column sep=4pt},
   nodes near coords,
-  every node near coord/.append style={font=\tiny, /pgf/number format/fixed, /pgf/number format/fixed zerofill, /pgf/number format/precision=1},
+  every node near coord/.append style={font=\tiny, rotate=90, anchor=west, xshift=0.5pt, /pgf/number format/fixed, /pgf/number format/fixed zerofill, /pgf/number format/precision=1},
   enlarge x limits=0.14,
   ymajorgrids=true,
   grid style={dashed, gray!30}
 ]
 \addplot[fill=red!55, draw=red!75!black] coordinates {(MuRFive,\UncondMuBar) (TwRFive,\UncondTwBar) (HpRFive,\UncondHpBar) (MacroRFive,\UncondMacBar) (MacroAG,\UncondAGBar)};
-\addlegendentry{Unconditioned \texttt{rerank} ($w_{\mathrm{ce}}{=}-1$)}
+\addlegendentry{Unconditioned ($w_{\mathrm{ce}}{=}-1$)}
 \addplot[fill=blue!60, draw=blue!80!black] coordinates {(MuRFive,\ProvMuBar) (TwRFive,\ProvTwBar) (HpRFive,\ProvHpBar) (MacroRFive,\ProvMacBar) (MacroAG,\ProvAGBar)};
-\addlegendentry{Provenance \texttt{rerank} ($w_{\mathrm{ce}}{=}+1$)}
+\addlegendentry{Provenance ($w_{\mathrm{ce}}{=}+1$)}
 \end{axis}
 \end{tikzpicture}
 \end{minipage}
-\caption{Granular Pure-Entitir \texttt{VirtualSet} decomposition: \emph{(left)} incremental 8-stage operator progression across \textbf{all $N=3{,}000$ Wikipedia queries} isolating each algebraic layer inside Listing~\ref{lst:light-seed}; \emph{(right)} paired $n=300$ ($100{\times}3$) single-parameter verification of Proposition~\ref{prop:prov-rerank} ($w_{\mathrm{ce}}=-1.00 \to +1.00$, $p=\PvalPropTwoRFive$ on R@5 and $p=\PvalPropTwoAGFive$ on \texttt{AllGold@5}).}
+\caption{Granular Pure-Entitir \texttt{VirtualSet} decomposition: \emph{(left)} incremental 8-stage operator progression across \textbf{all $N=3{,}000$ Wikipedia queries} isolating each algebraic layer inside Listing~\ref{lst:light-seed}; \emph{(right)} paired $n=300$ ($100{\times}3$) single-parameter verification of Lemma~\ref{prop:prov-rerank} ($w_{\mathrm{ce}}=-1.00 \to +1.00$, $p=\PvalPropTwoRFive$ on R@5 and $p=\PvalPropTwoAGFive$ on \texttt{AllGold@5}).}
 \label{fig:prop2-ablation}
 \end{figure*}
 
 Fig.~\ref{fig:prop2-ablation} decomposes Listing~\ref{lst:light-seed} step-by-step across all $3{,}000$ queries (per-dataset rows in \appref{}):
 \begin{enumerate}
   \item \textbf{8-stage algebraic progression (Fig.~\ref{fig:prop2-ablation} left):} Starting from \texttt{nearest} (\FlatMacroRFive\%) and \texttt{+fts} (\HybMacroRFive\%), Hop-1 query-subject matching (\texttt{+Hop1}) reaches \StepHopOneMacroRFive\%, and 2-hop \texttt{SubjectMention} \texttt{gather}/\texttt{reweight}/\texttt{scatter} (\texttt{+Hop2}) drives the largest topological jump to \StepHopTwoUngMacroRFive\%. Adding orthogonal \texttt{nearest\_residual} + \texttt{fts\_residual} \texttt{gate} (\StepHopTwoGatMacroRFive\%), Hop-3 + lateral \texttt{DocumentLink} (\StepHopThrDocMacroRFive\%), and \texttt{mmr} reaches \textbf{\LnrMacroRFive\%} at 109M alone (\textbf{\LightMacroRFive\%} with full Light Mode).
-  \item \textbf{Paired verification of Proposition~\ref{prop:prov-rerank} \& candidate-pool sizing (Fig.~\ref{fig:prop2-ablation} right):} Toggling $w_{\mathrm{ce}}{=}-1.00 \to +1.00$ inside \texttt{SetOpSupport.rerank} with identical upstream pools and weights across $n{=}300$ paired queries ($100{\times}3$) lifts macro Recall@5 from \UncondMacroRFive\% to \textbf{\ProvMacroRFive\%} (\textbf{+\ProvDeltaRFive~pp}, $p{=}\PvalPropTwoRFive$) and \texttt{AllGold@5} from \UncondMacroAGFive\% to \textbf{\ProvMacroAGFive\%} (\textbf{+\ProvDeltaAGFive~pp}, $p{=}\PvalPropTwoAGFive$; MuSiQue R@5: \UncondMuRFive\% $\to$ \ProvMuRFive\%). An $n{=}300$ pool-sizing audit on 2WikiMultiHopQA further shows that widening pre-rerank \texttt{mmr} from \texttt{.take(14)} (\TwPoolTakeFourteenRFive\%) to \texttt{.take(24)} (\TwPoolTakeTwentyFourRFive\%, vs.\ \TwPoolLnrRFive\% non-reranked) yields virtually identical recall, confirming that \texttt{.take(14)} does not truncate gold bridges and that the minor full-set 2Wiki shift (\LnrTwRFive\% $\to$ \LightTwRFive\%) reflects occasional single-passage cross-encoder distractor preference on symmetric comparisons.
+  \item \textbf{Paired verification of Lemma~\ref{prop:prov-rerank} \& candidate-pool sizing (Fig.~\ref{fig:prop2-ablation} right):} Toggling $w_{\mathrm{ce}}{=}-1.00 \to +1.00$ inside \texttt{SetOpSupport.rerank} with identical upstream pools across $n{=}300$ paired queries ($100{\times}3$) lifts macro R@5 from \UncondMacroRFive\% to \textbf{\ProvMacroRFive\%} (\textbf{+\ProvDeltaRFive~pp}, $p{=}\PvalPropTwoRFive$) and \texttt{AllGold@5} from \UncondMacroAGFive\% to \textbf{\ProvMacroAGFive\%} (\textbf{+\ProvDeltaAGFive~pp}, $p{=}\PvalPropTwoAGFive$; MuSiQue R@5: \UncondMuRFive\%$\to$\ProvMuRFive\%). On the strictly held-out half (\texttt{idx 50..99}, $n{=}150$), provenance reranking gains even more: \textbf{+\ProvHeldDeltaRFive~pp} R@5 (\ProvHeldUncondRFive\%$\to$\ProvHeldProvRFive\%) and \textbf{+\ProvHeldDeltaAGFive~pp} \texttt{AllGold@5} (\ProvHeldUncondAGFive\%$\to$\ProvHeldProvAGFive\%), ruling out calibration overlap. On 2Wiki ($n{=}300$), widening pre-rerank \texttt{mmr} from \texttt{.take(14)} (\TwPoolTakeFourteenRFive\%) to \texttt{.take(24)} (\TwPoolTakeTwentyFourRFive\%, vs.\ \TwPoolLnrRFive\% non-reranked) yields virtually identical recall, showing \texttt{.take(14)} preserves gold bridges.
 \end{enumerate}
 
 \subsection{Full MultiHop-RAG Evaluation (\texorpdfstring{$N = 2{,}255$}{N = 2,255}), Proposition~\ref{prop:monopolization} Validation, and Hop-Depth Scaling}
@@ -197,18 +199,19 @@ Multi-Meta-RAG (\texttt{bge} / \texttt{voyage})~\cite{poliakov2024multimetarag} 
 \texttt{Light Mode w/o rerank} (109M) & \textbf{0} & \MHFullLnrHitsFour & \MHFullLnrHitsTen & \MHFullLnrSFfour & \MHFullLnrSFten & \MHFullLnrADten & \MHFullLnrMAP \\
 \textbf{Ontology-RAG Light Mode} (Lst.~\ref{lst:light-seed}) & \textbf{0} & \MHFullLightHitsFour & \MHFullLightHitsTen & \MHFullLightSFfour & \MHFullLightSFten & \MHFullLightADten & \MHFullLightMAP \\
 \midrule
-\textbf{Ontology-RAG Heavy + Dual RRF} (Eq.~\eqref{eq:rrf}, $n{=}300$)$^{\star}$ & $\le 4$ & \textbf{\MHHeavyHitsFour} & \textbf{\MHHeavyHitsTen} & \textbf{\MHHeavySFfour} & \textbf{\MHHeavySFten} & \textbf{\MHHeavyADten} & \textbf{\MHHeavyMAP} \\
+\multicolumn{8}{@{}l}{\emph{Stratified $n{=}300$ slice (\texttt{seed=42}; paired Light: \MHLightSFfour\% \texttt{SF@4}, \MHLightADten\% \texttt{AD@10})}} \\
+\texttt{Heavy + Dual RRF} (Eq.~\eqref{eq:rrf}, $n{=}300$)$^{\star}$ & $\le 4$ & \MHHeavyHitsFour & \MHHeavyHitsTen & \MHHeavySFfour & \MHHeavySFten & \MHHeavyADten & \MHHeavyMAP \\
 \bottomrule
 \end{tabular}%
 }
-\vspace{1.2pt}\par\noindent{\footnotesize $^{\star}$Stratified $n{=}300$ slice (\texttt{seed=42}; paired Light: \MHLightSFfour\% \texttt{SF@4}, \MHLightADten\% \texttt{AD@10}); news-world planner ($\le 4$ rds, raw Heavy 65.67\% \texttt{Hits@4}) fused with Light via Eq.~\eqref{eq:rrf}.}
+\vspace{1.8pt}\par\noindent\parbox{\columnwidth}{\raggedright\footnotesize $^{\star}$News-world Heavy planner ($\le 4$ rds, raw Heavy 65.67\% \texttt{Hits@4}, 80.00\% \texttt{DocHits@4}) fused with Light via Eq.~\eqref{eq:rrf} (\textbf{94.00\%} \texttt{DocHits@4}).}
 \end{table}
 
 \begin{table*}[t]
 \centering
 \caption{Hop-depth breakdown across 2-hop, 3-hop, and 4-hop chains on \textbf{MuSiQue}: Pure-Entitir Zero-Query-LLM pipelines + Single-Turn Reader QA ($N=1{,}000$: 518 2-hop, 316 3-hop, 166 4-hop) vs.\ Heavy Mode ($N=334$).}
 \label{tab:musique-main}
-\renewcommand{\arraystretch}{0.89}
+\renewcommand{\arraystretch}{0.83}
 \resizebox{\textwidth}{!}{%
 \begin{tabular}{@{}lcccccccccccccc@{}}
 \toprule
@@ -229,7 +232,7 @@ Pure-Entitir Pipeline & R@5 & EM (F1) & R@5 & AG@5 & EM & F1 & R@5 & AG@5 & EM &
 Tables~\ref{tab:multihop-main} and~\ref{tab:musique-main} reveal three structural behaviors:
 \begin{itemize}
   \item \textbf{Empirical validation of Proposition~\ref{prop:monopolization} on multi-chunk news ($\bar{L}_{\mathrm{doc}}{=}10.94$, Table~\ref{tab:multihop-main}):} Linearly blending parent \texttt{Document.summary\_vector} into child chunks without lateral links or diversity operators (\texttt{Parent-Boosted Tree}, $\alpha{=}0.35$) pulls sibling chunks of the dominant article into Top-4, shrinking distinct Top-4 articles from \MHFullFlatUniqFour\ (\texttt{Flat}) to \textbf{\MHFullTreeUniqFour} (vs.\ \textbf{\MHFullLightUniqFour} in Light Mode) and degrading complete multi-article \texttt{AllDocs@10} from \MHFullFlatADten\% to \textbf{\MHFullTreeADten\%} ($\alpha{=}0.50$ degrades further to \MHFullTreeFiftyADten\%).
-  \item \textbf{Cross-domain transfer across all $N{=}2{,}255$ MultiHop-RAG queries \& explicit-clause vs.\ hidden-bridge boundary:} With zero LLM calls across all $2{,}255$ queries, unmodified \textbf{Light Mode} reaches \textbf{\MHFullLightHitsFour\%} \texttt{Hits@4} (\textbf{\MHFullLightSFfour\%} \texttt{SF@4}, \MHFullLightADten\% \texttt{AD@10}), surpassing \texttt{voyage+CE} ($66.25\%$) and \texttt{QD+RR} ($76.30\%$) and matching 1-LLM \texttt{Multi-Meta-RAG} ($79.20\%$) within $0.8$~pp (paired $n{=}300$ \textbf{Heavy + Dual RRF}: \textbf{\MHHeavyHitsFour\%} \texttt{Hits@4}/\texttt{SF@4}, \textbf{94.00\%} \texttt{DocHits@4}). Comparing ontology-free \texttt{Entitir Hybrid+Rerank+Div.} (\textbf{\MHFullHrdHitsFour\%} \texttt{Hits@4}, \textbf{\MHFullHrdADten\%} \texttt{AD@10}, \textbf{\MHFullHrdMAP} \texttt{MAP@10}---surpassing \texttt{Multi-Meta-RAG} at zero LLM cost) against \texttt{Light w/o rerank} (\MHFullLnrSFfour\% \texttt{SF@4}) and \texttt{Light Mode} confirms Section~\ref{sec:model}'s taxonomy: on \emph{Inference} queries, \textbf{Light Mode} achieves the highest \texttt{Hits@4}/\texttt{SF@4} (\textbf{\MHFullLightInfSFfour\%} vs.\ \MHFullHrdInfSFfour\% for \texttt{Hybrid+Rerank+Div.} and \MHFullHybInfSFfour\% for \texttt{Hybrid}), whereas on \emph{Comparison}/\emph{Temporal} queries that explicitly name every target entity in $q$, fixed Wikipedia-calibrated Hop-2/3 \texttt{SubjectMention} expansion injects entity-sharing distractor articles into \texttt{.take(14)} (\appref{}).
+  \item \textbf{Cross-domain transfer across all $N{=}2{,}255$ MultiHop-RAG queries \& explicit-clause vs.\ hidden-bridge boundary:} With zero LLM calls across all $2{,}255$ queries, unmodified \textbf{Light Mode} transfers zero-shot at \MHFullLightHitsFour\% \texttt{Hits@4} (\MHFullLightSFfour\% \texttt{SF@4}, \MHFullLightADten\% \texttt{AD@10}), surpassing \texttt{voyage+CE} ($66.25\%$) and \texttt{QD+RR} ($76.30\%$) and approaching 1-LLM \texttt{Multi-Meta-RAG} ($79.20\%$). Ontology-free \texttt{Entitir Hybrid+Rerank+Div.} achieves the highest overall MultiHop-RAG scores (\textbf{\MHFullHrdHitsFour\%} \texttt{Hits@4}, \textbf{\MHFullHrdADten\%} \texttt{AD@10}, \textbf{\MHFullHrdMAP} \texttt{MAP@10}---surpassing \texttt{Multi-Meta-RAG} at zero LLM cost), validating both halves of Definition~\ref{def:paradigms}: on implicit \emph{Inference} queries, \textbf{Light Mode} leads (\textbf{\MHFullLightInfSFfour\%} \texttt{SF@4} vs.\ \MHFullHrdInfSFfour\% for \texttt{Hybrid+Rerank+Div.}), whereas on \emph{Comparison}/\emph{Temporal} queries that explicitly name every target entity in $q$, Wikipedia-calibrated Hop-2/3 \texttt{SubjectMention} expansion injects entity-sharing distractors into \texttt{.take(14)} (\appref{}). On the $n{=}300$ slice, raw Heavy Mode drops to 65.67\% \texttt{Hits@4} because multi-chunk news articles ($\bar{L}_{\mathrm{doc}}{=}10.94$) allow the planner to locate the right article (80.00\% \texttt{DocHits@4}) yet select an adjacent non-fact sibling chunk without terminal cross-encoder reranking; Dual RRF fusion with Light Mode restores chunk precision to \MHHeavyHitsFour\% \texttt{Hits@4} and 94.00\% \texttt{DocHits@4}.
   \item \textbf{Hop-depth scaling on MuSiQue (Table~\ref{tab:musique-main}):} Zero-LLM Light Mode boosts 2-hop R@5 from \HopTwoFlatRFive\% to \textbf{\HopTwoLightRFive\%} and 3-hop R@5 from \HopThreeFlatRFive\% to \textbf{\HopThreeLightRFive\%}, while multi-round \textbf{Heavy Mode} resolves 3--4 sequential hidden bridges, lifting 3-hop R@5 to \textbf{\HopThreeHeavyRFive\%} (\HopThreeHeavyFOne\ F1) and 4-hop R@5 to \textbf{\HopFourHeavyRFive\%} (\HopFourHeavyAG\% \texttt{AllGold@5}, \HopFourHeavyFOne\ F1).
 \end{itemize}
 
@@ -241,6 +244,7 @@ Tables~\ref{tab:multihop-main} and~\ref{tab:musique-main} reveal three structura
 \caption{Physical \texttt{VirtualSet} latencies (30 sequential trials, MuSiQue), Heavy Mode runtime ($N{=}1{,}000$) \& cold-start GCP stress audit ($n{=}150$), and live \texttt{PostgreSQL + pgvector} HNSW vs.\ \texttt{SQLite} scale-up to 100K chunks.}
 \label{tab:pareto}
 \scriptsize
+\renewcommand{\arraystretch}{0.86}
 \setlength{\tabcolsep}{2.2pt}
 \resizebox{\columnwidth}{!}{%
 \begin{tabular}{@{}lcccc@{}}
@@ -255,7 +259,7 @@ Tables~\ref{tab:multihop-main} and~\ref{tab:musique-main} reveal three structura
 \texttt{Light Mode w/o rerank} (2--3 hop + \texttt{mmr})$^{\S}$ & \LatLnrMean & \textbf{\LatLnrMed} & \LatLnrPnf & 0 \\
 \textbf{\texttt{Full Light Mode} (2-pass CPU ONNX \texttt{rerank})} & \LatLightFullMean & \textbf{\LatLightFullMed} & \LatLightFullPnf & 0 \\
 \midrule
-\multicolumn{5}{@{}l}{\textbf{Panel B: Heavy ($N{=}1{,}000$) \& GCP-for-RAG Audit ($n{=}150^{\P}$: \GcpRagWithoutRFive\%$\to$\textbf{\GcpRagWithRFive\%} R@5, $p{=}\GcpRagPvalRFive$)}} \\
+\multicolumn{5}{@{}l}{\textbf{Panel B: Heavy ($N{=}1{,}000$) \& Cold-Start GCP Stress Audit ($n{=}150^{\P}$: \GcpRagWithoutRFive\%$\to$\textbf{\GcpRagWithRFive\%} R@5)}} \\
 \midrule
 Benchmark ($N$) & Avg Rds & p50 (s) & Avg Tok/q & R@5 / F1 \\
 \midrule
@@ -274,7 +278,7 @@ $34{,}246$ chunks ($3\times$ synth.\ haystack) & \PgThirtyFourBuildS~s & \textbf
 \bottomrule
 \end{tabular}%
 }
-\vspace{1.5pt}\par\noindent{\footnotesize $^{\S}$Panel~A uses warm in-RAM vector matrices ($2.6$--$3.3$~s/q under 6-worker batching). $^{\P}$Two cold-start zero-field/edge stress audits ($n{=}150$): (i)~syntax repair (\GcpPairedTrials\ natural errors): \textbf{\GcpRepairWithPct\%} (\GcpCurveFiveOk/\GcpPairedTrials, mean \GcpAvgConvRds\ rds) vs.\ \GcpRepairWithoutPct\% untyped ($p{=}\GcpRepairPval$); (ii)~strict pre-DB RAG audit (450 chains): compiled chains rise $5.6\%\!\to\!52.4\%$ and R@5 rises \GcpRagKZeroRFive\% ($k{=}0$) / \GcpRagWithoutRFive\% (untyped) $\to$ \textbf{\GcpRagWithRFive\%} ($p{=}\GcpRagPvalRFive$; AG@5: \GcpRagWithoutAGFive\%$\to$\textbf{\GcpRagWithAGFive\%}).}
+\vspace{1.8pt}\par\noindent\parbox{\columnwidth}{\raggedright\footnotesize $^{\S}$Panel~A uses warm in-RAM vector matrices ($2.6$--$3.3$~s/q under 6-worker batching). $^{\P}$Schema-blind cold-start member-discovery stress audits ($n{=}150$, vs.\ opaque runtime errors): (i)~syntax repair (\GcpPairedTrials\ errors): \textbf{\GcpRepairWithPct\%} (\GcpCurveFiveOk/\GcpPairedTrials, mean \GcpAvgConvRds\ rds) vs.\ \GcpRepairWithoutPct\% ($p{=}\GcpRepairPval$); (ii)~strict pre-DB RAG gating (450 chains): compiled chains rise $5.6\%\!\to\!52.4\%$ and R@5 rises \GcpRagKZeroRFive\% ($k{=}0$) / \GcpRagWithoutRFive\% (opaque) $\to$ \textbf{\GcpRagWithRFive\%} ($p{=}\GcpRagPvalRFive$; AG@5: \GcpRagWithoutAGFive\%$\to$\textbf{\GcpRagWithAGFive\%}).}
 \end{table}
 
 \begin{figure*}[t]
@@ -284,17 +288,17 @@ $34{,}246$ chunks ($3\times$ synth.\ haystack) & \PgThirtyFourBuildS~s & \textbf
 \begin{tikzpicture}
 \begin{axis}[
   width=0.92\linewidth,
-  height=3.50cm,
+  height=3.05cm,
   xlabel={Overall Escalation Budget to Heavy Mode (\%, Single Global $\tau$)},
-  ylabel={3-Benchmark Macro Recall@5 (\%)},
+  ylabel={Macro R@5 (\%)},
   ymin=84, ymax=97,
   xmin=0, xmax=100,
   xtick={0,20,40,60,80,100},
   xticklabel style={font=\scriptsize},
   yticklabel style={font=\scriptsize},
   xlabel style={font=\scriptsize},
-  ylabel style={font=\scriptsize},
-  legend style={at={(0.5,-0.30)}, anchor=north, legend columns=2, font=\tiny, draw=gray!40, fill=white, column sep=3pt, inner sep=1.2pt},
+  ylabel style={font=\tiny},
+  legend style={at={(0.5,1.06)}, anchor=south, legend columns=2, font=\tiny, draw=gray!40, fill=white, column sep=3pt, inner sep=1.2pt},
   ymajorgrids=true,
   grid style={dashed, gray!30}
 ]
@@ -320,19 +324,19 @@ $34{,}246$ chunks ($3\times$ synth.\ haystack) & \PgThirtyFourBuildS~s & \textbf
 \begin{tikzpicture}
 \begin{axis}[
   width=0.90\linewidth,
-  height=3.50cm,
+  height=3.05cm,
   xmode=log,
   ymode=log,
   xlabel={Cumulative Query Volume $Q$ (log scale)},
-  ylabel={Total LLM API Cost (USD, log scale)},
+  ylabel={LLM Cost (USD, log)},
   xmin=100, xmax=100000,
   ymin=0.03, ymax=1200,
   xtick={100,1000,10000,100000},
   xticklabel style={font=\scriptsize},
   yticklabel style={font=\scriptsize},
   xlabel style={font=\scriptsize},
-  ylabel style={font=\scriptsize},
-  legend style={at={(0.50,-0.30)}, anchor=north, legend columns=2, font=\tiny, draw=gray!40, fill=white, column sep=2pt, inner sep=1.2pt},
+  ylabel style={font=\tiny},
+  legend style={at={(0.5,1.07)}, anchor=south, legend columns=2, font=\tiny, draw=gray!40, fill=white, column sep=2pt, inner sep=1.2pt},
   ymajorgrids=true,
   grid style={dashed, gray!30}
 ]
@@ -365,8 +369,8 @@ $34{,}246$ chunks ($3\times$ synth.\ haystack) & \PgThirtyFourBuildS~s & \textbf
 
 Table~\ref{tab:pareto} and Figs.~\ref{fig:router-pareto}--\ref{fig:cost-breakeven} confirm four systems properties:
 \begin{enumerate}
-  \item \textbf{Physical operator latencies (Panel~A):} Sequential \texttt{fts}, \texttt{nearest}, \texttt{blend}, and \texttt{Light w/o rerank} take \LatFtsMed, \LatVecMed, \LatHybMed, and \textbf{\LatLnrMed~ms} median latency; two-pass CPU ONNX cross-encoding in \textbf{Full Light Mode} takes \textbf{\LatLightFullMed~ms} ($\sim 80$--$150$~ms on GPU).
-  \item \textbf{Cold-start GCP self-type (\texttt{\textasciitilde this}) audits (Panel~B):} Normal Heavy Mode compiles $85.8\%$--$99.6\%$ of expressions on attempt~1. Under schema-blind cold start ($n{=}150$, root collections only), two decoupled audits confirm static typing: (i)~syntax repair (\GcpTotalExprs\ expressions, \GcpPairedTrials\ natural errors) reaches \textbf{\GcpRepairWithPct\%} (\GcpCurveFiveOk/\GcpPairedTrials, mean \GcpAvgConvRds\ rds) with \texttt{ExpressionDiagnosis} vs.\ \GcpRepairWithoutPct\% untyped ($p{=}\GcpRepairPval$); (ii)~strict pre-DB RAG gating (450 chains, \texttt{strict\_gcp=true}) leaves \GcpRagSilentPct\% silently returning \texttt{[]} at $k{=}0$ (\GcpRagKZeroRFive\% R@5) and only $5.6\%$ compiled under untyped repair (\GcpRagWithoutRFive\% R@5), whereas \texttt{ExpressionDiagnosis} compiles \textbf{52.4\%} (236/450), preserves multi-hop edges on \textbf{\GcpRagMhWithPct\%} of compiled chains, and lifts R@5 to \textbf{\GcpRagWithRFive\%} ($p{=}\GcpRagPvalRFive$; \GcpRagWithAGFive\% AG@5; \GcpRagMuWithRFive\%/\GcpRagTwWithRFive\%/\GcpRagHpWithRFive\% on MuSiQue/2Wiki/HotpotQA).
-  \item \textbf{100K-chunk \texttt{pgvector} HNSW pushdown (Panel~C):} Scaling MuSiQue to a 100K-chunk synthetic perturbed 768d haystack, uncached \texttt{SQLiteRepository} linear scans grow $O(N)$ from \SqElevenMedMs~ms to \SqHundKMedMs~ms, whereas \texttt{PostgreSQLRepository} \texttt{pgvector} HNSW (\texttt{m=16, ef\_construction=64}, built in \PgHundKBuildS~s) sustains \textbf{\PgHundKMedMs~ms} median \texttt{nearest} latency (\PgHundKRFive\% vs.\ \PgElevenRFive\% HNSW R@5 under distractors; hybrid \texttt{nearest+fts} median $2{,}194.8$~ms).
-  \item \textbf{Global-$\tau$ routing \& amortized cost (Figs.~\ref{fig:router-pareto}--\ref{fig:cost-breakeven}):} A single threshold $\tau{=}\RoutTauForty$ across all 1,000 pooled queries (40\% budget) concentrates Heavy Mode on harder corpora (\RoutGlobFortyMuEsc\% MuSiQue vs.\ \RoutGlobFortyTwEsc\% 2Wiki; \RoutFortyMuEscFour\% 4-hop vs.\ \RoutFortyMuEscTwo\% 2-hop), reaching \textbf{\RoutFortyMacroRFive\%} R@5 (\RoutFortyMacroFOne\ F1; $+1.01$~pp over per-dataset quantiles). In Fig.~\ref{fig:router-pareto}, \texttt{auto} outperforms \texttt{dual} RRF on Wikipedia (\RoutHundRFive\% vs.\ \RoutHundDual\% at 100\%) because $w{=}1.0$ Light blending re-injects Hop-1 distractors on sequential chains, whereas \texttt{dual} stabilizes explicit-clause news queries (Table~\ref{tab:multihop-main}). Light Mode remains strictly cheaper than 70B OpenIE across all $Q \in [1, \infty)$ even on a price-normalized token basis.
+  \item \textbf{Physical operator latencies (Panel~A):} Sequential \texttt{fts}, \texttt{nearest}, \texttt{blend}, and \texttt{Light w/o rerank} take \LatFtsMed, \LatVecMed, \LatHybMed, and \textbf{\LatLnrMed~ms} median latency; two-pass CPU ONNX cross-encoding in \textbf{Full Light Mode} takes \textbf{\LatLightFullMed~ms} (an analytical GPU FLOPs estimate for \texttt{bge-reranker-v2-m3} is $\sim 80$--$150$~ms).
+  \item \textbf{GCP self-type (\texttt{\textasciitilde this}) validation \& schema-blind cold-start stress audits (Panel~B):} Normal schema-prompted Heavy Mode compiles $85.8\%$--$99.6\%$ of expressions on attempt~1 with $<\!10$~ms zero-SQL pre-DB validation. To stress-test member discovery when schema fields are withheld (root collections only, $n{=}150$), two audits contrast receiver-typed \texttt{ExpressionDiagnosis} against opaque runtime errors: (i)~syntax repair (\GcpTotalExprs\ expressions, \GcpPairedTrials\ natural errors) reaches \textbf{\GcpRepairWithPct\%} (\GcpCurveFiveOk/\GcpPairedTrials, mean \GcpAvgConvRds\ rds) vs.\ \GcpRepairWithoutPct\% ($p{=}\GcpRepairPval$; Round-1 opaque repair briefly leads at \GcpCurveOneWithoutPct\% vs.\ 55.9\% by retreating to trivial 1-hop scans, whereas GCP repairs the multi-hop chain by Round~5); (ii)~under strict pre-DB gating (450 chains, \texttt{strict\_gcp=true}), $k{=}0$ leaves \GcpRagSilentPct\% silently returning \texttt{[]} (\GcpRagKZeroRFive\% R@5) and opaque repair compiles only $5.6\%$ (\GcpRagWithoutRFive\% R@5), whereas \texttt{ExpressionDiagnosis} (paired with a multi-hop preservation instruction) compiles \textbf{52.4\%} (236/450), preserves multi-hop edges on \textbf{\GcpRagMhWithPct\%} of compiled chains, and lifts R@5 to \textbf{\GcpRagWithRFive\%} ($p{=}\GcpRagPvalRFive$; \GcpRagWithAGFive\% AG@5).
+  \item \textbf{100K-chunk \texttt{pgvector} HNSW pushdown (Panel~C):} Scaling MuSiQue via synthetic vector-perturbed replication to 100K 768d chunks, uncached \texttt{SQLiteRepository} linear scans grow $O(N)$ from \SqElevenMedMs~ms to \SqHundKMedMs~ms, whereas \texttt{PostgreSQLRepository} \texttt{pgvector} HNSW (\texttt{m=16, ef\_construction=64}, built in \PgHundKBuildS~s alongside \texttt{idx\_chunk\_doc\_fk}) sustains \textbf{\PgHundKMedMs~ms} median \texttt{nearest} latency (\PgHundKRFive\% vs.\ \PgElevenRFive\% HNSW R@5). Because the scale benchmark script omits a GIN \texttt{to\_tsvector} index on \texttt{content}, unindexed hybrid \texttt{nearest+fts} rises to $2{,}194.8$~ms at 100K; full 100K GIN-indexed multi-hop \texttt{SubjectMention} join scaling remains future work.
+  \item \textbf{Global-$\tau$ routing \& amortized cost (Figs.~\ref{fig:router-pareto}--\ref{fig:cost-breakeven}):} A single threshold $\tau{=}\RoutTauForty$ across all 1,000 pooled queries (40\% budget, \RoutFortyMacroTok~tok/q) concentrates Heavy Mode on harder corpora (\RoutGlobFortyMuEsc\% MuSiQue vs.\ \RoutGlobFortyTwEsc\% 2Wiki; \RoutFortyMuEscFour\% 4-hop vs.\ \RoutFortyMuEscTwo\% 2-hop), reaching \textbf{\RoutFortyMacroRFive\%} R@5 (\RoutFortyMacroFOne\ F1; $+1.01$~pp over per-dataset quantiles). In Fig.~\ref{fig:router-pareto}, \texttt{auto} outperforms \texttt{dual} RRF on Wikipedia (\RoutHundRFive\% vs.\ \RoutHundDual\% at 100\%) because $w{=}1.0$ Light blending re-injects Hop-1 distractors on sequential chains, whereas \texttt{dual} stabilizes explicit-clause news queries (Table~\ref{tab:multihop-main}). Light Mode remains strictly cheaper than 70B OpenIE across all $Q \in [1, \infty)$ even on a price-normalized token basis.
 \end{enumerate}

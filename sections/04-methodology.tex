@@ -8,7 +8,7 @@ Ontology-RAG exposes \textbf{only two generic retrieval modes}---\textbf{Light M
 
 Light Mode (\texttt{mode="light"}) invokes \textbf{zero} LLMs at indexing time and \textbf{zero} LLMs at query time. Every world executes the \emph{exact same} declarative \texttt{Outline} \texttt{VirtualSet} expression (Listing~\ref{lst:light-seed}), parameterized solely by the query string \texttt{q} and output budget $K$. Each algebraic stage inside Listing~\ref{lst:light-seed} addresses a specific failure mode of multi-hop retrieval:
 
-\begin{lstlisting}[float=*t,caption={The single generic \texttt{Outline} \texttt{VirtualSet} expression executed by Light Mode across every Entitir \texttt{OntologyWorld} (zero dataset-specific branches, zero LLM calls).},label={lst:light-seed}]
+\begin{lstlisting}[float=*t,basicstyle=\ttfamily\fontsize{6.6}{7.4}\selectfont,caption={The single generic \texttt{Outline} \texttt{VirtualSet} expression executed by Light Mode across every Entitir \texttt{OntologyWorld} (abridged; complete verbatim expression in \appref; zero dataset-specific branches, zero LLM calls).},label={lst:light-seed}]
 let ql = q.to_lower(); let zc = chunks.take(0);
 let s_vec = chunks.nearest(c -> c.chunk_vector)(q);
 let s_lex = chunks.fts(c -> [c.section_path, c.content])(q);
@@ -84,16 +84,16 @@ U_{\mathrm{mmr}}(c \mid S) ={} & s_{\mathrm{onto}}(c)
 
 Applying a standard cross-encoder $f_{\mathrm{CE}}(q, c) = \sigma(z_{\mathrm{CE}}(q, c))$ directly to this multi-hop pool exposes a fundamental failure mode on sequential hidden-bridge queries:
 
-\begin{proposition}[Cross-Encoder Hidden-Bridge Inversion Threshold]
+\begin{lemma}[Cross-Encoder Hidden-Bridge Inversion Threshold]
 \label{prop:prov-rerank}
 Let $q$ be a hidden-bridge query whose Hop-2 gold passage $c^*_2$ links to Hop-1 gold passage $c^*_1$ solely via an unstated bridge subject $u^* \in \mathcal{U}(c^*_1) \cap \mathcal{U}_{\mathrm{PRIMARY}}(c^*_2)$ with $\mathrm{Entities}(q) \cap \mathrm{Entities}(c^*_2) = \emptyset$, while a non-gold Hop-1 distractor $c_{\mathrm{dist}} \notin G_q$ shares surface entity $e_0 \in \mathrm{Entities}(q) \cap \mathrm{Entities}(c_{\mathrm{dist}})$. For any entity-masked query $x_{\setminus\mathrm{ent}}$, write $z_{\mathrm{base}}(x, c) \triangleq z_{\mathrm{CE}}(x_{\setminus\mathrm{ent}}, c)$ and $\Delta_{\mathrm{ent}}(x, c) \triangleq z_{\mathrm{CE}}(x, c) - z_{\mathrm{CE}}(x_{\setminus\mathrm{ent}}, c)$. If $\Delta_{\mathrm{ent}}(q, c^*_2) \le 0$ and $\Delta_{\mathrm{ent}}(q, c_{\mathrm{dist}}) > z_{\mathrm{base}}(q, c^*_2) - z_{\mathrm{base}}(q, c_{\mathrm{dist}})$, then $f_{\mathrm{CE}}(q, c_{\mathrm{dist}}) > f_{\mathrm{CE}}(q, c^*_2)$, inverting $c^*_2$ below $c_{\mathrm{dist}}$. Conversely, any augmented query $q_{\mathrm{prov}}$ satisfying $\Delta_{\mathrm{ent}}(q_{\mathrm{prov}}, c^*_2) - \Delta_{\mathrm{ent}}(q_{\mathrm{prov}}, c_{\mathrm{dist}}) > z_{\mathrm{base}}(q_{\mathrm{prov}}, c_{\mathrm{dist}}) - z_{\mathrm{base}}(q_{\mathrm{prov}}, c^*_2)$ restores $f_{\mathrm{CE}}(q_{\mathrm{prov}}, c^*_2) > f_{\mathrm{CE}}(q_{\mathrm{prov}}, c_{\mathrm{dist}})$.
-\end{proposition}
+\end{lemma}
 
 \begin{proof}
 By definition, $z_{\mathrm{CE}}(x, c) = z_{\mathrm{base}}(x, c) + \Delta_{\mathrm{ent}}(x, c)$. Under $\Delta_{\mathrm{ent}}(q, c^*_2) \le 0$ and the stated bound on $\Delta_{\mathrm{ent}}(q, c_{\mathrm{dist}})$, $z_{\mathrm{CE}}(q, c_{\mathrm{dist}}) - z_{\mathrm{CE}}(q, c^*_2) \ge \Delta_{\mathrm{ent}}(q, c_{\mathrm{dist}}) - (z_{\mathrm{base}}(q, c^*_2) - z_{\mathrm{base}}(q, c_{\mathrm{dist}})) > 0$. Since $\sigma(z) = (1 + e^{-z})^{-1}$ is strictly increasing, $f_{\mathrm{CE}}(q, c_{\mathrm{dist}}) > f_{\mathrm{CE}}(q, c^*_2)$; reversing the inequality under $q_{\mathrm{prov}}$ yields $f_{\mathrm{CE}}(q_{\mathrm{prov}}, c^*_2) > f_{\mathrm{CE}}(q_{\mathrm{prov}}, c_{\mathrm{dist}})$.
 \end{proof}
 
-Proposition~\ref{prop:prov-rerank} motivates conditioning Pass-2 cross-attention on the exact bridging sentence $s^*(c^*_1, u^*)$ so $u^* \in \mathrm{Entities}(q_{\mathrm{prov}}) \cap \mathrm{Entities}(c^*_2)$, an empirical prediction we test directly by toggling $w_{\mathrm{ce}} = -1.00 \to +1.00$ in Section~\ref{sec:eval}. Entitir implements this natively inside \texttt{StreamSetValue}: whenever \texttt{gather} and \texttt{scatter} traverse a \texttt{SubjectMention} edge out of source passage $c_a$ toward subject $u$, \texttt{SetOpSupport.refineEdgeSpecificProvenance} extracts the sentence in $c_a.\texttt{content}$ mentioning $u.\texttt{canonical\_name}$ and attaches $\pi(c_t) = \text{\texttt{"Title(}}c_a\text{\texttt{): <bridge sentence>"}}$ to target $c_t$ in \texttt{StreamSetValue.provenanceClues()} (propagated across \texttt{blend}, \texttt{gate}, \texttt{union}, and \texttt{mmr}). When Pass-2 \texttt{cand.rerank(tf)(q)($w_{\mathrm{onto}}$)($w_{\mathrm{ce}}$)} executes ($w_{\mathrm{onto}}=0.50, w_{\mathrm{ce}}=1.00$), Entitir's \texttt{TextReranker} (\texttt{BAAI/\allowbreak bge-reranker-v2-m3}) scores both $(q, c_t)$ and---whenever $\pi(c_t)$ is non-self---$q_{\mathrm{prov}}(c_t) = q \oplus \text{\texttt{" [Bridge context --- "}} \oplus \pi(c_t) \oplus \text{\texttt{"]"}}$:
+Lemma~\ref{prop:prov-rerank} motivates conditioning Pass-2 cross-attention on the exact bridging sentence $s^*(c^*_1, u^*)$ so $u^* \in \mathrm{Entities}(q_{\mathrm{prov}}) \cap \mathrm{Entities}(c^*_2)$, an empirical prediction we test directly by toggling $w_{\mathrm{ce}} = -1.00 \to +1.00$ in Section~\ref{sec:eval}. Entitir implements this natively inside \texttt{StreamSetValue}: whenever \texttt{gather} and \texttt{scatter} traverse a \texttt{SubjectMention} edge out of source passage $c_a$ toward subject $u$, \texttt{SetOpSupport.refineEdgeSpecificProvenance} extracts the sentence in $c_a.\texttt{content}$ mentioning $u.\texttt{canonical\_name}$ and attaches $\pi(c_t) = \text{\texttt{"Title(}}c_a\text{\texttt{): <bridge sentence>"}}$ to target $c_t$ in \texttt{StreamSetValue.provenanceClues()} (propagated across \texttt{blend}, \texttt{gate}, \texttt{union}, and \texttt{mmr}). When Pass-2 \texttt{cand.rerank(tf)(q)($w_{\mathrm{onto}}$)($w_{\mathrm{ce}}$)} executes ($w_{\mathrm{onto}}=0.50, w_{\mathrm{ce}}=1.00$), Entitir's \texttt{TextReranker} (\texttt{BAAI/\allowbreak bge-reranker-v2-m3}) scores both $(q, c_t)$ and---whenever $\pi(c_t)$ is non-self---$q_{\mathrm{prov}}(c_t) = q \oplus \text{\texttt{" [Bridge context --- "}} \oplus \pi(c_t) \oplus \text{\texttt{"]"}}$:
 {\small
 \begin{align}
 s_{\mathrm{rerank}}(q, c_t) &= w_{\mathrm{onto}}\,\frac{s_{\mathrm{onto}}(c_t)}{\max_{j} s_{\mathrm{onto}}(c_j)} + |w_{\mathrm{ce}}|\,g_{\mathrm{CE}}(q, c_t), \nonumber\\
@@ -104,7 +104,7 @@ f_{\mathrm{CE}}(q, c_t), & w_{\mathrm{ce}} < 0,
 \end{cases}
 \label{eq:prov-rerank}
 \end{align}}
-followed by per-document \texttt{.diversify(c -> c.document\_id)(0.12)} to guarantee multi-document coverage in the final top-$K$ list. Notice that passing $w_{\mathrm{ce}} = -1.00$ inside the identical \texttt{Outline} expression disables provenance conditioning while keeping every candidate, weight, and model fixed---providing an exact, single-parameter ablation of Proposition~\ref{prop:prov-rerank} inside Entitir (Section~\ref{sec:eval}).
+followed by per-document \texttt{.diversify(c -> c.document\_id)(0.12)} to guarantee multi-document coverage in the final top-$K$ list. Notice that passing $w_{\mathrm{ce}} = -1.00$ inside the identical \texttt{Outline} expression disables provenance conditioning while keeping every candidate, weight, and model fixed---providing an exact, single-parameter ablation of Lemma~\ref{prop:prov-rerank} inside Entitir (Section~\ref{sec:eval}).
 
 \subsection{Generic Heavy Mode: Free Multi-Round \texttt{VirtualSet} Traversal}
 \label{sec:heavy}
@@ -121,8 +121,7 @@ When deeper reasoning or $4$-hop entity resolution warrants an online LLM budget
 \State Initialize observation log $\mathcal{H} \gets \emptyset$, discovered chunks $\mathcal{B} \gets []$, $\hat{a} \gets \text{\texttt{""}}$
 \For{$r = 1 \dots R_{\max}$}
   \State $(E_r, P_r, \hat{a}_r, \mathrm{done}) \gets \textsc{PlannerLLM}(q, \Sigma, e_{\mathrm{ref}}, \mathcal{H})$
-  \If{$P_r \neq \emptyset$} $P^* \gets P_r$ \EndIf; \quad \If{$\hat{a}_r \neq \text{\texttt{""}}$} $\hat{a} \gets \hat{a}_r$ \EndIf
-  \If{$E_r = \emptyset$} \textbf{break} \EndIf
+  \State \textbf{if} $P_r \neq \emptyset$ \textbf{then} $P^* \gets P_r$; \quad \textbf{if} $\hat{a}_r \neq \text{\texttt{""}}$ \textbf{then} $\hat{a} \gets \hat{a}_r$; \quad \textbf{if} $E_r = \emptyset$ \textbf{then break}
   \ForAll{$e \in E_r$}
     \For{$k = 1 \dots K_{\mathrm{gcp}}$} \Comment{Pre-DB static GCP \texttt{\textasciitilde this} check ($<10$~ms, 0 SQL)}
       \State $\mathrm{diag} \gets O.\textsc{StaticGcpDiagnose}(e)$; $\;$\textbf{if} $\mathrm{diag}.\mathrm{typeClean}$ \textbf{then break}
@@ -130,7 +129,7 @@ When deeper reasoning or $4$-hop entity resolution warrants an online LLM budget
     \EndFor
     \State \textbf{if} $\mathrm{diag}.\mathrm{typeClean}$ \textbf{then} append $O.\textsc{EvalClean}(e)$ to $\mathcal{B}$ and summary to $\mathcal{H}$
   \EndFor
-  \If{$\mathrm{done} \land \mathcal{B} \neq \emptyset$} \textbf{break} \EndIf
+  \State \textbf{if} $\mathrm{done} \land \mathcal{B} \neq \emptyset$ \textbf{then break}
 \EndFor
 \State \textbf{if} not stopped cleanly $\land\; \mathcal{B} \neq \emptyset$ \textbf{then} $(P^*, \hat{a}) \gets \textsc{SynthesizeFinal}(q, \Sigma, \mathcal{H})$
 \State \Return $\textsc{AssembleTopK}(\mathcal{B}, P^*, K)$ and grounded short answer $\hat{a}$
@@ -145,10 +144,11 @@ Across outer rounds $r = 1 \dots R_{\max}$, the planner freely composes \texttt{
 Because Light Mode and Heavy Mode operate over the identical \texttt{OntologyWorld} and return uniform chunk payloads, \texttt{OntologyRagRetriever} natively supports cost-adaptive serving:
 \begin{itemize}
   \item \textbf{Zero-Oracle Confidence Router (\texttt{mode="auto"}):} Executes Light Mode first (\textbf{0} LLM calls) and computes a deterministic confidence score $c_{\mathrm{conf}}(q, S_5) \in [0, 1]$ over non-stopword query tokens $Q_0$ from top-2 / top-5 lexical coverage ($\mathrm{cov}_2, \mathrm{cov}_5$), unique-document diversity $d_5 = \min(1, |\{\mathrm{doc}(c) : c \in S_5\}|/2)$, and a compositional length factor $h(|Q_0|) = \max(0.65, 1 - 0.03\max(0, |Q_0| - 8))$:
-  \begin{equation}
-  \resizebox{0.78\linewidth}{!}{$\displaystyle c_{\mathrm{conf}} = \min\!\big(1,\;(0.45\mathrm{cov}_2 + 0.35\mathrm{cov}_5 + 0.20d_5)\,h(|Q_0|)\big).$}
+  \begin{align}
+  c_{\mathrm{conf}}(q, S_5) = \min\!\big(&1,\;(0.45\,\mathrm{cov}_2 + 0.35\,\mathrm{cov}_5 \nonumber\\
+  &+ 0.20\,d_5)\,h(|Q_0|)\big).
   \label{eq:conf}
-  \end{equation}
+  \end{align}
   Under a single corpus-agnostic threshold $\tau$, queries with $c_{\mathrm{conf}}(q, S_5) \ge \tau$ return immediately at zero LLM cost while uncertain queries ($c_{\mathrm{conf}} < \tau$) escalate to Heavy Mode.
   \item \textbf{Dual-Mode Reciprocal Rank Fusion (\texttt{mode="dual"}):} Combines Light rankings $L_{\mathrm{light}}$ and Heavy rankings $L_{\mathrm{heavy}}$ via weighted RRF~\cite{cormack2009rrf}:
   \begin{equation}

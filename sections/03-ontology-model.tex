@@ -49,6 +49,7 @@ To resolve this bottleneck with \textbf{zero offline LLM calls}, our generic 12-
 \caption{The generic 12-definition Ontology-RAG spine (\texttt{spine\_v3\_subject\_definitions.json}) compiled into an Entitir \texttt{OntologyWorld}. Every entity class satisfies the $\le 10$ declared-field bound (scalar/vector attributes plus forward foreign keys; reverse edges \texttt{<edge} are virtual SQL joins).}
 \label{tab:spine}
 \scriptsize
+\renewcommand{\arraystretch}{0.88}
 \setlength{\tabcolsep}{3.2pt}
 \begin{tabularx}{\textwidth}{@{}lc>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}
 \toprule
@@ -89,27 +90,27 @@ Given raw documents or passages, our deterministic world builder populates all s
 \resizebox{\textwidth}{!}{%
 \begin{tikzpicture}[
   font=\scriptsize,
-  box/.style={draw=black!65, rounded corners=2pt, fill=gray!6, minimum height=0.82cm, align=center, inner sep=4pt},
-  onto/.style={draw=blue!65!black, rounded corners=2pt, fill=blue!5, minimum height=0.86cm, align=center, inner sep=4.5pt},
-  light/.style={draw=teal!70!black, rounded corners=2pt, fill=teal!6, minimum height=0.86cm, align=center, inner sep=4.5pt},
-  heavy/.style={draw=orange!75!black, rounded corners=2pt, fill=orange!7, minimum height=0.86cm, align=center, inner sep=4.5pt},
+  box/.style={draw=black!65, rounded corners=2pt, fill=gray!6, minimum height=0.72cm, align=center, inner sep=3.5pt},
+  onto/.style={draw=blue!65!black, rounded corners=2pt, fill=blue!5, minimum height=0.74cm, align=center, inner sep=4pt},
+  light/.style={draw=teal!70!black, rounded corners=2pt, fill=teal!6, minimum height=0.74cm, align=center, inner sep=4pt},
+  heavy/.style={draw=orange!75!black, rounded corners=2pt, fill=orange!7, minimum height=0.74cm, align=center, inner sep=4pt},
   arr/.style={-{Stealth[length=2mm]}, semithick, draw=black!75}
 ]
-  \node[box, minimum width=2.9cm] (raw) at (-1.3, 1.65) {\textbf{Raw Repository}\\News / Wiki / Docs\\(0 LLM Indexing)};
-  \node[onto, minimum width=4.9cm] (spine) at (5.0, 1.65) {\textbf{12-Definition Entitir \texttt{OntologyWorld}}\\\texttt{Folder} $\leftrightarrow$ \texttt{Document} $\leftrightarrow$ \texttt{Chunk}\\\texttt{Subject} $\leftarrow$ \texttt{SubjectMention} + Vectors};
-  \node[onto, minimum width=4.2cm] (gcp) at (11.6, 1.65) {\textbf{GCP \texttt{Outline} + \texttt{\textasciitilde this} Runtime}\\\texttt{LazySetValue} \& \texttt{StreamSetValue}\\SQL Pushdown + Batched FK Hydration};
+  \node[box, minimum width=2.9cm] (raw) at (-1.3, 1.35) {\textbf{Raw Repository}\\News / Wiki / Docs\\(0 LLM Indexing)};
+  \node[onto, minimum width=4.9cm] (spine) at (5.0, 1.35) {\textbf{12-Definition Entitir \texttt{OntologyWorld}}\\\texttt{Folder} $\leftrightarrow$ \texttt{Document} $\leftrightarrow$ \texttt{Chunk}\\\texttt{Subject} $\leftarrow$ \texttt{SubjectMention} + Vectors};
+  \node[onto, minimum width=4.2cm] (gcp) at (11.6, 1.35) {\textbf{GCP \texttt{Outline} + \texttt{\textasciitilde this} Runtime}\\\texttt{LazySetValue} \& \texttt{StreamSetValue}\\SQL Pushdown + Batched FK Hydration};
 
-  \node[light, minimum width=5.6cm] (lmode) at (1.8, -0.35) {\textbf{Generic Light Mode (0 Query LLM)}\\One Fixed \texttt{Outline} \texttt{VirtualSet} Expression\\\texttt{gather}/\texttt{scatter} + Residuals + Provenance \texttt{rerank}};
-  \node[heavy, minimum width=5.8cm] (hmode) at (9.8, -0.35) {\textbf{Generic Heavy Mode ($\le 5$ Rounds)}\\Free Agentic \texttt{VirtualSet} Traversal\\GCP Member-Guided Type Repair + Grounded QA};
+  \node[light, minimum width=5.6cm] (lmode) at (1.8, -0.25) {\textbf{Generic Light Mode (0 Query LLM)}\\One Fixed \texttt{Outline} \texttt{VirtualSet} Expression\\\texttt{gather}/\texttt{scatter} + Residuals + Provenance \texttt{rerank}};
+  \node[heavy, minimum width=5.8cm] (hmode) at (9.8, -0.25) {\textbf{Generic Heavy Mode ($\le 5$ Rounds)}\\Free Agentic \texttt{VirtualSet} Traversal\\GCP Member-Guided Type Repair + Grounded QA};
 
-  \node[onto, minimum width=8.8cm] (fuse) at (5.8, -2.05) {\textbf{Zero-Oracle Confidence Router (\texttt{mode="auto"}) \& Dual RRF Fusion (\texttt{mode="dual"})}\\Pure-Entitir Execution Across Explicit Multi-Clause and Sequential Hidden-Bridge Workloads};
+  \node[onto, minimum width=8.8cm] (fuse) at (5.8, -1.60) {\textbf{Zero-Oracle Confidence Router (\texttt{mode="auto"}) \& Dual RRF Fusion (\texttt{mode="dual"})}\\Pure-Entitir Execution Across Explicit Multi-Clause and Sequential Hidden-Bridge Workloads};
 
-  \draw[arr] (raw.east) -- node[above=2pt, align=center, font=\tiny]{Deterministic\\Builder + BGE} (spine.west);
+  \draw[arr] (raw.east) -- node[above=1.5pt, align=center, font=\tiny]{Deterministic\\Builder + BGE} (spine.west);
   \draw[arr] (spine.east) -- (gcp.west);
-  \draw[arr] (gcp.south) -- ++(0,-0.26) -| (lmode.north);
-  \draw[arr] (gcp.south) -- ++(0,-0.26) -| (hmode.north);
-  \draw[arr] (lmode.south) -- ++(0,-0.28) -| ([xshift=-2.0cm]fuse.north);
-  \draw[arr] (hmode.south) -- ++(0,-0.28) -| ([xshift=2.0cm]fuse.north);
+  \draw[arr] (gcp.south) -- ++(0,-0.20) -| (lmode.north);
+  \draw[arr] (gcp.south) -- ++(0,-0.20) -| (hmode.north);
+  \draw[arr] (lmode.south) -- ++(0,-0.20) -| ([xshift=-2.0cm]fuse.north);
+  \draw[arr] (hmode.south) -- ++(0,-0.20) -| ([xshift=2.0cm]fuse.north);
 \end{tikzpicture}%
 }
 \caption{Overview of Ontology-RAG built purely on Entitir's executable \texttt{OntologyWorld} and \texttt{Outline} \texttt{VirtualSet} runtime. Both \textbf{Light Mode} (one fixed \texttt{VirtualSet} expression across all corpora, 0 LLM calls) and \textbf{Heavy Mode} (free multi-round agentic \texttt{VirtualSet} synthesis with GCP self-type diagnostics) execute directly over the identical 12-definition ontology.}
@@ -133,3 +134,12 @@ Two static GCP mechanisms safeguard multi-hop retrieval accuracy before any SQL 
   \item \textbf{\texttt{StreamSetValue} lazy ID-stub scoring and provenance propagation:} Intermediate sets propagate as lightweight \texttt{(entityId, intrinsicScore, provenanceClue)} streams (\texttt{createLazyScoredIds}), deferring row hydration until top-$K$ truncation while carrying edge-level textual provenance into \texttt{VirtualSet.rerank}.
 \end{enumerate}
 \end{remark}
+
+\begin{proposition}[Batched FK Hydration and Lazy Stream I/O Complexity]
+\label{prop:io-complexity}
+Let a bipartite \texttt{VirtualSet} traversal expand from seed set $S \subseteq \mathcal{C}$ across $L$ foreign-key join stages with distinct-key cardinalities $\{N_\ell\}_{\ell=1}^{L}$ ($N_1{=}|S|$, $N_2 \le |S|\bar{d}$ for mean outgoing incidence degree $\bar{d}$), accumulate $|S_{\mathrm{cand}}|$ scored stubs of dimension $d$, and materialize top-$M$ passages ($M \ll |S_{\mathrm{cand}}|$) via \texttt{mmr} under FK batch size $B_{\mathrm{fk}}$ ($400$ in Entitir). Then: \textbf{(i)~SQL round-trips:} batched FK cache warming issues at most $\sum_{\ell=1}^{L}\lceil N_\ell / B_{\mathrm{fk}}\rceil$ parameterized \texttt{IN (...)} queries, reducing naive $O(\sum_\ell N_\ell)$ $N{+}1$ round-trips by up to $B_{\mathrm{fk}}\times$; \textbf{(ii)~row hydrations:} lazy \texttt{StreamSetValue} ID-stub propagation across \texttt{gather}/\texttt{scatter}/\texttt{blend}/\texttt{gate}/\texttt{union} performs $O(M)$ full-row text reads instead of $O(|S_{\mathrm{cand}}|)$; and \textbf{(iii)~diversity selection:} incremental-cache \texttt{mmr} runs in $O(M \cdot |S_{\mathrm{cand}}| \cdot d)$ time and $O(|S_{\mathrm{cand}}|)$ memory rather than $O(|S_{\mathrm{cand}}|^2 d)$.
+\end{proposition}
+
+\begin{proof}
+At stage $\ell$, partitioning at most $N_\ell$ deduplicated keys into slices of width $\le B_{\mathrm{fk}}$ requires $\lceil N_\ell/B_{\mathrm{fk}}\rceil$ SQL queries. Algebraic combinators operate purely on \texttt{(id, score, clue)} stubs inside \texttt{StreamSetValue}, deferring \texttt{Chunk.content} fetches until terminal top-$M$ truncation ($\le M$ hydrations). Greedy \texttt{mmr} caches each candidate's running maximum cosine similarity $m_i = \max_{c'\in R}\cos(e_i, e_{c'})$ and updates it in $O(|S_{\mathrm{cand}}|d)$ per pick, totaling $O(M|S_{\mathrm{cand}}|d)$.
+\end{proof}

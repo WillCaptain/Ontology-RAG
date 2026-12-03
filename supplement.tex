@@ -41,11 +41,17 @@
   columns=fullflexible,
   keepspaces=true,
   showstringspaces=false,
-  aboveskip=0.28em,
-  belowskip=0.28em,
+  captionpos=t,
+  framesep=3pt,
+  aboveskip=0.35em,
+  belowskip=0.35em,
   xleftmargin=0.3em,
   xrightmargin=0.3em
 }
+\makeatletter
+\let\orig@lst@MakeCaption\lst@MakeCaption
+\def\lst@MakeCaption#1{\orig@lst@MakeCaption{#1}\if#1t\vspace{6pt}\fi}
+\makeatother
 
 \input{sections/00-metrics.tex}
 \newcommand{\mainlstref}{Listing~1 (main text)}
