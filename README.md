@@ -6,7 +6,7 @@
 [![Artifact Verified](https://img.shields.io/badge/Artifact-7%2F7_SHA--256_Verified-059669.svg)](artifact/MANIFEST.json)
 [![License](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
 
-Official code, 12-definition executable schema, zero-LLM world snapshots (`793,490` tuples), trajectory logs (`N = 5,255` Light Mode + `N = 1,300` Heavy Mode), and cryptographic verifier for **Ontology-RAG** (`2026-12-02.v11-ccfa`).
+Official code, 12-definition executable schema, zero-LLM world snapshots (`793,490` tuples), trajectory logs (`N = 5,255` Light Mode + `N = 1,300` Heavy Mode), and cryptographic verifier for **Ontology-RAG** (`v1.0.0`).
 
 <p align="center">
   <img src="assets/pareto-frontier.svg" alt="Ontology-RAG Multi-Hop Recall@5 vs Offline Indexing Cost" width="100%"/>
@@ -29,7 +29,7 @@ Multi-hop retrieval-augmented generation (RAG) confronts four coupled failure mo
 
 ---
 
-## Headline Empirical Results (`v11-ccfa`)
+## Headline Empirical Results (`v1.0.0`)
 
 ### 1. Wikipedia Multi-Hop Benchmark Trio (`MuSiQue`, `2WikiMultiHopQA`, `HotpotQA`)
 
@@ -142,7 +142,7 @@ Ontology-RAG/
 
 ## Archival Artifacts & Companion Papers
 
-- **Zenodo Reproducibility Dataset (`v11-ccfa`)**: [`10.5281/zenodo.24768577`](https://doi.org/10.5281/zenodo.24768577) (Concept DOI: [`10.5281/zenodo.24768576`](https://doi.org/10.5281/zenodo.24768576))
+- **Zenodo Reproducibility Dataset (`v1.0.0`)**: [`10.5281/zenodo.24768577`](https://doi.org/10.5281/zenodo.24768577) (Concept DOI: [`10.5281/zenodo.24768576`](https://doi.org/10.5281/zenodo.24768576))
 - **Generic Constraints Projection (GCP) & Self-Type (`~this`) Theory**: [`arXiv:2607.19693`](https://doi.org/10.48550/arXiv.2607.19693)
 - **`VirtualSet` Executable Ontology Algebra**: [`arXiv:2607.18821`](https://doi.org/10.48550/arXiv.2607.18821)
 

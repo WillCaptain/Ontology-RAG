@@ -1,17 +1,17 @@
 {
-  "artifact_version": "2026-12-02.v11-ccfa",
+  "artifact_version": "1.0.0",
   "paper": "Ontology-RAG: Pure-Entitir Zero-LLM Executable Subject-Document Ontologies and Receiver-Typed VirtualSet Algebras for Multi-Hop Retrieval",
   "pure_entitir_verified": true,
   "provisional": false,
   "file_count": 61,
   "files": {
     "ONTOLOGY_RAG_TECHNICAL_REPORT.md": {
-      "bytes": 1608,
-      "sha256": "1441e10285e381d82d9821b6232cabae26bbf669b8eee6e1ae6257d8f5c87855"
+      "bytes": 1595,
+      "sha256": "363d25f9eaada97bb32ea6e4a767536495f52b726d7343dd9c5ac1348ea0b6f2"
     },
     "README.md": {
-      "bytes": 1608,
-      "sha256": "1441e10285e381d82d9821b6232cabae26bbf669b8eee6e1ae6257d8f5c87855"
+      "bytes": 1595,
+      "sha256": "363d25f9eaada97bb32ea6e4a767536495f52b726d7343dd9c5ac1348ea0b6f2"
     },
     "SUBJECT_HEAVY_DESIGN.md": {
       "bytes": 5147,

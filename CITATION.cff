@@ -7,7 +7,7 @@ authors:
     given-names: Qunhui
     affiliation: "School of Software, Shanghai Jiao Tong University"
     email: will_zhang@sjtu.edu.cn
-version: "2026-12-02.v11-ccfa"
+version: "1.0.0"
 date-released: "2026-12-03"
 doi: "10.5281/zenodo.24768577"
 license: Apache-2.0
