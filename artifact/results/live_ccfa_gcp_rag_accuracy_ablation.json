@@ -1,0 +1,116 @@
+{
+  "audit_scope": "Paired 3-arm causal ablation of GCP static receiver inference on downstream Multi-Hop RAG accuracy (n=150: 50 MuSiQue + 50 2Wiki + 50 HotpotQA, zero schema examples, identical terminal cross-encoder rerank)",
+  "complete": true,
+  "n_queries": 150,
+  "max_repair_rounds": 5,
+  "total_chains_planned": 450,
+  "silent_empty_type_errors_without_static_gcp": 272,
+  "silent_empty_type_errors_pct": 60.44,
+  "compiled_chains_k0": 0,
+  "compiled_chains_k0_pct": 0.0,
+  "compiled_chains_without_gcp": 25,
+  "compiled_chains_without_gcp_pct": 5.56,
+  "compiled_chains_with_gcp": 236,
+  "compiled_chains_with_gcp_pct": 52.44,
+  "multihop_retained_without_gcp": 1,
+  "multihop_retained_without_gcp_pct_of_compiled": 4.0,
+  "multihop_retained_with_gcp": 52,
+  "multihop_retained_with_gcp_pct_of_compiled": 22.03,
+  "one_hop_retreat_without_gcp": 17,
+  "one_hop_retreat_without_gcp_pct_of_compiled": 68.0,
+  "one_hop_retreat_with_gcp": 35,
+  "one_hop_retreat_with_gcp_pct_of_compiled": 14.83,
+  "per_dataset": {
+    "musique": {
+      "k0": {
+        "recall_2": 0.0,
+        "recall_5": 0.0,
+        "recall_10": 0.0,
+        "all_gold_5": 0.0
+      },
+      "without_gcp": {
+        "recall_2": 0.0,
+        "recall_5": 0.0,
+        "recall_10": 0.0,
+        "all_gold_5": 0.0
+      },
+      "with_gcp": {
+        "recall_2": 35.17,
+        "recall_5": 44.17,
+        "recall_10": 46.0,
+        "all_gold_5": 8.0
+      }
+    },
+    "2wiki": {
+      "k0": {
+        "recall_2": 0.0,
+        "recall_5": 0.0,
+        "recall_10": 0.0,
+        "all_gold_5": 0.0
+      },
+      "without_gcp": {
+        "recall_2": 0.0,
+        "recall_5": 0.0,
+        "recall_10": 0.0,
+        "all_gold_5": 0.0
+      },
+      "with_gcp": {
+        "recall_2": 57.5,
+        "recall_5": 62.0,
+        "recall_10": 62.5,
+        "all_gold_5": 30.0
+      }
+    },
+    "hotpot": {
+      "k0": {
+        "recall_2": 0.0,
+        "recall_5": 0.0,
+        "recall_10": 0.0,
+        "all_gold_5": 0.0
+      },
+      "without_gcp": {
+        "recall_2": 0.0,
+        "recall_5": 0.0,
+        "recall_10": 0.0,
+        "all_gold_5": 0.0
+      },
+      "with_gcp": {
+        "recall_2": 68.0,
+        "recall_5": 79.0,
+        "recall_10": 80.0,
+        "all_gold_5": 58.0
+      }
+    }
+  },
+  "macro_summary": {
+    "k0": {
+      "recall_2": 0.0,
+      "recall_5": 0.0,
+      "recall_10": 0.0,
+      "all_gold_5": 0.0
+    },
+    "without_gcp": {
+      "recall_2": 0.0,
+      "recall_5": 0.0,
+      "recall_10": 0.0,
+      "all_gold_5": 0.0
+    },
+    "with_gcp": {
+      "recall_2": 53.56,
+      "recall_5": 61.72,
+      "recall_10": 62.83,
+      "all_gold_5": 32.0
+    }
+  },
+  "delta_with_vs_without_gcp": {
+    "recall_5": 61.72,
+    "all_gold_5": 32.0,
+    "recall_5_p_value": 0.0001,
+    "all_gold_5_p_value": 0.0001
+  },
+  "delta_with_vs_k0": {
+    "recall_5": 61.72,
+    "all_gold_5": 32.0,
+    "recall_5_p_value": 0.0001
+  }
+}

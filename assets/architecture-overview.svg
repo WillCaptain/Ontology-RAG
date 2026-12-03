@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 260" width="920" height="260" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">
+  <rect width="920" height="260" rx="12" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <!-- Box 1: Zero-LLM Subject-Document Ontology -->
+  <rect x="24" y="28" width="255" height="204" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+  <rect x="24" y="28" width="255" height="36" rx="10" fill="#0f172a"/>
+  <text x="151" y="51" font-size="13" font-weight="700" fill="#ffffff" text-anchor="middle">1. Zero-LLM OntologyWorld</text>
+  <text x="38" y="86" font-size="12" font-weight="600" fill="#0f172a">12-Def Spine Schema ($0 Index Cost)</text>
+  <text x="38" y="108" font-size="11.5" fill="#475569">&#8226; Folder, Document, DocumentLink</text>
+  <text x="38" y="128" font-size="11.5" fill="#475569">&#8226; Chunk, Subject, SubjectMention</text>
+  <text x="38" y="152" font-size="11.5" fill="#0369a1" font-weight="600">&#8226; 793,490 tuples across 4 corpora</text>
+  <text x="38" y="174" font-size="11.5" fill="#475569">&#8226; Gold-chain connectivity:</text>
+  <text x="48" y="194" font-size="11.5" font-weight="600" fill="#0f172a">88.1% MuSiQue | 88.9% HotpotQA</text>
+  <text x="48" y="213" font-size="11" fill="#64748b">SQLite FTS5 + PostgreSQL pgvector HNSW</text>
+
+  <!-- Arrow 1 -> 2 -->
+  <line x1="279" y1="130" x2="319" y2="130" stroke="#475569" stroke-width="2"/>
+  <polygon points="325,130 315,124 315,136" fill="#475569"/>
+
+  <!-- Box 2: Receiver-Typed Outline VirtualSet + GCP -->
+  <rect x="328" y="28" width="272" height="204" rx="10" fill="#ffffff" stroke="#0284c7" stroke-width="1.8"/>
+  <rect x="328" y="28" width="272" height="36" rx="10" fill="#0284c7"/>
+  <text x="464" y="51" font-size="13" font-weight="700" fill="#ffffff" text-anchor="middle">2. VirtualSet + Static GCP (~this)</text>
+  <text x="342" y="86" font-size="12" font-weight="600" fill="#0f172a">Hybrid Algebraic + Compiler Engine</text>
+  <text x="342" y="108" font-size="11.5" fill="#475569">&#8226; nearest / fts_residual / gather / mmr</text>
+  <text x="342" y="128" font-size="11.5" fill="#475569">&#8226; Lazy edge-sentence provenance rerank</text>
+  <text x="342" y="152" font-size="11.5" fill="#0369a1" font-weight="600">&#8226; Static ~this &amp; zero-annot. lambda check</text>
+  <text x="342" y="174" font-size="11.5" fill="#047857" font-weight="600">&#8226; 99.5% (201/202) &lt;=5-rd static repair</text>
+  <text x="342" y="194" font-size="11.5" font-weight="600" fill="#0f172a">&#8226; +61.72 pp cold-start Recall@5 (p=1e-4)</text>
+  <text x="342" y="213" font-size="11" fill="#64748b">209.85 ms p50 @ 100K chunks (pgvector)</text>
+
+  <!-- Arrow 2 -> 3 -->
+  <line x1="600" y1="130" x2="640" y2="130" stroke="#475569" stroke-width="2"/>
+  <polygon points="646,130 636,124 636,136" fill="#475569"/>
+
+  <!-- Box 3: Dual Execution Modes -->
+  <rect x="649" y="28" width="247" height="204" rx="10" fill="#ffffff" stroke="#059669" stroke-width="1.8"/>
+  <rect x="649" y="28" width="247" height="36" rx="10" fill="#059669"/>
+  <text x="772" y="51" font-size="13" font-weight="700" fill="#ffffff" text-anchor="middle">3. Generic Dual Modes</text>
+  <text x="663" y="86" font-size="12" font-weight="700" fill="#0369a1">Light Mode (0 Query LLM)</text>
+  <text x="663" y="106" font-size="11.5" fill="#334155">&#8226; Single fixed expression across corpora</text>
+  <text x="663" y="124" font-size="11.5" font-weight="600" fill="#0f172a">&#8226; 86.48% Wiki R@5 | 78.45% MH Hits@4</text>
+  <line x1="663" y1="138" x2="882" y2="138" stroke="#e2e8f0" stroke-width="1"/>
+  <text x="663" y="158" font-size="12" font-weight="700" fill="#047857">Heavy Mode (&lt;=5 Agentic Rds)</text>
+  <text x="663" y="178" font-size="11.5" fill="#334155">&#8226; Compiler-in-the-loop traversal</text>
+  <text x="663" y="196" font-size="11.5" font-weight="600" fill="#0f172a">&#8226; 94.81% R@5 | 74.36 F1 (N=1,000)</text>
+  <text x="663" y="215" font-size="11" fill="#64748b">Global router tau=0.75 -&gt; 92.46% @ 40%</text>
+</svg>

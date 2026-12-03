@@ -1,0 +1,12 @@
+{
+  "sampled_passages": 1024,
+  "elapsed_s": 213.15,
+  "passages_per_sec": 4.8,
+  "est_embed_time_s": {
+    "2wiki_6119": 1274.8,
+    "multihop_6660": 1387.5,
+    "hotpot_9811": 2044.0,
+    "musique_11656": 2428.3,
+    "scale_100k": 20833.3
+  }
+}

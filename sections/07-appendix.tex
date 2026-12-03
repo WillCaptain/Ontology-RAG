@@ -1,0 +1,141 @@
+\appendices
+\section{Pure-Entitir Physical Configuration, Extended Ablations, Scale Benchmarks, and Verbatim Prompts}
+\label{app:protocols}
+
+\subsection{Entitir \texttt{OntologyWorld} Runtime, Storage Backends, and Evaluation Protocols}
+All four benchmark worlds (\textbf{793,490} tuples across \texttt{musique-subject-v5}, \texttt{2wikimultihopqa-subject-v4}, \texttt{hotpotqa-subject-v4}, and \texttt{multihop-subject-v4}) run inside Entitir's \texttt{OntologyWorld} over the 12-definition schema (\texttt{spine\_v3\_subject\_definitions.json}). Entitir's \texttt{EntitirRepository} supports both \textbf{\texttt{SQLiteRepository}} (FTS5, B-tree FK indexes, and batched 400-ID \texttt{IN (...)} hydration via \texttt{LazySetValue.warmSingleFkCache} on our 8-vCPU Xeon Platinum 8369B server) and \textbf{\texttt{PostgreSQLRepository}} (GIN \texttt{to\_tsvector} and \texttt{pgvector} \texttt{<=>} HNSW pushdown, benchmarked to $100{,}000$ chunks in Table~7 Panel~C).
+
+Dense embeddings run via local loopback HTTP (\texttt{BAAI/bge-base-en-v1.5}, 109M, 768d, \textbf{\BgePassPerSec~passages/s} unbatched CPU HTTP), and \texttt{VirtualSet.rerank} uses \texttt{BAAI/bge-reranker-v2-m3} (568M, ONNX int8). Heavy Mode ($B \le 5$ rounds) and Controlled Single-Turn Fixed-Top-5 Reader QA (0 rounds) use \texttt{deepseek-v4.1-flash-1017} at temperature $0.0$ (\texttt{thinking: disabled} for Reader QA):
+\begin{itemize}
+  \item \textbf{MuSiQue, 2WikiMultiHopQA, and HotpotQA ($N = 3{,}000$ Light; $2{,}850$ held-out; $1{,}000$ Heavy):} Uses the official \texttt{OSU-NLP-Group/HippoRAG} \texttt{get\_gold\_docs} mapping, \texttt{Recall@2/5/10}, \texttt{AllGold@5}, and normalized SQuAD/HippoRAG EM/F1 with two-sided 10,000-resample paired bootstrap $p$-values. Weights in \mainlstref\ were calibrated once on the leading $50$ queries per dataset ($150$ total), leaving $2{,}850$ held-out Wikipedia queries and all $2{,}255$ MultiHop-RAG queries untouched.
+  \item \textbf{MultiHop-RAG ($N = 2{,}255$ full set + $n = 300$ slice):} Evaluates both published chunk-overlap \texttt{Hits@4/10} and 100\% verbatim substring containment (\texttt{StrictFact@4/10}) within the gold article title, plus \texttt{AllDocs@10}, \texttt{AllFacts@10}, \texttt{MAP@10}, and \texttt{AvgUniqDocs@4}.
+\end{itemize}
+
+\subsection{Extended 8-Stage RQ2 Progression, Full MultiHop-RAG (\texorpdfstring{$N = 2{,}255$}{N = 2,255}) Categories, and Subtypes}
+Tables~\ref{tab:rq2-granular}--\ref{tab:subtype-breakdown} detail the 8-stage \texttt{VirtualSet} progression ($N{=}3{,}000$), full MultiHop-RAG category metrics ($N{=}2{,}255$), and subtype/hop decompositions.
+
+\begin{table*}[t]
+\centering
+\caption{Granular 8-stage \texttt{VirtualSet} operator progression across all $3 \times 1{,}000 = 3{,}000$ Wikipedia queries, plus paired $n=300$ ($100{\times}3$) Proposition~2 single-parameter sign-flip verification.}
+\label{tab:rq2-granular}
+\scriptsize
+\setlength{\tabcolsep}{3.0pt}
+\renewcommand{\arraystretch}{0.94}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}Xcccccccc@{}}
+\toprule
+Pure-Entitir \texttt{VirtualSet} Stage & \textbf{MuSiQue R@5} & \textbf{2Wiki R@5} & \textbf{HotpotQA R@5} & \textbf{Macro R@2} & \textbf{Macro R@5} & \textbf{Macro R@10} & \textbf{Macro AG@5} & \textbf{Idx/Qry LLM} \\
+\midrule
+1. \texttt{Flat Dense} (\texttt{chunks.nearest}) & \FlatMuRFive & \FlatTwRFive & \FlatHpRFive & \FlatMacroRTwo & \FlatMacroRFive & \FlatMacroRTen & \FlatMacroAGFive & 0 / 0 \\
+2. \texttt{+ Lexical FTS} (\texttt{Entitir Hybrid}) & \HybMuRFive & \HybTwRFive & \HybHpRFive & \HybMacroRTwo & \HybMacroRFive & \HybMacroRTen & \HybMacroAGFive & 0 / 0 \\
+3. \texttt{+ Hop-1 Subject q\_chunk} & \StepHopOneMuRFive & \StepHopOneTwRFive & \StepHopOneHpRFive & \StepHopOneMacroRTwo & \StepHopOneMacroRFive & \StepHopOneMacroRTen & \StepHopOneMacroAGFive & 0 / 0 \\
+4. \texttt{+ Hop-2 SubjectMention} (ungated) & \StepHopTwoUngMuRFive & \StepHopTwoUngTwRFive & \StepHopTwoUngHpRFive & \StepHopTwoUngMacroRTwo & \StepHopTwoUngMacroRFive & \StepHopTwoUngMacroRTen & \StepHopTwoUngMacroAGFive & 0 / 0 \\
+5. \texttt{+ Residual Gate} (\texttt{nearest/fts\_residual}) & \StepHopTwoGatMuRFive & \StepHopTwoGatTwRFive & \StepHopTwoGatHpRFive & \StepHopTwoGatMacroRTwo & \StepHopTwoGatMacroRFive & \StepHopTwoGatMacroRTen & \StepHopTwoGatMacroAGFive & 0 / 0 \\
+6. \texttt{+ Hop-3 \& DocumentLink} (pre-\texttt{mmr}) & \StepHopThrDocMuRFive & \StepHopThrDocTwRFive & \StepHopThrDocHpRFive & \StepHopThrDocMacroRTwo & \StepHopThrDocMacroRFive & \StepHopThrDocMacroRTen & \StepHopThrDocMacroAGFive & 0 / 0 \\
+7. \texttt{+ MMR} (\textbf{\texttt{Light Mode w/o rerank}}, 109M) & \LnrMuRFive & \LnrTwRFive & \LnrHpRFive & \LnrMacroRTwo & \textbf{\LnrMacroRFive} & \LnrMacroRTen & \LnrMacroAGFive & 0 / 0 \\
+8. \textbf{\texttt{+ Provenance Rerank}} (\textbf{Light Mode}, $N{=}3{,}000$) & \textbf{\LightMuRFive} & \textbf{\LightTwRFive} & \textbf{\LightHpRFive} & \textbf{\LightMacroRTwo} & \textbf{\LightMacroRFive} & \textbf{\LightMacroRTen} & \textbf{\LightMacroAGFive} & \textbf{0 / 0} \\
+\midrule
+Prop.~2 ($n{=}300$ paired): \texttt{Unconditioned} ($w_{\mathrm{ce}}{=}-1$) & \UncondMuRFive & \UncondTwRFive & \UncondHpRFive & \UncondMacroRTwo & \UncondMacroRFive & \UncondMacroRTen & \UncondMacroAGFive & 0 / 0 \\
+Prop.~2 ($n{=}300$ paired): \textbf{\texttt{Provenance}} ($w_{\mathrm{ce}}{=}+1$) & \textbf{\ProvMuRFive} & \textbf{\ProvTwRFive} & \textbf{\ProvHpRFive} & \textbf{\ProvMacroRTwo} & \textbf{\ProvMacroRFive} & \textbf{\ProvMacroRTen} & \textbf{\ProvMacroAGFive} & \textbf{0 / 0} \\
+\bottomrule
+\end{tabularx}
+\end{table*}
+
+\begin{table*}[t]
+\centering
+\caption{Per-category \texttt{Hits@4}, \texttt{StrictFact@4}, and \texttt{AllDocs@10} across all $N=2{,}255$ answerable MultiHop-RAG queries (\emph{Inference} $816$, \emph{Comparison} $856$, \emph{Temporal} $583$), plus stratified $n=300$ Light vs.\ Heavy + Dual-RRF (\mainrrfref) reference.}
+\label{tab:multihop-cat}
+\renewcommand{\arraystretch}{0.92}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}lcccccccccccc@{}}
+\toprule
+ & \multicolumn{3}{c}{\textbf{Overall}} & \multicolumn{3}{c}{\textbf{Inference}} & \multicolumn{3}{c}{\textbf{Comparison}} & \multicolumn{3}{c}{\textbf{Temporal}} \\
+\cmidrule(lr){2-4}\cmidrule(lr){5-7}\cmidrule(lr){8-10}\cmidrule(lr){11-13}
+Pure-Entitir \texttt{VirtualSet} Pipeline & Hits@4 & SF@4 & AD@10 & Hits@4 & SF@4 & AD@10 & Hits@4 & SF@4 & AD@10 & Hits@4 & SF@4 & AD@10 \\
+\midrule
+\texttt{Entitir Flat Dense} (\texttt{chunks.nearest}, $N{=}2{,}255$) & \MHFullFlatHitsFour & \MHFullFlatSFfour & \MHFullFlatADten & \MHFullFlatInfHitsFour & \MHFullFlatInfSFfour & \MHFullFlatInfADten & \MHFullFlatCompHitsFour & \MHFullFlatCompSFfour & \MHFullFlatCompADten & \MHFullFlatTempHitsFour & \MHFullFlatTempSFfour & \MHFullFlatTempADten \\
+\texttt{Parent-Boosted Tree} ($\alpha{=}0.35$, Prop.~1, $N{=}2{,}255$) & \MHFullTreeHitsFour & \MHFullTreeSFfour & \MHFullTreeADten & \MHFullTreeInfHitsFour & \MHFullTreeInfSFfour & \MHFullTreeInfADten & \MHFullTreeCompHitsFour & \MHFullTreeCompSFfour & \MHFullTreeCompADten & \MHFullTreeTempHitsFour & \MHFullTreeTempSFfour & \MHFullTreeTempADten \\
+\texttt{Entitir Hybrid} (\texttt{nearest} + \texttt{fts}, $N{=}2{,}255$) & \MHFullHybHitsFour & \MHFullHybSFfour & \MHFullHybADten & \MHFullHybInfHitsFour & \MHFullHybInfSFfour & \MHFullHybInfADten & \MHFullHybCompHitsFour & \MHFullHybCompSFfour & \MHFullHybCompADten & \MHFullHybTempHitsFour & \MHFullHybTempSFfour & \MHFullHybTempADten \\
+\texttt{Ontology-RAG Light Mode w/o rerank} ($N{=}2{,}255$) & \MHFullLnrHitsFour & \MHFullLnrSFfour & \MHFullLnrADten & \MHFullLnrInfHitsFour & \MHFullLnrInfSFfour & \MHFullLnrInfADten & \MHFullLnrCompHitsFour & \MHFullLnrCompSFfour & \MHFullLnrCompADten & \MHFullLnrTempHitsFour & \MHFullLnrTempSFfour & \MHFullLnrTempADten \\
+\textbf{Ontology-RAG Light Mode} (\mainlstref, $N{=}2{,}255$) & \textbf{\MHFullLightHitsFour} & \textbf{\MHFullLightSFfour} & \textbf{\MHFullLightADten} & \textbf{\MHFullLightInfHitsFour} & \textbf{\MHFullLightInfSFfour} & \textbf{\MHFullLightInfADten} & \textbf{\MHFullLightCompHitsFour} & \textbf{\MHFullLightCompSFfour} & \textbf{\MHFullLightCompADten} & \textbf{\MHFullLightTempHitsFour} & \textbf{\MHFullLightTempSFfour} & \textbf{\MHFullLightTempADten} \\
+\bottomrule
+\end{tabular}%
+}
+\vspace{1.5pt}\par\noindent{\footnotesize On the deterministic $n{=}300$ stratified subset (\texttt{seed=42}), \texttt{Light Mode} scores \MHLightSFfour\% \texttt{SF@4} (\MHLightSFten\% \texttt{SF@10}, \MHLightADten\% \texttt{AD@10}), and \textbf{Heavy + Dual RRF} (\mainrrfref, $\le 5$ rounds, avg \MHHeavyRds\ rounds, \MHHeavyTok\ tok/q) reaches \textbf{\MHHeavyHitsFour\%} \texttt{Hits@4}/\texttt{SF@4} (\textbf{\MHHeavyHitsTen\%} \texttt{Hits@10}/\texttt{SF@10}, \textbf{94.00\%} \texttt{DocHits@4}).}
+\end{table*}
+
+\begin{table*}[t]
+\centering
+\caption{Reasoning-subtype Recall@5 (\%) and Light Mode single-turn Reader F1 across 2WikiMultiHopQA ($N=1{,}000$) and HotpotQA ($N=1{,}000$) executed purely inside Entitir \texttt{OntologyWorld}.}
+\label{tab:subtype-breakdown}
+\scriptsize
+\setlength{\tabcolsep}{4.0pt}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}Xcccccc@{}}
+\toprule
+ & \multicolumn{4}{c}{\textbf{2WikiMultiHopQA Subtypes} ($N=1{,}000$)} & \multicolumn{2}{c}{\textbf{HotpotQA Subtypes} ($N=1{,}000$)} \\
+\cmidrule(lr){2-5}\cmidrule(lr){6-7}
+Pure-Entitir Pipeline & Bridge-Comp. & Compositional & Inference & Comparison & Bridge & Comparison \\
+\midrule
+\texttt{Entitir Flat Dense} (109M, R@5) & \SubTwBCFlat & \SubTwCompFlat & \SubTwInfFlat & \SubTwCmpFlat & \SubTwHpBrFlat & \SubTwHpCmpFlat \\
+\texttt{Ontology-RAG Light Mode w/o rerank} (109M, R@5) & \SubTwBCLnr & \SubTwCompLnr & \SubTwInfLnr & \SubTwCmpLnr & \SubTwHpBrLnr & \SubTwHpCmpLnr \\
+\textbf{Ontology-RAG Light Mode} (Generic \texttt{VirtualSet}, R@5) & \textbf{\SubTwBCLight} & \textbf{\SubTwCompLight} & \textbf{\SubTwInfLight} & \textbf{\SubTwCmpLight} & \textbf{\SubTwHpBrLight} & \textbf{\SubTwHpCmpLight} \\
+\textbf{Ontology-RAG Light Mode} (Single-Turn Reader F1) & \textbf{\SubTwBCLightF} & \textbf{\SubTwCompLightF} & \textbf{\SubTwInfLightF} & \textbf{\SubTwCmpLightF} & \textbf{\SubTwHpBrLightF} & \textbf{\SubTwHpCmpLightF} \\
+\bottomrule
+\end{tabularx}
+\end{table*}
+
+\subsection{Single Global-\texorpdfstring{$\tau$}{tau} Router Table, Representative Trajectory, and Verbatim Prompts}
+
+\begin{table}[t]
+\centering
+\caption{Confidence Router Pareto frontier ($N{=}1{,}000$: 334 MuSiQue + 333 2Wiki + 333 HotpotQA) under a \textbf{single global threshold $\tau$} (\texttt{auto} vs.\ \texttt{dual} RRF, \mainrrfref).}
+\label{tab:router-grid}
+\scriptsize
+\setlength{\tabcolsep}{2.8pt}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{@{}ccccccc@{}}
+\toprule
+Budget & Global $\tau$ & \texttt{auto} R@5 & \texttt{dual} RRF & Routed F1 & Routed EM & Avg Tok/q \\
+\midrule
+0\% (Light) & $0.00$ & \RoutZeroRFive & \RoutZeroDual & \RoutZeroFOne & \RoutZeroEM & \RoutZeroTok \\
+20\% & \RoutTauTwenty & \RoutTwentyRFive & \RoutTwentyDual & \RoutTwentyFOne & \RoutTwentyEM & \RoutTwentyTok \\
+40\% & \textbf{\RoutTauForty} & \textbf{\RoutFortyMacroRFive} & \textbf{\RoutFortyDualMacroRFive} & \textbf{\RoutFortyMacroFOne} & \textbf{\RoutFortyMacroEM} & \RoutFortyMacroTok \\
+60\% & \RoutTauSixty & \RoutSixtyRFive & \RoutSixtyDual & \RoutSixtyFOne & \RoutSixtyEM & \RoutSixtyTok \\
+100\% (Heavy) & $1.01$ & \RoutHundRFive & \RoutHundDual & \RoutHundFOne & \RoutHundEM & \RoutHundTok \\
+\bottomrule
+\end{tabular}%
+}
+\vspace{1.0pt}\par\noindent{\footnotesize Forced 40\% per-dataset quantiles score \RoutQuantFortyRFive\% R@5 vs.\ \textbf{\RoutFortyMacroRFive\%} under global $\tau{=}\RoutTauForty$.}
+\end{table}
+
+\begin{lstlisting}[float=false,caption={Representative Heavy Mode \texttt{VirtualSet} trajectory (2-hop Subject bridge traversal).},label={lst:trace-subject}]
+// Round 1: Hybrid seed + provenance rerank discovers anchor p:00007
+let v = chunks.nearest(c -> c.chunk_vector)("The Newcomers film cast");
+let l = chunks.fts(c -> [c.section_path, c.content])("The Newcomers film cast");
+chunks.take(0).blend(v)(0.70).blend(l)(0.35).take(12)
+  .rerank(c -> [c.document().title, c.section_path, c.content])("The Newcomers cast")(0.35)(1.00)
+  .take(6).map(c -> [c.chunk_key, c.document().title, c.content]).to_list()
+// Round 2: EXPLICIT SubjectMention -> Subject -> PRIMARY defining chunk
+chunks.filter(c -> c.chunk_key == "p:00007").subject_mentions().filter(m -> m.salience < 1.9)
+  .subject().filter(s -> s.mentions().count() <= 80).mentions().filter(m -> m.salience >= 1.9)
+  .chunk().take(12).rerank(c -> [c.document().title, c.section_path, c.content])("actor birth year")(0.30)(1.00)
+  .take(6).map(c -> [c.chunk_key, c.document().title, c.content]).to_list()
+\end{lstlisting}
+
+\par\noindent\begin{minipage}{\columnwidth}
+\begin{lstlisting}[language={},float=false,caption={Summary of the generic Heavy Mode system prompt in \texttt{OntologyRagRetriever.retrieveHeavy} (auto-introspected schema + \mainlstref\ syntactic reference).},label={lst:prompt-heavy}]
+You are an Ontology-RAG Heavy-Mode multi-hop retrieval agent operating over a live Entitir
+OntologyWorld via read-only Outline VirtualSet expressions (<= 5 rounds).
+Provided context: (1) live world schema (Folder, Document, DocumentLink, Chunk, Subject,
+SubjectMention); (2) generic Light Mode Outline expression as a VirtualSet operator reference.
+Every chunk_key in final_chunks MUST appear in prior round observations. Return JSON:
+{"done": true|false, "expressions": ["..."], "final_chunks": ["p:XXXXX", ...], "answer": "..."}
+\end{lstlisting}
+\end{minipage}
+
+\begin{lstlisting}[language={},float=false,caption={Verbatim Controlled Single-Turn Fixed-Top-5 QA Reader prompt (0 agentic rounds, fixed Top-5 passages) shared identically across \texttt{Entitir Flat Dense}, \texttt{Light Mode w/o rerank}, and \texttt{Ontology-RAG Light Mode}.},label={lst:prompt-reader}]
+You are a concise extractive multi-hop QA reader. Given 5 retrieved Wikipedia passages and a
+question, reason over the passages and output ONLY a JSON object {"answer": "..."} containing
+the shortest exact answer span (for yes/no questions output ONLY "yes" or "no"; otherwise
+output the bare entity name, date, or number as written in the passages without parenthetical
+Wikipedia disambiguators or full sentences).
+\end{lstlisting}

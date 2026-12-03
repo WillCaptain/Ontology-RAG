@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 420" width="920" height="420" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">
+  <rect width="920" height="420" rx="12" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.5"/>
+  <text x="32" y="38" font-size="18" font-weight="700" fill="#0f172a">Multi-Hop Retrieval Accuracy vs. Offline Indexing LLM Cost (MuSiQue + 2Wiki + HotpotQA)</text>
+  <text x="32" y="60" font-size="13" fill="#475569">3-Benchmark Macro Recall@5 (%) across N = 3,000 Light Mode &amp; N = 1,000 Heavy Mode queries (official HippoRAG protocol)</text>
+
+  <!-- Grid lines (50% to 100%) -->
+  <g stroke="#e2e8f0" stroke-width="1" stroke-dasharray="4,4">
+    <line x1="250" y1="95" x2="860" y2="95"/>
+    <line x1="250" y1="149" x2="860" y2="149"/>
+    <line x1="250" y1="203" x2="860" y2="203"/>
+    <line x1="250" y1="257" x2="860" y2="257"/>
+    <line x1="250" y1="311" x2="860" y2="311"/>
+    <line x1="250" y1="365" x2="860" y2="365" stroke-dasharray="none" stroke="#cbd5e1"/>
+  </g>
+
+  <!-- X-axis ticks (50% -> x=250, 100% -> x=850; 12px per 1%) -->
+  <g font-size="11.5" fill="#64748b" text-anchor="middle">
+    <text x="250" y="385">50%</text>
+    <text x="370" y="385">60%</text>
+    <text x="490" y="385">70%</text>
+    <text x="610" y="385">80%</text>
+    <text x="730" y="385">90%</text>
+    <text x="850" y="385">100%</text>
+    <text x="550" y="406" font-weight="600" fill="#334155">3-Benchmark Macro Recall@5 (%)</text>
+  </g>
+
+  <!-- Bars -->
+  <!-- 1. LightRAG: 66.6% -> width=(66.6-50)*12=199.2 -->
+  <text x="238" y="114" font-size="12.5" fill="#334155" text-anchor="end" font-weight="500">LightRAG (52M idx tok)</text>
+  <rect x="250" y="97" width="199.2" height="24" rx="4" fill="#94a3b8"/>
+  <text x="457" y="114" font-size="12" font-weight="600" fill="#475569">66.6%</text>
+
+  <!-- 2. Flat Dense + 568M Rerank: 73.42% -> width=281.0 -->
+  <text x="238" y="156" font-size="12.5" fill="#334155" text-anchor="end" font-weight="500">Flat Dense + 568M Rerank (0 LLM)</text>
+  <rect x="250" y="139" width="281.0" height="24" rx="4" fill="#94a3b8"/>
+  <text x="539" y="156" font-size="12" font-weight="600" fill="#475569">73.42%</text>
+
+  <!-- 3. HippoRAG: 74.8% -> width=297.6 -->
+  <text x="238" y="198" font-size="12.5" fill="#334155" text-anchor="end" font-weight="500">HippoRAG (26M idx tok)</text>
+  <rect x="250" y="181" width="297.6" height="24" rx="4" fill="#64748b"/>
+  <text x="556" y="198" font-size="12" font-weight="600" fill="#334155">74.8%</text>
+
+  <!-- 4. HippoRAG 2: 79.5% -> width=354.0 -->
+  <text x="238" y="240" font-size="12.5" fill="#334155" text-anchor="end" font-weight="500">HippoRAG 2 (26M idx tok)</text>
+  <rect x="250" y="223" width="354.0" height="24" rx="4" fill="#475569"/>
+  <text x="612" y="240" font-size="12" font-weight="600" fill="#1e293b">79.5%</text>
+
+  <!-- 5. IRCoT + HippoRAG: 85.9% -> width=430.8 -->
+  <text x="238" y="282" font-size="12.5" fill="#334155" text-anchor="end" font-weight="500">IRCoT + HippoRAG (26M idx + qry)</text>
+  <rect x="250" y="265" width="430.8" height="24" rx="4" fill="#64748b"/>
+  <text x="689" y="282" font-size="12" font-weight="600" fill="#1e293b">85.9%</text>
+
+  <!-- 6. Ontology-RAG Light Mode: 86.48% -> width=437.8 -->
+  <text x="238" y="324" font-size="13" fill="#0369a1" text-anchor="end" font-weight="700">Ontology-RAG Light (0 LLM)</text>
+  <rect x="250" y="307" width="437.8" height="25" rx="4" fill="#0284c7"/>
+  <text x="696" y="324" font-size="12.5" font-weight="700" fill="#0369a1">86.48% ($0 Index &amp; $0 Query LLM)</text>
+
+  <!-- 7. Ontology-RAG Heavy Mode: 94.81% -> width=537.7 -->
+  <text x="238" y="358" font-size="13" fill="#047857" text-anchor="end" font-weight="700">Ontology-RAG Heavy (0 Idx LLM)</text>
+  <rect x="250" y="340" width="537.7" height="25" rx="4" fill="#059669"/>
+  <text x="796" y="357" font-size="12.5" font-weight="700" fill="#047857">94.81%</text>
+</svg>

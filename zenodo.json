@@ -1,0 +1,25 @@
+{
+  "title": "Ontology-RAG Pure-Entitir Reproducibility Artifact (v11-ccfa): Zero-LLM Subject-Document Ontologies, Receiver-Typed VirtualSet Traversal, Causal GCP-for-RAG Ablation, and 100K pgvector Benchmarks",
+  "upload_type": "dataset",
+  "publication_date": "2026-12-03",
+  "version": "2026-12-02.v11-ccfa",
+  "license": "Apache-2.0",
+  "creators": [
+    {
+      "name": "Zhang, Qunhui",
+      "affiliation": "School of Software, Shanghai Jiao Tong University"
+    }
+  ],
+  "keywords": [
+    "Retrieval-Augmented Generation",
+    "Multi-Hop Question Answering",
+    "Executable Ontology",
+    "VirtualSet",
+    "Generic Constraints Projection",
+    "Self-Type Inference",
+    "Provenance Reranking",
+    "pgvector",
+    "IEEE TKDE"
+  ],
+  "description": "Complete pure-Entitir reproducibility artifact (release 2026-12-02.v11-ccfa) accompanying the paper 'Ontology-RAG: Zero-LLM-Index Subject-Document Ontologies and Receiver-Typed VirtualSet Traversal for Multi-Hop Reasoning'. Includes the 12-definition Subject-Document Ontology schema (spine_v3_subject_definitions.json), zero-LLM world snapshots across MuSiQue, 2WikiMultiHopQA, HotpotQA, and MultiHop-RAG (793,490 tuples), N=5,255 Light Mode and N=1,300 Heavy Mode trajectory logs, 8-stage VirtualSet ablations, controlled Fixed-Top-5 Reader QA outputs, causal 3-arm GCP-for-RAG accuracy & <=5-round ExpressionDiagnosis convergence logs, 100K-chunk PostgreSQL+pgvector HNSW benchmarks, 509 auto-generated LaTeX metric macros, and verify_paper_tables.py cryptographic verifier."
+}

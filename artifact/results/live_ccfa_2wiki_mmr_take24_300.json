@@ -1,0 +1,6 @@
+{
+  "n": 300,
+  "light_no_rerank_r5": 94.92,
+  "mmr_take14_rerank_r5": 95.83,
+  "mmr_take24_rerank_r5": 95.67
+}

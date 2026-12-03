@@ -1,0 +1,138 @@
+\documentclass[10pt,journal,compsoc]{IEEEtran}
+
+\ifCLASSOPTIONcompsoc
+  \usepackage[nocompress]{cite}
+\else
+  \usepackage{cite}
+\fi
+
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage[T1]{fontenc}
+  \usepackage[utf8]{inputenc}
+\fi
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{mathtools}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{array}
+\usepackage{tabularx}
+\usepackage{graphicx}
+\usepackage{placeins}
+\usepackage{listings}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+\usepackage{tikz}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric,calc,fit,backgrounds}
+\usepackage{xcolor}
+\usepackage{microtype}
+\usepackage[colorlinks=true,linkcolor=blue!60!black,citecolor=blue!60!black,urlcolor=blue!60!black]{hyperref}
+
+\emergencystretch=1.5em
+\setlength{\textfloatsep}{5.5pt plus 1.5pt minus 2pt}
+\setlength{\dbltextfloatsep}{5.5pt plus 1.5pt minus 2pt}
+\setlength{\floatsep}{4.5pt plus 1.5pt minus 2pt}
+\setlength{\dblfloatsep}{4.5pt plus 1.5pt minus 2pt}
+\setlength{\abovecaptionskip}{3.5pt}
+\setlength{\belowcaptionskip}{1.5pt}
+\renewcommand{\topfraction}{0.92}
+\renewcommand{\dbltopfraction}{0.92}
+\renewcommand{\floatpagefraction}{0.85}
+\renewcommand{\dblfloatpagefraction}{0.85}
+\setcounter{topnumber}{3}
+\setcounter{dbltopnumber}{2}
+
+\newif\ifincludeappendix
+\includeappendixfalse % Set \includeappendixtrue for single-file arXiv preprint; false for IEEE TKDE main + supplement.pdf
+\newcommand{\appref}{\ifincludeappendix Appendix~\ref{app:protocols}\else Appendix~A (Supplemental Material)\fi}
+\newcommand{\mainlstref}{Listing~\ref{lst:light-seed}}
+\newcommand{\mainrrfref}{Eq.~\eqref{eq:rrf}}
+
+\theoremstyle{plain}
+\newtheorem{proposition}{Proposition}
+
+\theoremstyle{definition}
+\newtheorem{definition}{Definition}
+\newtheorem{remark}{Remark}
+
+\definecolor{codebg}{RGB}{248,249,251}
+\definecolor{codeframe}{RGB}{215,220,228}
+\definecolor{kwcolor}{RGB}{0,70,155}
+\definecolor{cmtcolor}{RGB}{95,105,115}
+
+\lstdefinelanguage{Outline}{
+  morekeywords={let,if,else,true,false,null,this,filter,map,order_by,order_desc_by,take,first,last,count,sum,avg,min,max,distinct,group_by,to_list,nearest,nearest_residual,fts,fts_residual,gather,scatter,reweight,blend,gate,mmr,rerank,diversify,union,except,contains,to_lower},
+  sensitive=true,
+  morecomment=[l]{//},
+  morestring=[b]"
+}
+
+\lstset{
+  language=Outline,
+  basicstyle=\ttfamily\scriptsize,
+  keywordstyle=\color{kwcolor}\bfseries,
+  commentstyle=\color{cmtcolor}\itshape,
+  stringstyle=\color{teal!60!black},
+  backgroundcolor=\color{codebg},
+  frame=single,
+  rulecolor=\color{codeframe},
+  breaklines=true,
+  breakatwhitespace=false,
+  columns=fullflexible,
+  keepspaces=true,
+  showstringspaces=false,
+  float=t,
+  aboveskip=0.45em,
+  belowskip=0.45em,
+  xleftmargin=0.3em,
+  xrightmargin=0.3em
+}
+
+\input{sections/00-metrics.tex}
+
+\begin{document}
+
+\title{Ontology-RAG: Zero-LLM-Index Subject--Document Ontologies and Receiver-Typed \texttt{VirtualSet} Traversal for Multi-Hop Reasoning}
+
+\author{Qunhui~Zhang%
+\IEEEcompsocitemizethanks{\IEEEcompsocthanksitem Q.~Zhang is with the School of Software, Shanghai Jiao Tong University, 800 Dongchuan Road, Shanghai 200240, China.\protect\\
+E-mail: will\_zhang@sjtu.edu.cn}%
+}
+
+\markboth{IEEE TRANSACTIONS ON KNOWLEDGE AND DATA ENGINEERING}%
+{Zhang: Ontology-RAG: Zero-LLM-Index Subject--Document Ontologies and Receiver-Typed VirtualSet Traversal}
+
+\IEEEtitleabstractindextext{%
+\begin{abstract}
+Multi-hop retrieval-augmented generation confronts a sharp cost--accuracy dilemma: flat retrieval misses cross-document bridges, OpenIE Graph-RAG invokes tens of thousands of indexing LLM calls, parent-boosted containment trees monopolize single documents, and standard cross-encoders demote unstated second-hop passages. We present \textbf{Ontology-RAG}, a generic retrieval architecture built purely on Entitir's executable \texttt{OntologyWorld} and receiver-typed \texttt{Outline} \texttt{VirtualSet} algebra. With \textbf{zero offline LLM calls}, raw repositories compile into a normalized 12-definition subject--document ontology whose sentence-scoped \texttt{SubjectMention} incidences raise complete gold-chain connectivity to 88.1\%, 69.1\%, and 88.9\% on MuSiQue, 2WikiMultiHopQA, and HotpotQA. Over this single ontology, Ontology-RAG exposes two generic modes: \textbf{Light Mode}, which evaluates \emph{one fixed \texttt{VirtualSet} expression} across every corpus with zero query LLM calls using residual-gated bipartite propagation and lazy edge-sentence provenance inside \texttt{VirtualSet.rerank}; and \textbf{Heavy Mode}, which performs multi-round receiver-typed \texttt{VirtualSet} traversal with pre-execution Generic Constraints Projection (GCP) self-type (\texttt{\textasciitilde this}) inference and member-guided repair. Across 3,000 Wikipedia queries and MultiHop-RAG news queries, Light Mode reaches \LightMacroRFive\% macro Recall@5 (+\GainLightEM~pp EM / +\GainLightFOne\ F1 in same-reader QA) and \MHFullLightHitsFour\% \texttt{Hits@4} (\MHFullLightSFfour\% verbatim \texttt{StrictFact@4}), while Heavy Mode reaches \HeavyMacroRFive\% macro Recall@5 and \HeavyMacroFOne\ F1 across 1,000 queries.
+\end{abstract}
+
+\begin{IEEEkeywords}
+Multi-hop retrieval-augmented generation, executable ontology, hybrid graph-vector query processing, receiver-preserving self-types, zero-LLM graph indexing, provenance-aware reranking.
+\end{IEEEkeywords}}
+
+\maketitle
+\IEEEdisplaynontitleabstractindextext
+\IEEEpeerreviewmaketitle
+
+\input{sections/01-intro.tex}
+\input{sections/02-related.tex}
+\input{sections/03-ontology-model.tex}
+\input{sections/04-methodology.tex}
+\input{sections/05-evaluation.tex}
+\input{sections/06-conclusion.tex}
+
+\bibliographystyle{IEEEtran}
+\bibliography{refs}
+
+\begin{IEEEbiographynophoto}{Qunhui Zhang}
+is a Ph.D.\ candidate in the School of Software at Shanghai Jiao Tong University, Shanghai, China. His research interests include executable ontologies, type-safe relational--vector query processing, multi-hop retrieval-augmented generation, and programming language support for database-backed AI systems.
+\end{IEEEbiographynophoto}
+
+\ifincludeappendix
+\input{sections/07-appendix.tex}
+\fi
+
+\end{document}

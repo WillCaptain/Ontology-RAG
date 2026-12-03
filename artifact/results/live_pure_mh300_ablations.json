@@ -1,0 +1,87 @@
+{
+  "count": 300,
+  "variants": {
+    "flat_dense": {
+      "strict_fact_4": 51.0,
+      "strict_fact_10": 73.0,
+      "all_docs_10": 25.0,
+      "all_facts_10": 13.33,
+      "map_10": 23.18,
+      "by_type": {
+        "comparison_query": {
+          "count": 114,
+          "strict_fact_4": 60.53,
+          "strict_fact_10": 79.82,
+          "all_docs_10": 36.84
+        },
+        "inference_query": {
+          "count": 109,
+          "strict_fact_4": 40.37,
+          "strict_fact_10": 65.14,
+          "all_docs_10": 8.26
+        },
+        "temporal_query": {
+          "count": 77,
+          "strict_fact_4": 51.95,
+          "strict_fact_10": 74.03,
+          "all_docs_10": 31.17
+        }
+      }
+    },
+    "hybrid": {
+      "strict_fact_4": 77.0,
+      "strict_fact_10": 91.0,
+      "all_docs_10": 46.33,
+      "all_facts_10": 30.67,
+      "map_10": 44.8,
+      "by_type": {
+        "comparison_query": {
+          "count": 114,
+          "strict_fact_4": 86.84,
+          "strict_fact_10": 92.98,
+          "all_docs_10": 65.79
+        },
+        "inference_query": {
+          "count": 109,
+          "strict_fact_4": 70.64,
+          "strict_fact_10": 91.74,
+          "all_docs_10": 26.61
+        },
+        "temporal_query": {
+          "count": 77,
+          "strict_fact_4": 71.43,
+          "strict_fact_10": 87.01,
+          "all_docs_10": 45.45
+        }
+      }
+    },
+    "light_no_rerank": {
+      "strict_fact_4": 64.67,
+      "strict_fact_10": 79.33,
+      "all_docs_10": 49.67,
+      "all_facts_10": 19.33,
+      "map_10": 31.58,
+      "by_type": {
+        "comparison_query": {
+          "count": 114,
+          "strict_fact_4": 68.42,
+          "strict_fact_10": 84.21,
+          "all_docs_10": 64.91
+        },
+        "inference_query": {
+          "count": 109,
+          "strict_fact_4": 64.22,
+          "strict_fact_10": 78.9,
+          "all_docs_10": 32.11
+        },
+        "temporal_query": {
+          "count": 77,
+          "strict_fact_4": 59.74,
+          "strict_fact_10": 72.73,
+          "all_docs_10": 51.95
+        }
+      }
+    }
+  },
+  "complete": true
+}

@@ -1,0 +1,26 @@
+{
+  "fts_only": {
+    "trials": 30,
+    "mean_ms": 157.59,
+    "p50_ms": 149.2,
+    "p95_ms": 236.97
+  },
+  "nearest_only": {
+    "trials": 30,
+    "mean_ms": 27.35,
+    "p50_ms": 26.21,
+    "p95_ms": 34.25
+  },
+  "hybrid_blend": {
+    "trials": 30,
+    "mean_ms": 260.86,
+    "p50_ms": 257.37,
+    "p95_ms": 287.53
+  },
+  "light_no_rerank": {
+    "trials": 30,
+    "mean_ms": 646.79,
+    "p50_ms": 634.07,
+    "p95_ms": 735.32
+  }
+}

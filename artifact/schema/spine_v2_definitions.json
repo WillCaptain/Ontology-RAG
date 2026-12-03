@@ -1,0 +1,10 @@
+[
+  {"class":"KnowledgeSpace","class type":"entity","~create":true,"iri":"String","name":"String"},
+  {"class":"Document","class type":"entity","~create":true,"iri":"String","title":"String","source_id":"String","source_system":"String?","document_kind":"String?","source_description":"String?","source_uri":"String?","first_published_at":"String?","generation":"String","space":"KnowledgeSpace?"},
+  {"class":"DocumentVersion","class type":"entity","~create":true,"iri":"String","source_fingerprint":"String","generation":"String","source_revision":"String?","media_type":"String?","source_created_at":"String?","source_updated_at":"String?","size_bytes":"Long?","language":"String?","content_sha256":"String?","document":"Document"},
+  {"class":"Chapter","class type":"entity","~create":true,"iri":"String","title":"String?","source_id":"String?","heading_number":"String?","sequence":"Int?","level":"Int?","start_page":"Int?","end_page":"Int?","source_anchor":"String?","generation":"String","document_version":"DocumentVersion","parent":"Chapter?"},
+  {"class":"Chunk","class type":"entity","~create":true,"iri":"String","source_id":"String","source_document_id":"String","generation":"String","content_hash":"String","text":"String","vector":"Vector","~embed":{"vector":"text"},"embedding_model":"String","embedding_revision":"String","dimensions":"Int","document_version":"DocumentVersion","chapter":"Chapter?"},
+  {"class":"KnowledgeEntity","class type":"entity","~create":true,"iri":"String","name":"String","kind":"String","generation":"String"},
+  {"class":"Mention","class type":"entity","~create":true,"iri":"String","generation":"String","surface":"String?","start_offset":"Int?","end_offset":"Int?","extractor":"String?","chunk":"Chunk","entity":"KnowledgeEntity"},
+  {"class":"EntityRelation","class type":"entity","~create":true,"iri":"String","relation_type":"String","status":"String","generation":"String","subject":"KnowledgeEntity","object":"KnowledgeEntity","evidence":"Chunk"}
+]

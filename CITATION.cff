@@ -1,0 +1,24 @@
+cff-version: 1.2.0
+message: "If you use Ontology-RAG, the 12-definition Subject-Document Ontology, or the benchmark snapshots in your research, please cite:"
+title: "Ontology-RAG: Zero-LLM-Index Subject-Document Ontologies and Receiver-Typed VirtualSet Traversal for Multi-Hop Reasoning"
+type: software
+authors:
+  - family-names: Zhang
+    given-names: Qunhui
+    affiliation: "School of Software, Shanghai Jiao Tong University"
+    email: will_zhang@sjtu.edu.cn
+version: "2026-12-02.v11-ccfa"
+date-released: "2026-12-03"
+doi: "10.5281/zenodo.24768577"
+license: Apache-2.0
+repository-code: "https://github.com/WillCaptain/Ontology-RAG"
+url: "https://doi.org/10.5281/zenodo.24768577"
+keywords:
+  - retrieval-augmented-generation
+  - graphrag
+  - multi-hop-qa
+  - executable-ontology
+  - virtualset
+  - type-inference
+  - provenance-reranking
+  - pgvector

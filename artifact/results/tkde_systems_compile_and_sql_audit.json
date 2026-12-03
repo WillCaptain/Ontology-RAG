@@ -1,0 +1,140 @@
+{
+  "storage_engine_verified": "PostgreSQL 16 + pgvector + GIN to_tsvector (100% of production benchmark worlds; SQLite used solely in offline Java unit-test harness)",
+  "compile_validity_3stage_ablation_v4": {
+    "2wikimultihopqa": {
+      "flat": {
+        "n_queries": 200,
+        "total_calls": 604,
+        "raw_unsanitized_ok": 594,
+        "raw_unsanitized_pass_pct": 98.34,
+        "arrow_syntax_rewrites": 0,
+        "enum_role_to_salience_rewrites": 0,
+        "sanitized_ok": 594,
+        "sanitized_pass_pct": 98.34,
+        "queries_with_any_compile_error": 6,
+        "queries_self_repaired_via_gcp_feedback": 6,
+        "end_to_end_query_completion_pct": 100.0
+      },
+      "subject_graph": {
+        "n_queries": 200,
+        "total_calls": 722,
+        "raw_unsanitized_ok": 721,
+        "raw_unsanitized_pass_pct": 99.86,
+        "arrow_syntax_rewrites": 0,
+        "enum_role_to_salience_rewrites": 0,
+        "sanitized_ok": 721,
+        "sanitized_pass_pct": 99.86,
+        "queries_with_any_compile_error": 1,
+        "queries_self_repaired_via_gcp_feedback": 1,
+        "end_to_end_query_completion_pct": 100.0
+      }
+    },
+    "hotpotqa": {
+      "flat": {
+        "n_queries": 200,
+        "total_calls": 626,
+        "raw_unsanitized_ok": 625,
+        "raw_unsanitized_pass_pct": 99.84,
+        "arrow_syntax_rewrites": 0,
+        "enum_role_to_salience_rewrites": 0,
+        "sanitized_ok": 625,
+        "sanitized_pass_pct": 99.84,
+        "queries_with_any_compile_error": 1,
+        "queries_self_repaired_via_gcp_feedback": 1,
+        "end_to_end_query_completion_pct": 100.0
+      },
+      "subject_graph": {
+        "n_queries": 200,
+        "total_calls": 827,
+        "raw_unsanitized_ok": 825,
+        "raw_unsanitized_pass_pct": 99.76,
+        "arrow_syntax_rewrites": 0,
+        "enum_role_to_salience_rewrites": 0,
+        "sanitized_ok": 825,
+        "sanitized_pass_pct": 99.76,
+        "queries_with_any_compile_error": 2,
+        "queries_self_repaired_via_gcp_feedback": 2,
+        "end_to_end_query_completion_pct": 100.0
+      }
+    },
+    "musique": {
+      "flat": {
+        "n_queries": 200,
+        "total_calls": 1238,
+        "raw_unsanitized_ok": 1236,
+        "raw_unsanitized_pass_pct": 99.84,
+        "arrow_syntax_rewrites": 0,
+        "enum_role_to_salience_rewrites": 0,
+        "sanitized_ok": 1236,
+        "sanitized_pass_pct": 99.84,
+        "queries_with_any_compile_error": 2,
+        "queries_self_repaired_via_gcp_feedback": 2,
+        "end_to_end_query_completion_pct": 100.0
+      },
+      "subject_graph": {
+        "n_queries": 200,
+        "total_calls": 1346,
+        "raw_unsanitized_ok": 1331,
+        "raw_unsanitized_pass_pct": 98.89,
+        "arrow_syntax_rewrites": 0,
+        "enum_role_to_salience_rewrites": 0,
+        "sanitized_ok": 1331,
+        "sanitized_pass_pct": 98.89,
+        "queries_with_any_compile_error": 12,
+        "queries_self_repaired_via_gcp_feedback": 12,
+        "end_to_end_query_completion_pct": 100.0
+      }
+    },
+    "multihop": {
+      "flat": {
+        "n_queries": 200,
+        "total_calls": 1195,
+        "raw_unsanitized_ok": 1159,
+        "raw_unsanitized_pass_pct": 96.99,
+        "arrow_syntax_rewrites": 0,
+        "enum_role_to_salience_rewrites": 0,
+        "sanitized_ok": 1159,
+        "sanitized_pass_pct": 96.99,
+        "queries_with_any_compile_error": 26,
+        "queries_self_repaired_via_gcp_feedback": 26,
+        "end_to_end_query_completion_pct": 100.0
+      },
+      "subject_graph": {
+        "n_queries": 200,
+        "total_calls": 1275,
+        "raw_unsanitized_ok": 1242,
+        "raw_unsanitized_pass_pct": 97.41,
+        "arrow_syntax_rewrites": 0,
+        "enum_role_to_salience_rewrites": 0,
+        "sanitized_ok": 1242,
+        "sanitized_pass_pct": 97.41,
+        "queries_with_any_compile_error": 26,
+        "queries_self_repaired_via_gcp_feedback": 26,
+        "end_to_end_query_completion_pct": 100.0
+      }
+    }
+  },
+  "operator_latency_breakdown_musique_11656p_232983e": {
+    "n_trials_per_operator": 30,
+    "fts_gin_ts_rank_cd": {
+      "mean_ms": 89.41,
+      "p50_ms": 83.07,
+      "p95_ms": 148.98
+    },
+    "nearest_pgvector_cosine": {
+      "mean_ms": 88.61,
+      "p50_ms": 80.84,
+      "p95_ms": 136.98
+    },
+    "hybrid_fts_nearest_rrf_pushdown": {
+      "mean_ms": 81.84,
+      "p50_ms": 74.51,
+      "p95_ms": 128.73
+    },
+    "two_hop_subject_mention_join_plus_nearest": {
+      "mean_ms": 401.77,
+      "p50_ms": 382.73,
+      "p95_ms": 512.62
+    }
+  }
+}

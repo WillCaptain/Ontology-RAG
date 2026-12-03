@@ -1,0 +1,66 @@
+{
+  "audit_scope": "n=150 zero-schema-example stress audit (50x3 Wikipedia queries) + k=1..5 compiler-in-the-loop repair",
+  "all_natural_errors_evaluated": true,
+  "compiler_loop_max_rounds": 5,
+  "n_wiki_queries": 150,
+  "total_synthesized_expressions": 300,
+  "first_attempt_compile_ok": 98,
+  "first_attempt_compile_pass_pct": 32.67,
+  "natural_gcp_errors_caught": 202,
+  "paired_repair_trials": 202,
+  "round_1_with_gcp_ok": 113,
+  "round_1_with_gcp_pct": 55.94,
+  "round_1_without_gcp_ok": 154,
+  "round_1_without_gcp_pct": 76.24,
+  "round_1_p_value": 0.0001,
+  "with_gcp_repair_notes_ok": 201,
+  "with_gcp_repair_notes_pct": 99.5,
+  "without_repair_notes_ok": 177,
+  "without_repair_notes_pct": 87.62,
+  "repair_p_value": 0.0001,
+  "avg_rounds_to_converge_with_gcp": 1.59,
+  "cumulative_curve_with_gcp": {
+    "1": {
+      "ok": 113,
+      "pct": 55.94
+    },
+    "2": {
+      "ok": 175,
+      "pct": 86.63
+    },
+    "3": {
+      "ok": 197,
+      "pct": 97.52
+    },
+    "4": {
+      "ok": 200,
+      "pct": 99.01
+    },
+    "5": {
+      "ok": 201,
+      "pct": 99.5
+    }
+  },
+  "cumulative_curve_without_gcp": {
+    "1": {
+      "ok": 154,
+      "pct": 76.24
+    },
+    "2": {
+      "ok": 162,
+      "pct": 80.2
+    },
+    "3": {
+      "ok": 169,
+      "pct": 83.66
+    },
+    "4": {
+      "ok": 173,
+      "pct": 85.64
+    },
+    "5": {
+      "ok": 177,
+      "pct": 87.62
+    }
+  }
+}

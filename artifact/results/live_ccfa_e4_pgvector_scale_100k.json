@@ -1,0 +1,53 @@
+{
+  "bge_embedding_throughput": {
+    "sampled_passages": 1024,
+    "elapsed_s": 213.15,
+    "passages_per_sec": 4.8,
+    "est_embed_time_s": {
+      "2wiki_6119": 1274.8,
+      "multihop_6660": 1387.5,
+      "hotpot_9811": 2044.0,
+      "musique_11656": 2428.3,
+      "scale_100k": 20833.3
+    }
+  },
+  "pgvector_vs_sqlite_scale": {
+    "11656": {
+      "chunks": 11656,
+      "pg_hnsw_index_build_s": 2.51,
+      "pg_total_load_s": 4.11,
+      "pg_hnsw_nearest_p50_ms": 36.99,
+      "pg_hnsw_nearest_p95_ms": 57.6,
+      "pg_hnsw_hybrid_p50_ms": 317.68,
+      "sqlite_cold_matrix_load_ms": 3073.72,
+      "sqlite_scan_nearest_p50_ms": 937.82,
+      "sqlite_scan_nearest_p95_ms": 1013.5,
+      "pg_hnsw_musique_r5_pct": 51.17
+    },
+    "34246": {
+      "chunks": 34246,
+      "pg_hnsw_index_build_s": 7.91,
+      "pg_total_load_s": 15.3,
+      "pg_hnsw_nearest_p50_ms": 133.62,
+      "pg_hnsw_nearest_p95_ms": 188.72,
+      "pg_hnsw_hybrid_p50_ms": 798.45,
+      "sqlite_cold_matrix_load_ms": 4852.87,
+      "sqlite_scan_nearest_p50_ms": 2770.37,
+      "sqlite_scan_nearest_p95_ms": 2926.79,
+      "pg_hnsw_musique_r5_pct": 51.17
+    },
+    "100000": {
+      "chunks": 100000,
+      "pg_hnsw_index_build_s": 27.93,
+      "pg_total_load_s": 52.09,
+      "pg_hnsw_nearest_p50_ms": 209.85,
+      "pg_hnsw_nearest_p95_ms": 261.03,
+      "pg_hnsw_hybrid_p50_ms": 2194.84,
+      "sqlite_cold_matrix_load_ms": 10544.74,
+      "sqlite_scan_nearest_p50_ms": 8179.59,
+      "sqlite_scan_nearest_p95_ms": 8497.17,
+      "pg_hnsw_musique_r5_pct": 48.83
+    }
+  },
+  "complete": true
+}

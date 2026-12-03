@@ -1,0 +1,253 @@
+{
+  "artifact_version": "2026-12-02.v11-ccfa",
+  "paper": "Ontology-RAG: Pure-Entitir Zero-LLM Executable Subject-Document Ontologies and Receiver-Typed VirtualSet Algebras for Multi-Hop Retrieval",
+  "pure_entitir_verified": true,
+  "provisional": false,
+  "file_count": 61,
+  "files": {
+    "ONTOLOGY_RAG_TECHNICAL_REPORT.md": {
+      "bytes": 1608,
+      "sha256": "1441e10285e381d82d9821b6232cabae26bbf669b8eee6e1ae6257d8f5c87855"
+    },
+    "README.md": {
+      "bytes": 1608,
+      "sha256": "1441e10285e381d82d9821b6232cabae26bbf669b8eee6e1ae6257d8f5c87855"
+    },
+    "SUBJECT_HEAVY_DESIGN.md": {
+      "bytes": 5147,
+      "sha256": "218bc718a105af926b3771d66501de5f598944715df9603ab0f2eb586ddefd49"
+    },
+    "benchmarks/2wikimultihopqa.json.gz": {
+      "bytes": 1634354,
+      "sha256": "def9ae91d1917bad1c8abcbe2bfea32489eb6f036b4812eb228c14eadaeca41f"
+    },
+    "benchmarks/2wikimultihopqa_corpus.json.gz": {
+      "bytes": 1062510,
+      "sha256": "a95610664c9b1ba88ed9b99a81ca032d52e3be09a92cfa5d5e375edd4aae47d3"
+    },
+    "benchmarks/MultiHopRAG_2255.json.gz": {
+      "bytes": 1018233,
+      "sha256": "d2905cd98d09a62462468069e278d8ee5101c2ec8f58864829756b294bef20f3"
+    },
+    "benchmarks/hotpotqa.json.gz": {
+      "bytes": 2366143,
+      "sha256": "7dd68474a16226b56afa59f9203b655d3ffe2533cb6146e102ff30a8b92285fd"
+    },
+    "benchmarks/hotpotqa_corpus.json.gz": {
+      "bytes": 2206204,
+      "sha256": "443b2f9526fb3650a2406b2d0ea58c1d5b7498181dd8c3922286f61f2fff0ee0"
+    },
+    "benchmarks/multihop_corpus_609.json.gz": {
+      "bytes": 2495859,
+      "sha256": "21ca8caa5fb715c515556b1fb3b1d55bedaaf8f50301ce4122f77fed2df93b98"
+    },
+    "benchmarks/musique_1000.json.gz": {
+      "bytes": 4248729,
+      "sha256": "67816601fea57170dcee2aba59a7fd7e87b39a14a46d2db98ab7d1eb8a251f44"
+    },
+    "benchmarks/musique_corpus_11656.json.gz": {
+      "bytes": 2325502,
+      "sha256": "2c95115d5c8ed6fc367182b0b2898d575922b8c2d736e7107705c031f939367b"
+    },
+    "results/e2d_pgvector_pushdown_audit_summary.json": {
+      "bytes": 6095,
+      "sha256": "57899f6a83b726a4876f993dad05d84fa1c2a2d1648ec740859d91c1d502e74f"
+    },
+    "results/live_ccfa_2wiki_mmr_take24_300.json": {
+      "bytes": 111,
+      "sha256": "d12b799fc7b359c28dbbc4f0aedaf282ab9c7a4e57920468b816dd9b7f48ee81"
+    },
+    "results/live_ccfa_bge_stats.json": {
+      "bytes": 246,
+      "sha256": "874640145b2d4c4d95c10a83ea409f976af95714f610b951107f0b89aac0e966"
+    },
+    "results/live_ccfa_e2_multihop_2255.json": {
+      "bytes": 9720,
+      "sha256": "289645ab39f8c0b094015e2210cea406b6d7ed1f088bb1f9c746bc52665141aa"
+    },
+    "results/live_ccfa_e2_multihop_heavy_300.json": {
+      "bytes": 3218,
+      "sha256": "81352c06380d4955db7d9a69fbfedf4e5894b1bb082f32dbe43fb7900d2939e8"
+    },
+    "results/live_ccfa_e3_same_llm_flat_agent_300.json": {
+      "bytes": 204799,
+      "sha256": "22688f6d3138ddc1abb23e4f2932bf5a6bb6977657cbb5ef6047a361e9582f50"
+    },
+    "results/live_ccfa_e4_pgvector_scale_100k.json": {
+      "bytes": 1574,
+      "sha256": "0cf60115780f10705e699b03ac6bc1355e39cb881ae5fd270387ef7e76900db6"
+    },
+    "results/live_ccfa_flat_dense_rerank_3000.json": {
+      "bytes": 905905,
+      "sha256": "1cc907d3690502724e10bdd9469c6b6320ed37f0baa7461ec6d090362d6d8695"
+    },
+    "results/live_ccfa_full_light_latency.json": {
+      "bytes": 81,
+      "sha256": "dd7c823dbb306b60cc1790ac5a6fe97883ef4d1b48d8347b7adba80b20c2f79e"
+    },
+    "results/live_ccfa_gcp_rag_accuracy_ablation.json": {
+      "bytes": 2917,
+      "sha256": "3c235ff14dab1a496fdb9b6cc367c287bade73c850eca250d2bbfb6c2f3a2a9a"
+    },
+    "results/live_ccfa_gcp_type_repair_audit.json": {
+      "bytes": 1396,
+      "sha256": "2bf9e6a8cf8413b26b53a9dd2ce377161dd99bc99095176efb3755dcd8130093"
+    },
+    "results/live_ccfa_step3_hop1_qchunk_3000.json": {
+      "bytes": 905687,
+      "sha256": "61ac4dd76495d6dcfc1da03ffdd3bf82876a7d2ac422390c5161a865e4833a39"
+    },
+    "results/live_ccfa_step4_hop2_ungated_3000.json": {
+      "bytes": 905804,
+      "sha256": "1049f39de4b24281701d1ebe0ccda6719d86d3c02b5c6938fdb4960c3af3f98e"
+    },
+    "results/live_ccfa_step5_hop2_gated_3000.json": {
+      "bytes": 905709,
+      "sha256": "49b52ddf71f23d7f775d2d43537770a941855527ead01270ac28c7dd2560d0ae"
+    },
+    "results/live_ccfa_step6_hop3_doclink_3000.json": {
+      "bytes": 905687,
+      "sha256": "558a326b44c268e1fe202af3c39303fc6ce181608054e0d29397318139091008"
+    },
+    "results/live_ccfa_upgrade_master.json": {
+      "bytes": 248343,
+      "sha256": "2c39f5042295e9e5eb2bcd4c5474a200afe54964f168dfdc8d8c42a8682a11c2"
+    },
+    "results/live_opt_a_2wiki_1000.json": {
+      "bytes": 368564,
+      "sha256": "9bd8b1a2140c6d1b713f125abf6bb80a103b00ba713c73e30743e84230807dd5"
+    },
+    "results/live_opt_a_hotpot_1000.json": {
+      "bytes": 356521,
+      "sha256": "c7ad4c5686f188eae6cf7e22c08acf8ee0d5c23d0bcbfb6634ea6fbc1b1c8a46"
+    },
+    "results/live_opt_a_musique_1000.json": {
+      "bytes": 386217,
+      "sha256": "6ccf9bc48b775aff71392f0e055f538df8671421785c66f2951cac3434518473"
+    },
+    "results/live_pure_ablation_flat_dense_3000.json": {
+      "bytes": 905917,
+      "sha256": "0f169e3bc81d74b5b1af61baa85923da5152a712d4362c15ac866db167148457"
+    },
+    "results/live_pure_ablation_hybrid_3000.json": {
+      "bytes": 905593,
+      "sha256": "b4c848da1b1bda13e1b1c3639c9c9df8d56a773b98b0ebf3177b352a47119ab6"
+    },
+    "results/live_pure_ablation_light_unconditioned_rerank_300.json": {
+      "bytes": 89840,
+      "sha256": "449dc2df6c5df6622e38ccbdf7d8527b281e52823ae03aa96060a418487d5498"
+    },
+    "results/live_pure_entitir_master_summary.json": {
+      "bytes": 20812,
+      "sha256": "0ed4bfe0f2353528328c94033a609d13bcc585abbe4faab39640ab54242fc22a"
+    },
+    "results/live_pure_heavy_1000.json": {
+      "bytes": 736859,
+      "sha256": "5731cd0054e65fcf235b7f444c9a66cb1a303130467320f40781c81984adcf5b"
+    },
+    "results/live_pure_light_3000.json": {
+      "bytes": 1356440,
+      "sha256": "d191e61ecafe7e71dcd282b55066b7fd721785cc3a53d3151e63367a0d1d9b03"
+    },
+    "results/live_pure_light_multihop_300.json": {
+      "bytes": 442769,
+      "sha256": "31ea7619310a1d3acd09886508ddfb8ba28b2508379a481e7adf7e46d101e8fc"
+    },
+    "results/live_pure_mh300_ablations.json": {
+      "bytes": 2106,
+      "sha256": "2a824facc0b24166b274054b8b57992e3d6351797b773da6165465a0c015d3e1"
+    },
+    "results/live_pure_operator_latencies.json": {
+      "bytes": 433,
+      "sha256": "34896fdf20db929cf201714e1011d70ed421b102b1990930ca2c83071605faf4"
+    },
+    "results/live_pure_reader_qa_flat_dense_3000.json": {
+      "bytes": 388934,
+      "sha256": "994ccd99d4b04377a1df4a12edb29046da3d3d29b7f80f00f922b4d6cacf251d"
+    },
+    "results/live_pure_reader_qa_light_mode_3000.json": {
+      "bytes": 391623,
+      "sha256": "6f5fd797fc1f29960e083f73b389f894c83855a3cecaab32b5f7be45f86a2003"
+    },
+    "results/live_pure_reader_qa_light_no_rerank_3000.json": {
+      "bytes": 391348,
+      "sha256": "4e38067f8e1210b680bd9d97225aaebf113202253540a686bbd08e27587d499b"
+    },
+    "results/tkde_systems_compile_and_sql_audit.json": {
+      "bytes": 4538,
+      "sha256": "bb55410c2837cb2d64c788459cdb1f23ec679c7c73f595f6abbcc6d074b55bf8"
+    },
+    "schema/spine_v2_definitions.json": {
+      "bytes": 2002,
+      "sha256": "92664cdb3dfbf2ef51d2a28edb4ac93f7352be2c27896d61d08e99bd00511ce1"
+    },
+    "schema/spine_v3_subject_definitions.json": {
+      "bytes": 3386,
+      "sha256": "a1097d4000f578d333cc56e2c382059ec5d4e8b84ef44ed3ad082a46d4e9e6b1"
+    },
+    "scripts/build_hipporag_trio_worlds.py": {
+      "bytes": 20756,
+      "sha256": "12f5c7108ba17c6ad45e9501cf7ed2b6045f42e6b26ae22a89643f861c7cc93d"
+    },
+    "scripts/build_multihop_corpus_graph.py": {
+      "bytes": 22846,
+      "sha256": "f6d877c72d0e9251b35062d59c655ad7c9345b0356ce31202a8cff7d50169f5c"
+    },
+    "scripts/build_musique_graph.py": {
+      "bytes": 11435,
+      "sha256": "405c5c413110fe9068bd9d8ff8e625263ffdc96931385f203352ed10a596ca16"
+    },
+    "scripts/build_subject_worlds.py": {
+      "bytes": 34483,
+      "sha256": "da93304e2111b02b3462f86ae837747e2d550453fbfc74ad29ef64ca65ec57e9"
+    },
+    "scripts/eval_live_option_a.py": {
+      "bytes": 14913,
+      "sha256": "5f98c77f06944696edf885ef951ef33f2adca9f49f192b02c11444f3c228b1d8"
+    },
+    "scripts/render_metrics_tex.py": {
+      "bytes": 60961,
+      "sha256": "6f44ac62f38ae220e43d3d8ed4de4c5e35ffef721433cb7f26df3dc39c67149c"
+    },
+    "scripts/reproduce_zero_llm_graphs.py": {
+      "bytes": 6912,
+      "sha256": "2f7ba94a418df174ea45d439a4eb647ec9c32f31ceeeeb821d4d488ca2c632d5"
+    },
+    "scripts/run_ccfa_micro_audits.py": {
+      "bytes": 47820,
+      "sha256": "1babd41caf92df9f849bc185deb6b833890dd042bc58ec16854d3c7f9f809c27"
+    },
+    "scripts/run_ccfa_upgrade_suite.py": {
+      "bytes": 89797,
+      "sha256": "196ed823103c8581730e92199d2b598024b53b605801f71b5f58c5a2ad43d524"
+    },
+    "scripts/run_pure_entitir_post_eval.py": {
+      "bytes": 47939,
+      "sha256": "c4f776a27ec40bba18b487ba3ca606aaea65b2112c3031d72f1bec00bf5f1cd1"
+    },
+    "scripts/run_pure_light_wiki_3000.py": {
+      "bytes": 12765,
+      "sha256": "2a859388ee8c9c13022e5f2123a14e1328aa06ba997bfe7f263baaed70021ef5"
+    },
+    "scripts/verify_paper_tables.py": {
+      "bytes": 16837,
+      "sha256": "5a21223999afb73f3c255cc05bbb949a5225d8c7e428bd577a0d0fd22e7522b1"
+    },
+    "worlds/2wikimultihopqa_world_graph.tar.gz": {
+      "bytes": 1247490,
+      "sha256": "d0ad0e5886b0b14aab3361e135b24bcb0eda7008ded75da062d7e51710443382"
+    },
+    "worlds/hotpotqa_world_graph.tar.gz": {
+      "bytes": 2464559,
+      "sha256": "04ec1e81738b8fb065a962ee07b3d50a0d41fcd1e8749bc3c4f02d695892fb75"
+    },
+    "worlds/multihop_rag_world_graph.tar.gz": {
+      "bytes": 3947980,
+      "sha256": "d2dc7bee5f48d7908d67b62247c7bd7f8d29eea32f4bcb0f7b849965da706d74"
+    },
+    "worlds/musique_world_graph.tar.gz": {
+      "bytes": 4209485,
+      "sha256": "cb1ef5bc706de0b617f592f4ed551e71f118ab374318399779ba55d8faeb88d7"
+    }
+  }
+}

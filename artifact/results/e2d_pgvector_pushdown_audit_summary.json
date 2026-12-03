@@ -1,0 +1,163 @@
+{
+  "track" : "E2-D (External Multi-Hop Retrieval & QA Benchmark + Live VirtualSet Compilation Audit)",
+  "audited_utc" : "2026-11-23T22:55:41.268106Z",
+  "entitir_commit" : "dd9d3d13",
+  "ones_commit" : "93f4744f9",
+  "thesis_commit" : "8dc1645",
+  "spine_v2_scalar_field_counts" : {
+    "Folder" : 6,
+    "FolderLink" : 3,
+    "Document" : 9,
+    "DocumentLink" : 4,
+    "Chunk" : 9
+  },
+  "local_pg16_pgvector_pushdown_verification" : {
+    "pgvector_distance_operator_pushed" : true,
+    "sql_count_for_multihop_bridge" : 1,
+    "pgvector_vs_stream_exact_match" : true,
+    "verified_top1_chunk" : "doc:fortune-alameda#1"
+  },
+  "live_virtualset_compilation_scale" : {
+    "total_queries" : 3255,
+    "total_production_entities" : 54643,
+    "multihop_rag_eval_calls" : "13857/14014",
+    "multihop_rag_compile_pass_pct" : 98.88,
+    "multihop_rag_wilson95" : [ 0.9869, 0.9904 ],
+    "musique_eval_calls" : "7588/7704",
+    "musique_compile_pass_pct" : 98.49,
+    "musique_wilson95" : [ 0.982, 0.9874 ],
+    "combined_eval_calls" : "21445/21718",
+    "combined_compile_pass_pct" : 98.74,
+    "combined_wilson95" : [ 0.9859, 0.9888 ]
+  },
+  "empirical_law_1_tree_monopolization_trap" : {
+    "musique_delta_pp" : -1.75,
+    "musique_r_at_5_flat_m1_pct" : 55.07,
+    "multihop_rag_delta_pp" : -14.37,
+    "multihop_rag_all_docs_at_10_pure_tree_m2_pct" : 22.66,
+    "multihop_rag_all_docs_at_10_flat_m1_pct" : 37.03,
+    "musique_r_at_5_pure_tree_m2_pct" : 53.32
+  },
+  "benchmark_1_multihop_rag_2255" : {
+    "n_queries" : 2255,
+    "world_entities" : 12646,
+    "indexing_llm_calls" : 0,
+    "embedder" : "BAAI/bge-base-en-v1.5 (109M, 768d)",
+    "reader_and_agent_llm" : "deepseek-v4.1-flash-1017 (temperature=0.0)",
+    "m1_flat_vector" : {
+      "FactHits@10" : 76.9,
+      "AllDocs@10" : 37.03,
+      "QA_wilson95" : [ 0.5653, 0.606 ],
+      "QA_Acc" : 58.58,
+      "FactHits@4" : 58.85
+    },
+    "light_mode_static_v2_0llm" : {
+      "FactHits@4" : 76.94,
+      "avg_retrieval_latency_ms" : 7.0,
+      "QA_wilson95" : [ 0.7593, 0.7936 ],
+      "AllDocs@10" : 65.68,
+      "QA_Acc" : 77.69,
+      "FactHits@10" : 88.65
+    },
+    "heavy_mode_dynamic_virtualset_v2" : {
+      "avg_eval_calls" : 6.21,
+      "FactHits@4" : 87.1,
+      "QA_wilson95" : [ 0.8288, 0.8587 ],
+      "FactHits@10" : 93.39,
+      "QA_Acc" : 84.43,
+      "avg_latency_s" : 15.2,
+      "AllDocs@10" : 53.57
+    },
+    "dual_mode_rrf_adaptive_v2" : {
+      "AllFacts@10" : 41.77,
+      "QA_Acc_adaptive_dual" : 85.37,
+      "QA_Acc_top6_reader" : 82.17,
+      "AllDocs@10" : 65.28,
+      "FactHits@10" : 96.05,
+      "QA_adaptive_wilson95" : [ 0.8385, 0.8676 ]
+    },
+    "published_references" : {
+      "ACL_2025_QD_plus_RR" : {
+        "FactHits@4" : 76.3,
+        "avg_latency_s" : 18.9,
+        "FactHits@10" : 87.2
+      },
+      "COLM_2024_voyage02_bge_reranker_large" : {
+        "FactHits@4" : 66.25,
+        "FactHits@10" : 74.67
+      }
+    }
+  },
+  "benchmark_2_musique_1000" : {
+    "n_queries" : 1000,
+    "hop_splits" : {
+      "4hop" : 166,
+      "3hop" : 316,
+      "2hop" : 518
+    },
+    "official_passages" : 11656,
+    "world_entities" : 41997,
+    "indexing_llm_calls" : 0,
+    "embedder" : "BAAI/bge-base-en-v1.5 (109M, 768d)",
+    "reader_and_agent_llm" : "deepseek-v4.1-flash-1017 (temperature=0.0)",
+    "m1_flat_vector" : {
+      "EM" : 35.0,
+      "R@5" : 55.07,
+      "AllGold@5" : 20.3,
+      "R@2" : 42.69,
+      "EM_wilson95" : [ 0.3211, 0.3801 ],
+      "F1" : 42.32
+    },
+    "light_mode_static_v2_0llm" : {
+      "EM_wilson95" : [ 0.3583, 0.4186 ],
+      "F1" : 45.37,
+      "EM" : 38.8,
+      "R@5" : 57.95,
+      "AllGold@5" : 26.1,
+      "R@2" : 42.81,
+      "avg_retrieval_latency_ms" : 8.0,
+      "R@10" : 67.52
+    },
+    "heavy_mode_dynamic_virtualset_v2" : {
+      "R@2" : 65.78,
+      "R@5" : 82.22,
+      "R@10" : 85.34,
+      "AllGold@5" : 63.3,
+      "3hop_AllGold@5" : 54.43,
+      "4hop_AllGold@5" : 15.66,
+      "EM" : 55.8,
+      "F1" : 66.85,
+      "QA_Acc" : 69.8,
+      "avg_latency_s" : 31.66,
+      "avg_eval_calls" : 7.7,
+      "EM_wilson95" : [ 0.5271, 0.5885 ]
+    },
+    "dual_mode_rrf_adaptive_v2" : {
+      "R@10" : 86.58,
+      "F1" : 66.85,
+      "EM" : 55.8,
+      "AllGold@10" : 69.3
+    },
+    "published_references" : {
+      "NeurIPS_2024_HippoRAG_ColBERTv2_GPT35_OpenIE" : {
+        "R@2" : 43.4,
+        "R@5" : 54.4
+      },
+      "EMNLP_2026_SemFlowRAG_NVEmbed7B_Llama70B" : {
+        "F1" : 51.4,
+        "R@5" : 75.2
+      },
+      "NeurIPS_2024_IRCoT_plus_HippoRAG" : {
+        "R@2" : 47.5,
+        "F1" : 45.3,
+        "EM" : 35.1,
+        "R@5" : 59.9
+      },
+      "ICML_2025_HippoRAG2_NVEmbed7B_Llama70B" : {
+        "F1" : 48.6,
+        "R@5" : 74.7
+      }
+    }
+  },
+  "methodological_disclosures" : [ "M-NOTE-1 (Hybrid Round-0 Entry): Because the remote local-pgvector-host world-entitir instance did not bind a live TextEmbedder during the 3,255-query run, Round 0 supplied top-8 seed_docs from local bge-base-en-v1.5 embeddings and executed Rounds 1..4 via live symbolic/relational VirtualSet calls (entitir_data_eval); native pgvector OPERATOR(<=>) SQL pushdown is independently verified locally on PostgreSQL 16.13.", "M-NOTE-2 (Compute Budget Stratification): Single-step zero-LLM Light Mode (7-8 ms) is compared against single-step retrievers, while multi-round Heavy Mode (3-4 rounds, 6.2-7.7 evals/q) is compared against iterative IRCoT+HippoRAG and same-backbone M1 Flat Vector + identical deepseek-v4.1-flash-1017 reader.", "M-NOTE-3 (MuSiQue Hop-Tag Prompt Header): The MuSiQue evaluation prompt header included the hop_type prefix (2hop/3hop/4hop), whereas MultiHop-RAG passed no hop-depth tag; disclosed explicitly as an external-validity boundary.", "M-NOTE-4 (Chunking Alignment & Light Scorer Layering): MuSiQue uses the exact 11,656 official HippoRAG paragraphs 1-to-1; MultiHop-RAG uses zero-leakage sentence-aligned chunks evaluated by exact gold character-span containment (FactHits@K); Static_OntoRAG_v2_ClauseGraph adds deterministic Python clause/residual scoring over the 8-definition ontology graph." ]
+}

@@ -1,0 +1,135 @@
+\section{Problem Taxonomy, Tree-Monopolization Analysis, and Executable Entitir Ontology}
+\label{sec:model}
+
+\subsection{Two Structural Regimes of Multi-Hop Retrieval}
+Let a document repository $\mathcal{D} = \{d_1, \dots, d_M\}$ be partitioned into contiguous passages (chunks) $\mathcal{C} = \bigcup_{d \in \mathcal{D}} \mathcal{C}(d)$ with parent mapping $\mathrm{doc}: \mathcal{C} \to \mathcal{D}$ and empirical mean document granularity $\bar{L}_{\mathrm{doc}} \triangleq |\mathcal{C}| / |\mathcal{D}|$. Given a natural-language query $q$, multi-hop retrieval seeks a top-$K$ subset $S \subseteq \mathcal{C}$ ($|S| = K$) covering the minimal gold evidence set $G_q = \{c^*_1, \dots, c^*_H\} \subseteq \mathcal{C}$ across $H \ge 2$ passages (typically spanning distinct documents $D^*_q = \{\mathrm{doc}(c^*) : c^* \in G_q\}$ with $|D^*_q| \ge 2$). Multi-hop workloads exhibit two distinct structural regimes:
+
+\begin{definition}[Explicit Multi-Clause vs.\ Sequential Hidden-Bridge Regimes]
+\label{def:paradigms}
+A multi-hop query $q$ with gold evidence $G_q = \{c^*_1, \dots, c^*_H\}$ belongs to:
+\begin{enumerate}
+  \item \textbf{Explicit Multi-Clause Aggregation:} $q$ decomposes syntactically into sub-clauses $\{q^{(1)}, \dots, q^{(m)}\}$ such that each target document $d^* \in D^*_q$ has lexical, publisher/section, temporal, or semantic anchor terms stated in $q$ (exemplified by cross-article comparison, inference, and temporal tracking over multi-chunk news articles with $\bar{L}_{\mathrm{doc}} = 10.94$ in MultiHop-RAG~\cite{tang2024multihoprag}).
+  \item \textbf{Sequential Hidden-Bridge Composition:} $G_q$ forms an ordered chain $(c^*_1 \to c^*_2 \to \dots \to c^*_H)$ in which hop $h \ge 2$ depends on an intermediate bridge entity $e_{h-1}$ disclosed inside $c^*_{h-1}$ satisfying $e_{h-1} \notin \mathrm{Tokens}(q)$ (exemplified by encyclopedic passages with $\bar{L}_{\mathrm{doc}} \in [1.00, 1.18]$ in HotpotQA~\cite{yang2018hotpotqa}, 2WikiMultiHopQA~\cite{ho2020twowiki}, and MuSiQue~\cite{trivedi2022musique}).
+\end{enumerate}
+\end{definition}
+
+Definition~\ref{def:paradigms} exposes why single-mechanism retrievers break across workloads: upfront query decomposition (\texttt{QD+RR}) handles explicit multi-clause queries when an online LLM is available, yet cannot guess unstated bridge entities $e_{h-1} \notin \mathrm{Tokens}(q)$ in sequential chains; conversely, flat vector search lacks both cross-document entity bridges and per-document diversity control. A genuinely generic ontology retriever must handle \emph{both} regimes through a single schema and a single declarative query expression without corpus-specific switches.
+
+\subsection{Why Linear Parent-Boosted Hierarchies Fail: Tree Monopolization}
+Unlike collapsed-tree abstraction methods such as RAPTOR~\cite{sarthi2024raptor} (which require $O(|P|)$ offline LLM summarization calls), a common zero-LLM baseline organizes chunks into a strict containment tree (\texttt{Folder} $\to$ \texttt{Document} $\to$ \texttt{Chunk}) without lateral cross-document edges, scoring each chunk $c \in \mathcal{C}(d)$ via convex parent propagation:
+\begin{equation}
+\tilde{s}_{\alpha}(q, c) = (1 - \alpha)\,s_{\mathrm{chunk}}(q, c) + \alpha\,s_{\mathrm{doc}}(q, \mathrm{doc}(c)), \; \alpha \in (0, 1).
+\label{eq:tree-score}
+\end{equation}
+
+\begin{proposition}[Analytical Tree-Monopolization Condition]
+\label{prop:monopolization}
+Consider a query $q$ requiring gold chunks $c^*_1 \in \mathcal{C}(d_1)$ and $c^*_2 \in \mathcal{C}(d_2)$ from distinct documents $d_1 \neq d_2$, where $|\mathcal{C}(d_1)| \ge K$ with $K$-th highest local score $s_{\mathrm{chunk}}(q, c_{1,(K)})$ in $d_1$. Let $\Delta_{\mathrm{intra}}(d_1, c^*_2) \triangleq s_{\mathrm{chunk}}(q, c^*_2) - s_{\mathrm{chunk}}(q, c_{1,(K)})$. Under Eq.~\eqref{eq:tree-score}:
+\begin{align}
+s_{\mathrm{doc}}(q, d_1) - s_{\mathrm{doc}}(q, d_2) &> \frac{1 - \alpha}{\alpha}\,\Delta_{\mathrm{intra}}(d_1, c^*_2) \nonumber\\
+\Longrightarrow \quad c^*_2 &\notin \mathrm{TopK}\big(\tilde{s}_{\alpha}(q, \cdot)\big).
+\label{eq:monopoly-cond}
+\end{align}
+Even when flat retrieval ($\alpha = 0$) ranks $c^*_2$ above $d_1$'s non-gold chunks ($\Delta_{\mathrm{intra}} > 0$), parent boosting evicts $c^*_2$ whenever $s_{\mathrm{doc}}(q, d_1) - s_{\mathrm{doc}}(q, d_2) > \frac{1-\alpha}{\alpha}\Delta_{\mathrm{intra}}$.
+\end{proposition}
+
+\begin{proof}
+For all $1 \le j \le K$, $s_{\mathrm{chunk}}(q, c_{1,(j)}) \ge s_{\mathrm{chunk}}(q, c_{1,(K)})$, so Eq.~\eqref{eq:tree-score} gives $\tilde{s}_{\alpha}(q, c_{1,(j)}) - \tilde{s}_{\alpha}(q, c^*_2) \ge \alpha(s_{\mathrm{doc}}(q, d_1) - s_{\mathrm{doc}}(q, d_2)) - (1-\alpha)\Delta_{\mathrm{intra}}(d_1, c^*_2) > 0$ under Eq.~\eqref{eq:monopoly-cond}; thus $K$ sibling chunks of $d_1$ outscore $c^*_2$.
+\end{proof}
+
+Proposition~\ref{prop:monopolization} motivates two core architectural decisions in our ontology and operator algebra: (i)~replacing unconstrained parent-score addition with \emph{typed lateral and bipartite incidence edges} (\texttt{SubjectMention} and \texttt{DocumentLink}) gated by uncovered query residuals, and (ii)~embedding native submodular query-coverage and per-document diversity operators (\texttt{mmr} and \texttt{diversify}) directly inside \texttt{VirtualSet}.
+
+\subsection{The Zero-LLM 12-Definition Entitir Ontology Spine}
+We represent a compiled corpus inside Entitir as an executable \texttt{OntologyWorld} $O = \langle C, F, E, K, \lambda \rangle$, where $C$ denotes entity and enumeration types, $F$ typed scalar and \texttt{Vector} attributes (with declarative \texttt{\textasciitilde embed} source bindings), $E$ navigable forward (\texttt{edge}) and reverse (\texttt{<edge}) foreign-key relations, $K$ identity keys, and $\lambda$ physical mapping onto an \texttt{EntitirRepository}. A key structural observation drives our schema design: \emph{document-level links alone leave most hidden-bridge chains disconnected}. On the 11,656-passage MuSiQue corpus, raw exact title-mention links connect all gold passages in only \textbf{15.0\%} of queries (85.0\% disconnected), and adding all six document-level \texttt{DocumentLink} channels raises complete-chain connectivity only to \textbf{18.5\%}, because bridge entities occur inside prose sentences rather than target document titles and coarse document links cannot localize \emph{which} sentence introduces the bridge.
+
+To resolve this bottleneck with \textbf{zero offline LLM calls}, our generic 12-definition ontology spine (Table~\ref{tab:spine}) pairs hierarchical/lateral document classes (\texttt{Folder}, \texttt{FolderLink}, \texttt{Document}, \texttt{DocumentLink}, \texttt{Chunk}) with sub-chunk \texttt{Subject} entities and sentence-scoped \texttt{SubjectMention} incidences (plus five typed enumerations, maintaining $\le 10$ declared attributes per entity class).
+
+\begin{table*}[t]
+\centering
+\caption{The generic 12-definition Ontology-RAG spine (\texttt{spine\_v3\_subject\_definitions.json}) compiled into an Entitir \texttt{OntologyWorld}. Every entity class satisfies the $\le 10$ declared-field bound (scalar/vector attributes plus forward foreign keys; reverse edges \texttt{<edge} are virtual SQL joins).}
+\label{tab:spine}
+\scriptsize
+\setlength{\tabcolsep}{3.2pt}
+\begin{tabularx}{\textwidth}{@{}lc>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}
+\toprule
+Concept / Enum & Fields & Declared scalar \& vector attributes ($F$) & Declared forward \& reverse edges ($E$) \\
+\midrule
+\texttt{Folder} & 7/10 & \texttt{folder\_\allowbreak key}, \texttt{name}, \texttt{folder\_\allowbreak path}, \texttt{kind}, \texttt{summary}, \texttt{folder\_\allowbreak vector} & \texttt{parent}; \texttt{<children}, \texttt{<documents}, \texttt{<outgoing\_\allowbreak folder\_\allowbreak links}, \texttt{<incoming\_\allowbreak folder\_\allowbreak links} \\
+\texttt{FolderLink} & 5/10 & \texttt{link\_\allowbreak kind}, \texttt{weight}, \texttt{shared\_\allowbreak tags} & \texttt{source\_\allowbreak folder}, \texttt{target\_\allowbreak folder} \\
+\texttt{Document} & 10/10 & \texttt{doc\_\allowbreak key}, \texttt{title}, \texttt{file\_\allowbreak path}, \texttt{summary}, \texttt{summary\_\allowbreak vector}, \texttt{author}, \texttt{updated\_\allowbreak date}, \texttt{updated\_\allowbreak at}, \texttt{tags} & \texttt{folder}; \texttt{<chunks}, \texttt{<outgoing\_\allowbreak doc\_\allowbreak links}, \texttt{<incoming\_\allowbreak doc\_\allowbreak links} \\
+\texttt{DocumentLink} & 6/10 & \texttt{link\_\allowbreak kind}, \texttt{weight}, \texttt{shared\_\allowbreak tags}, \texttt{temporal\_\allowbreak gap\_\allowbreak days} & \texttt{source\_\allowbreak doc}, \texttt{target\_\allowbreak doc} \\
+\texttt{Chunk} & 10/10 & \texttt{chunk\_\allowbreak key}, \texttt{content}, \texttt{embed\_\allowbreak text}, \texttt{chunk\_\allowbreak vector}, \texttt{chunk\_\allowbreak index}, \texttt{start\_\allowbreak char}, \texttt{end\_\allowbreak char}, \texttt{section\_\allowbreak path} & \texttt{document}, \texttt{prev\_\allowbreak chunk}; \texttt{<next\_\allowbreak chunks}, \texttt{<subject\_\allowbreak mentions} \\
+\texttt{Subject} & 6/10 & \texttt{subject\_\allowbreak key}, \texttt{canonical\_\allowbreak name}, \texttt{aliases}, \texttt{kind}, \texttt{summary}, \texttt{subject\_\allowbreak vector} & \texttt{<mentions} \\
+\texttt{SubjectMention} & 5/10 & \texttt{role}, \texttt{sentence\_\allowbreak idx}, \texttt{salience} & \texttt{subject}, \texttt{chunk} \\
+\midrule
+\multicolumn{4}{@{}p{\textwidth}@{}}{\raggedright\textbf{Enumerations (5):} \texttt{FolderKind}: \texttt{ROOT}, \texttt{CATEGORY}, \texttt{SOURCE}, \texttt{TOPIC\_\allowbreak HUB}; \texttt{FolderLinkKind}: \texttt{SHARED\_\allowbreak ENTITY\_\allowbreak HUB}, \texttt{CROSS\_\allowbreak DOMAIN\_\allowbreak TOPIC}, \texttt{CROSS\_\allowbreak REFERENCE}, \texttt{TEMPORAL\_\allowbreak CORRELATED}; \texttt{DocLinkKind}: \texttt{EXPLICIT\_\allowbreak REFERENCE}, \texttt{SHARED\_\allowbreak ENTITY}, \texttt{SAME\_\allowbreak TOPIC\_\allowbreak CROSS\_\allowbreak FOLDER}, \texttt{SAME\_\allowbreak AUTHOR\_\allowbreak TOPIC}, \texttt{TEMPORAL\_\allowbreak SEQUENCE}, \texttt{SEMANTIC\_\allowbreak COMPANION}; \texttt{SubjectKind}: \texttt{CONCEPT}, \texttt{PERSON}, \texttt{ORGANIZATION}, \texttt{LOCATION}, \texttt{PRODUCT\_\allowbreak OR\_\allowbreak SYSTEM}, \texttt{POLICY\_\allowbreak OR\_\allowbreak CLAUSE}, \texttt{EVENT}; \texttt{MentionRole}: \texttt{PRIMARY} (\texttt{salience} $= 2.0$), \texttt{EXPLICIT} ($1.0 \le \texttt{salience} \le 1.5$), \texttt{COREF} ($\texttt{salience} = 0.8$).} \\
+\bottomrule
+\end{tabularx}
+\end{table*}
+
+\subsubsection{Zero-LLM Deterministic World Compilation}
+Given raw documents or passages, our deterministic world builder populates all seven entity tables, full-text indexes, composite B-tree foreign-key indexes, and 768d \texttt{BAAI/\allowbreak bge-base-en-v1.5} (109M)~\cite{xiao2023bge} vector columns with \textbf{zero LLM calls} and zero query leakage:
+\begin{enumerate}
+  \item \textbf{\texttt{Folder} hierarchy and extractive \texttt{Document.summary}:} On directory- or publisher-structured corpora (e.g., MultiHop-RAG's 65 publisher/category folders), \texttt{Folder} mirrors native categories and \texttt{Document.summary} concatenates \texttt{[Title | folder\_path | updated\_date | author | tags]} with the lead 360 characters; on flat passage collections without directory metadata (MuSiQue, 2WikiMultiHopQA, HotpotQA), passages mount under a single \texttt{ROOT} folder (\texttt{/wiki}) while \texttt{Chunk.section\_path} stores passage-title metadata.
+  \item \textbf{Header-contextualized \texttt{Chunk.embed\_text}:} Multi-chunk articles prepend \texttt{[Title | Folder | Date]} and a 160-character tail of \texttt{prev\_chunk} to \texttt{Chunk.embed\_text} (single-passage encyclopedic items format \texttt{"Title: body"}), while \texttt{Chunk.content} preserves verbatim text for exact span extraction.
+  \item \textbf{Deterministic \texttt{Subject} \& sentence-scoped \texttt{SubjectMention} incidences:} A rule-based extractor harvests document titles, parenthetical disambiguators, section headings, inline \texttt{Phrase (ACR)} acronym definitions, quoted identifiers, capitalized multi-token spans, and a static 60-entry nationality/demonym lexicon (e.g., \texttt{"polish"} $\mapsto$ \texttt{"Poland"}, \texttt{"soviet"} $\mapsto$ \texttt{"Soviet Union"}, shared between our Python builder and Java ingestion extractor). Mentions in a passage's title, heading, or defining lead clause receive \texttt{MentionRole::PRIMARY} ($\texttt{salience} = 2.0$), whereas prose occurrences at \texttt{sentence\_idx} receive \texttt{EXPLICIT} ($1.0$--$1.5$) or \texttt{COREF} ($0.8$) ($\texttt{salience} < 1.9$). This induces a directed 2-hop bipartite bridge $\texttt{Chunk}_{\mathrm{src}} \allowbreak\to \texttt{SubjectMention}(\texttt{salience} < 1.9) \allowbreak\to \texttt{Subject} \allowbreak\to \texttt{SubjectMention}(\texttt{PRIMARY}) \allowbreak\to \texttt{Chunk}_{\mathrm{def}}$ that raises complete gold-chain connectivity from \textbf{15.0\%} (raw titles) / \textbf{18.5\%} (\texttt{DocumentLink} only) to \textbf{88.1\%} on MuSiQue, \textbf{44.0\% $\to$ 69.1\%} on 2WikiMultiHopQA, and \textbf{60.2\% $\to$ 88.9\%} on HotpotQA.
+  \item \textbf{IDF-calibrated \texttt{DocumentLink} channels:} Document-level edges $(d_a \to d_b)$ combine title/entity anchoring weighted by inverse document frequency (filtering corpus-wide hub subjects exceeding a document-frequency ceiling)
+  \begin{equation}
+  w_{\mathrm{ref}}(d_a, d_b) = \min\!\Big(0.95,\; \frac{1}{\log_2(\mathrm{df} + 2.2)}\Big)
+  \label{eq:idf-weight}
+  \end{equation}
+  with intra-folder entity overlap (\texttt{SHARED\_\allowbreak ENTITY}), cross-publisher topic overlap (\texttt{SAME\_\allowbreak TOPIC\_\allowbreak CROSS\_\allowbreak FOLDER}), author continuity (\texttt{SAME\_\allowbreak AUTHOR\_\allowbreak TOPIC}), chronological succession (\texttt{TEMPORAL\_\allowbreak SEQUENCE}), and reciprocal summary neighbors (\texttt{SEMANTIC\_\allowbreak COMPANION}).
+\end{enumerate}
+
+\subsection{Entitir \texttt{Outline} Self-Type \texttt{VirtualSet} Algebra and Lazy Stream Execution}
+\label{sec:sql-pushdown}
+
+\begin{figure*}[t]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[
+  font=\scriptsize,
+  box/.style={draw=black!65, rounded corners=2pt, fill=gray!6, minimum height=0.82cm, align=center, inner sep=4pt},
+  onto/.style={draw=blue!65!black, rounded corners=2pt, fill=blue!5, minimum height=0.86cm, align=center, inner sep=4.5pt},
+  light/.style={draw=teal!70!black, rounded corners=2pt, fill=teal!6, minimum height=0.86cm, align=center, inner sep=4.5pt},
+  heavy/.style={draw=orange!75!black, rounded corners=2pt, fill=orange!7, minimum height=0.86cm, align=center, inner sep=4.5pt},
+  arr/.style={-{Stealth[length=2mm]}, semithick, draw=black!75}
+]
+  \node[box, minimum width=2.9cm] (raw) at (-1.3, 1.65) {\textbf{Raw Repository}\\News / Wiki / Docs\\(0 LLM Indexing)};
+  \node[onto, minimum width=4.9cm] (spine) at (5.0, 1.65) {\textbf{12-Definition Entitir \texttt{OntologyWorld}}\\\texttt{Folder} $\leftrightarrow$ \texttt{Document} $\leftrightarrow$ \texttt{Chunk}\\\texttt{Subject} $\leftarrow$ \texttt{SubjectMention} + Vectors};
+  \node[onto, minimum width=4.2cm] (gcp) at (11.6, 1.65) {\textbf{GCP \texttt{Outline} + \texttt{\textasciitilde this} Runtime}\\\texttt{LazySetValue} \& \texttt{StreamSetValue}\\SQL Pushdown + Batched FK Hydration};
+
+  \node[light, minimum width=5.6cm] (lmode) at (1.8, -0.35) {\textbf{Generic Light Mode (0 Query LLM)}\\One Fixed \texttt{Outline} \texttt{VirtualSet} Expression\\\texttt{gather}/\texttt{scatter} + Residuals + Provenance \texttt{rerank}};
+  \node[heavy, minimum width=5.8cm] (hmode) at (9.8, -0.35) {\textbf{Generic Heavy Mode ($\le 5$ Rounds)}\\Free Agentic \texttt{VirtualSet} Traversal\\GCP Member-Guided Type Repair + Grounded QA};
+
+  \node[onto, minimum width=8.8cm] (fuse) at (5.8, -2.05) {\textbf{Zero-Oracle Confidence Router (\texttt{mode="auto"}) \& Dual RRF Fusion (\texttt{mode="dual"})}\\Pure-Entitir Execution Across Explicit Multi-Clause and Sequential Hidden-Bridge Workloads};
+
+  \draw[arr] (raw.east) -- node[above=2pt, align=center, font=\tiny]{Deterministic\\Builder + BGE} (spine.west);
+  \draw[arr] (spine.east) -- (gcp.west);
+  \draw[arr] (gcp.south) -- ++(0,-0.26) -| (lmode.north);
+  \draw[arr] (gcp.south) -- ++(0,-0.26) -| (hmode.north);
+  \draw[arr] (lmode.south) -- ++(0,-0.28) -| ([xshift=-2.0cm]fuse.north);
+  \draw[arr] (hmode.south) -- ++(0,-0.28) -| ([xshift=2.0cm]fuse.north);
+\end{tikzpicture}%
+}
+\caption{Overview of Ontology-RAG built purely on Entitir's executable \texttt{OntologyWorld} and \texttt{Outline} \texttt{VirtualSet} runtime. Both \textbf{Light Mode} (one fixed \texttt{VirtualSet} expression across all corpora, 0 LLM calls) and \textbf{Heavy Mode} (free multi-round agentic \texttt{VirtualSet} synthesis with GCP self-type diagnostics) execute directly over the identical 12-definition ontology.}
+\label{fig:arch}
+\end{figure*}
+
+In Entitir's \texttt{Outline} query language---type-checked via Generic Constraints Projection (GCP) with structural self-type \texttt{future-this} (\texttt{\textasciitilde this})~\cite{saito2009selftype,zhang2026gcp,zhang2026qrc}---every entity collection $C\langle A \rangle$ (\texttt{folders}, \texttt{documents}, \texttt{documentLinks}, \texttt{chunks}, \texttt{subjects}, \texttt{subjectMentions}) is a subtype of \texttt{VirtualSet<A>} whose ranking, residual, fusion, and diversity operators return the polymorphic receiver self-type \texttt{\textasciitilde this} ($C\langle A \rangle$). Let $\mathcal{F}_O(A)$ and $\mathcal{E}_O(A)$ denote the declared attributes and foreign-key edges of entity $A$ in Table~\ref{tab:spine}. Composed lexical, vector, residual, and graph expressions satisfy four core typing judgments:
+{\scriptsize
+\begin{align*}
+\textsc{(T-Fts)} &:\frac{\Gamma \vdash_O e : C\langle A \rangle \;\; \Gamma, x:A \vdash \pi(x) : \mathsf{TextProj} \;\; \Gamma \vdash q : \mathsf{Str}}{\Gamma \vdash_O e.\texttt{fts}(x \to \pi(x))(q) : C\langle A \rangle},\\
+\textsc{(T-Res)} &:\frac{\Gamma \vdash_O e,s : C\langle A \rangle \;\; v \in \mathcal{F}^{\mathrm{vec}}_O(A) \;\; \Gamma \vdash q : \mathsf{Str}}{\Gamma \vdash_O e.\texttt{nearest\_residual}(x \to x.v)(q)(s) : C\langle A \rangle},\\
+\textsc{(T-Nav)} &:\frac{\Gamma \vdash_O e : C\langle A \rangle \;\; (A \xrightarrow{r} B) \in \mathcal{E}_O(A)}{\Gamma \vdash_O e.r() : C'\langle B \rangle},\\
+\textsc{(T-Scat)} &:\resizebox{0.78\columnwidth}{!}{$\displaystyle\frac{\Gamma \vdash_O t : C\langle B \rangle \; \Gamma \vdash_O m : C'\langle M \rangle \; \Gamma, y:M \vdash \mathrm{fk}(y) : \mathsf{Int} \; \Gamma \vdash \mu : \mathsf{Num}}{\Gamma \vdash_O t.\texttt{scatter}(m)(y \to \mathrm{fk}(y))(\mu) : C\langle B \rangle}$}.
+\end{align*}}
+
+\begin{remark}[Concrete Receiver Retention (\texttt{\textasciitilde this}), Zero-Annotation Lambda Projection, and Lazy Streams]
+\label{rem:composition}
+Two static GCP mechanisms safeguard multi-hop retrieval accuracy before any SQL scan runs: (i)~\emph{concrete receiver retention (\texttt{\textasciitilde this})}: \textsc{(T-Fts)}, \textsc{(T-Res)}, \textsc{(T-Scat)}, \texttt{filter}, \texttt{blend}, \texttt{gate}, \texttt{mmr}, \texttt{rerank}, and \texttt{diversify} return the concrete subtype $C\langle A \rangle$ rather than erasing to \texttt{VirtualSet<A>}, keeping downstream edges $\mathcal{E}_O(A)$ (e.g., \texttt{subject\_mentions()}, \texttt{outgoing\_doc\_links()}) visible to \textsc{(T-Nav)}; and (ii)~\emph{zero-annotation lambda projection}: \texttt{ExpressionEffectAnalyzer} projects unannotated binders ($x \to x.v$, $y \to \mathrm{fk}(y)$) against $A$ prior to execution, intercepting invalid fields (e.g., \texttt{x.text} for \texttt{x.content}, which dynamically evaluates to empty strings and silently returns \texttt{[]}) with receiver \texttt{ExpressionDiagnosis} (\texttt{members}, \texttt{signature}, \texttt{collections}). At runtime (Fig.~\ref{fig:arch}), Entitir evaluates type-clean pipelines across pluggable \texttt{EntitirRepository} backends (\texttt{SQLiteRepository} with FTS5/B-tree FK indexes and \texttt{PostgreSQLRepository} with \texttt{pgvector} \texttt{<=>} pushdown):
+\begin{enumerate}
+  \item \textbf{\texttt{LazySetValue} SQL pushdown and batched FK hydration:} Filters, reverse edges, and FK lookups compile into parameterized SQL (\texttt{GCPToSQL}); reverse-edge fan-outs and \texttt{gather}/\texttt{scatter} batch FK lookups into chunked \texttt{id IN (...)} queries ($\le 400$ IDs/batch via \texttt{warmSingleFkCache}), eliminating $N+1$ round-trips.
+  \item \textbf{\texttt{StreamSetValue} lazy ID-stub scoring and provenance propagation:} Intermediate sets propagate as lightweight \texttt{(entityId, intrinsicScore, provenanceClue)} streams (\texttt{createLazyScoredIds}), deferring row hydration until top-$K$ truncation while carrying edge-level textual provenance into \texttt{VirtualSet.rerank}.
+\end{enumerate}
+\end{remark}

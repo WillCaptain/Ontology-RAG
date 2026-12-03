@@ -1,0 +1,67 @@
+\documentclass[10pt,journal,compsoc]{IEEEtran}
+
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage[T1]{fontenc}
+  \usepackage[utf8]{inputenc}
+\fi
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{tabularx}
+\usepackage{graphicx}
+\usepackage{listings}
+\usepackage{xcolor}
+\usepackage{microtype}
+\usepackage[colorlinks=true,linkcolor=blue!60!black,citecolor=blue!60!black,urlcolor=blue!60!black]{hyperref}
+
+\definecolor{codebg}{RGB}{248,249,251}
+\definecolor{codeframe}{RGB}{215,220,228}
+\definecolor{kwcolor}{RGB}{0,70,155}
+\definecolor{cmtcolor}{RGB}{95,105,115}
+
+\lstdefinelanguage{Outline}{
+  morekeywords={let,if,else,true,false,null,this,filter,map,order_by,order_desc_by,take,first,last,count,sum,avg,min,max,distinct,group_by,to_list,nearest,nearest_residual,fts,fts_residual,gather,scatter,reweight,blend,gate,mmr,rerank,diversify,union,except,contains,to_lower},
+  sensitive=true,
+  morecomment=[l]{//},
+  morestring=[b]"
+}
+
+\lstset{
+  language=Outline,
+  basicstyle=\ttfamily\scriptsize,
+  keywordstyle=\color{kwcolor}\bfseries,
+  commentstyle=\color{cmtcolor}\itshape,
+  stringstyle=\color{teal!60!black},
+  backgroundcolor=\color{codebg},
+  frame=single,
+  rulecolor=\color{codeframe},
+  breaklines=true,
+  breakatwhitespace=false,
+  columns=fullflexible,
+  keepspaces=true,
+  showstringspaces=false,
+  aboveskip=0.28em,
+  belowskip=0.28em,
+  xleftmargin=0.3em,
+  xrightmargin=0.3em
+}
+
+\input{sections/00-metrics.tex}
+\newcommand{\mainlstref}{Listing~1 (main text)}
+\newcommand{\mainrrfref}{Eq.~(10) (main text)}
+
+\begin{document}
+
+\title{Electronic Supplemental Material for:\\Ontology-RAG: Zero-LLM-Index Subject--Document Ontologies and Receiver-Typed \texttt{VirtualSet} Traversal for Multi-Hop Reasoning}
+
+\author{Qunhui~Zhang\\School of Software, Shanghai Jiao Tong University (\texttt{will\_zhang@sjtu.edu.cn})}
+
+\markboth{IEEE TRANSACTIONS ON KNOWLEDGE AND DATA ENGINEERING --- ELECTRONIC SUPPLEMENTAL MATERIAL}%
+{Zhang: Supplemental Material for Ontology-RAG}
+
+\maketitle
+
+\input{sections/07-appendix.tex}
+
+\end{document}
