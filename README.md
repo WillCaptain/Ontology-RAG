@@ -61,7 +61,7 @@ Multi-hop retrieval-augmented generation (RAG) confronts four coupled failure mo
 
 ---
 
-## Headline Empirical Results (`v1.1.0` — Exact Match with `main.pdf` Tables 3, 5 & 7)
+## Headline Empirical Results (`v1.1.0` — Exact Match with `main.pdf` Tables 4, 5 & 7)
 
 ### 1. Wikipedia Multi-Hop Benchmark Trio (`MuSiQue`, `2WikiMultiHopQA`, `HotpotQA`)
 

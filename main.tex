@@ -1,3 +1,4 @@
+\RequirePackage{fix-cm}
 \documentclass[10pt,journal,compsoc]{IEEEtran}
 
 \ifCLASSOPTIONcompsoc
@@ -7,10 +8,11 @@
 \fi
 
 \usepackage{iftex}
+\usepackage[T1]{fontenc}
 \ifPDFTeX
-  \usepackage[T1]{fontenc}
   \usepackage[utf8]{inputenc}
 \fi
+\usepackage{upquote}
 \usepackage{amsmath,amssymb,amsthm}
 \usepackage{mathtools}
 \usepackage{booktabs}
@@ -84,6 +86,7 @@
   columns=fullflexible,
   keepspaces=true,
   showstringspaces=false,
+  upquote=true,
   float=t,
   captionpos=t,
   framesep=3pt,
@@ -100,6 +103,7 @@
 \input{sections/00-metrics.tex}
 
 \begin{document}
+\bstctlcite{IEEEexample:BSTcontrol}
 
 \title{Ontology-RAG: Zero-LLM-Index Subject--Document Ontologies and Receiver-Typed \texttt{VirtualSet} Traversal for Multi-Hop Reasoning}
 

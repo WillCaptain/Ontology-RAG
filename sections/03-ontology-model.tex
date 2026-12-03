@@ -96,21 +96,21 @@ Given raw documents or passages, our deterministic world builder populates all s
   heavy/.style={draw=orange!75!black, rounded corners=2pt, fill=orange!7, minimum height=0.74cm, align=center, inner sep=4pt},
   arr/.style={-{Stealth[length=2mm]}, semithick, draw=black!75}
 ]
-  \node[box, minimum width=2.9cm] (raw) at (-1.3, 1.35) {\textbf{Raw Repository}\\News / Wiki / Docs\\(0 LLM Indexing)};
-  \node[onto, minimum width=4.9cm] (spine) at (5.0, 1.35) {\textbf{12-Definition Entitir \texttt{OntologyWorld}}\\\texttt{Folder} $\leftrightarrow$ \texttt{Document} $\leftrightarrow$ \texttt{Chunk}\\\texttt{Subject} $\leftarrow$ \texttt{SubjectMention} + Vectors};
-  \node[onto, minimum width=4.2cm] (gcp) at (11.6, 1.35) {\textbf{GCP \texttt{Outline} + \texttt{\textasciitilde this} Runtime}\\\texttt{LazySetValue} \& \texttt{StreamSetValue}\\SQL Pushdown + Batched FK Hydration};
+  \node[box, minimum width=2.9cm] (raw) at (-1.3, 1.22) {\textbf{Raw Repository}\\News / Wiki / Docs\\(0 LLM Indexing)};
+  \node[onto, minimum width=4.9cm] (spine) at (5.0, 1.22) {\textbf{12-Definition Entitir \texttt{OntologyWorld}}\\\texttt{Folder} $\leftrightarrow$ \texttt{Document} $\leftrightarrow$ \texttt{Chunk}\\\texttt{Subject} $\leftarrow$ \texttt{SubjectMention} + Vectors};
+  \node[onto, minimum width=4.2cm] (gcp) at (11.6, 1.22) {\textbf{GCP \texttt{Outline} + \texttt{\textasciitilde this} Runtime}\\\texttt{LazySetValue} \& \texttt{StreamSetValue}\\SQL Pushdown + Batched FK Hydration};
 
-  \node[light, minimum width=5.6cm] (lmode) at (1.8, -0.25) {\textbf{Generic Light Mode (0 Query LLM)}\\One Fixed \texttt{Outline} \texttt{VirtualSet} Expression\\\texttt{gather}/\texttt{scatter} + Residuals + Provenance \texttt{rerank}};
-  \node[heavy, minimum width=5.8cm] (hmode) at (9.8, -0.25) {\textbf{Generic Heavy Mode ($\le 5$ Rounds)}\\Free Agentic \texttt{VirtualSet} Traversal\\GCP Member-Guided Type Repair + Grounded QA};
+  \node[light, minimum width=5.6cm] (lmode) at (1.8, -0.22) {\textbf{Generic Light Mode (0 Query LLM)}\\One Fixed \texttt{Outline} \texttt{VirtualSet} Expression\\\texttt{gather}/\texttt{scatter} + Residuals + Provenance \texttt{rerank}};
+  \node[heavy, minimum width=5.8cm] (hmode) at (9.8, -0.22) {\textbf{Generic Heavy Mode ($\le 5$ Rounds)}\\Free Agentic \texttt{VirtualSet} Traversal\\GCP Member-Guided Type Repair + Grounded QA};
 
-  \node[onto, minimum width=8.8cm] (fuse) at (5.8, -1.60) {\textbf{Zero-Oracle Confidence Router (\texttt{mode="auto"}) \& Dual RRF Fusion (\texttt{mode="dual"})}\\Pure-Entitir Execution Across Explicit Multi-Clause and Sequential Hidden-Bridge Workloads};
+  \node[onto, minimum width=8.8cm] (fuse) at (5.8, -1.46) {\textbf{Zero-Oracle Confidence Router (\texttt{mode="auto"}) \& Dual RRF Fusion (\texttt{mode="dual"})}\\Pure-Entitir Execution Across Explicit Multi-Clause and Sequential Hidden-Bridge Workloads};
 
   \draw[arr] (raw.east) -- node[above=1.5pt, align=center, font=\tiny]{Deterministic\\Builder + BGE} (spine.west);
   \draw[arr] (spine.east) -- (gcp.west);
-  \draw[arr] (gcp.south) -- ++(0,-0.20) -| (lmode.north);
-  \draw[arr] (gcp.south) -- ++(0,-0.20) -| (hmode.north);
-  \draw[arr] (lmode.south) -- ++(0,-0.20) -| ([xshift=-2.0cm]fuse.north);
-  \draw[arr] (hmode.south) -- ++(0,-0.20) -| ([xshift=2.0cm]fuse.north);
+  \draw[arr] (gcp.south) -- ++(0,-0.16) -| (lmode.north);
+  \draw[arr] (gcp.south) -- ++(0,-0.16) -| (hmode.north);
+  \draw[arr] (lmode.south) -- ++(0,-0.16) -| ([xshift=-2.0cm]fuse.north);
+  \draw[arr] (hmode.south) -- ++(0,-0.16) -| ([xshift=2.0cm]fuse.north);
 \end{tikzpicture}%
 }
 \caption{Overview of Ontology-RAG built purely on Entitir's executable \texttt{OntologyWorld} and \texttt{Outline} \texttt{VirtualSet} runtime. Both \textbf{Light Mode} (one fixed \texttt{VirtualSet} expression across all corpora, 0 LLM calls) and \textbf{Heavy Mode} (free multi-round agentic \texttt{VirtualSet} synthesis with GCP self-type diagnostics) execute directly over the identical 12-definition ontology.}
