@@ -26,5 +26,5 @@ python3 -B artifact/scripts/reproduce_from_raw_trajectories.py
 
 echo ""
 echo "================================================================================"
-echo "SUCCESS: ALL ONTOLOGY-RAG v1.0.0 REPRODUCTION & VERIFICATION SUITES PASSED."
+echo "SUCCESS: ALL ONTOLOGY-RAG v1.1.0 REPRODUCTION & VERIFICATION SUITES PASSED."
 echo "================================================================================"

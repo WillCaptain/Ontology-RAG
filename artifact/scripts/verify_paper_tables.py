@@ -192,7 +192,7 @@ def main() -> int:
     assert ccfa.get("all_complete") is True and not ccfa.get("_provisional"), "CCF-A master summary is incomplete or provisional!"
     mh_2255 = ccfa["e2_multihop_2255"]
     assert mh_2255["count"] == 2255, f"Expected 2,255 MultiHop-RAG queries, got {mh_2255['count']}"
-    for req_v in ("flat_dense", "parent_tree_a35", "parent_tree_a50", "hybrid", "light_no_rerank", "light_mode"):
+    for req_v in ("flat_dense", "parent_tree_a35", "parent_tree_a50", "hybrid", "hybrid_rerank_diversify", "light_no_rerank", "light_mode"):
         assert req_v in mh_2255["variants"], f"Missing MultiHop-RAG N=2,255 variant: {req_v}"
         assert mh_2255["variants"][req_v]["count"] == 2255, f"Expected count=2255 on MultiHop-RAG {req_v}, got {mh_2255['variants'][req_v]['count']}"
     assert "light_full" not in mh_2255["variants"], "Duplicate `light_full` key still present in e2_multihop_2255.variants!"
@@ -201,6 +201,13 @@ def main() -> int:
     assert "reader_f1" in e3["macro"], "E3 Same-LLM baseline must report controlled Fixed-Top-5 Reader F1!"
     for ds in ("musique", "2wiki", "hotpot"):
         assert e3["summaries"][ds]["count"] == 100 and e3["summaries"][ds]["recall_5"] > 0.0
+    e3_th = ccfa["e3_same_llm_flat_agent_thinking_300"]
+    assert e3_th.get("thinking_enabled") is True and e3_th.get("full_passage_untruncated") is True
+    assert e3_th["macro"].get("avg_reasoning_tokens", 0) > 1000.0
+    e3_th_raw = json.loads((RESULTS_DIR / "live_ccfa_e3_same_llm_flat_agent_thinking_300.json").read_text(encoding="utf-8"))
+    for ds in ("musique", "2wiki", "hotpot"):
+        assert e3_th["summaries"][ds]["count"] == 100 and e3_th["summaries"][ds]["recall_5"] > 0.0
+        assert not [r["idx"] for r in e3_th_raw["per_query"][ds] if not r.get("pred")], f"Empty pred[] found in E3-Thinking {ds}!"
     assert "e1_prop2_provenance_3000" not in ccfa, "Misleading `e1_prop2_provenance_3000` key must be renamed to `e1_prop2_provenance_300`!"
     p2_300 = ccfa["e1_prop2_provenance_300"]
     assert p2_300["n_total"] == 300
@@ -234,8 +241,13 @@ def main() -> int:
     assert_close(float(macros["HeavyMacroFOne"]), master["heavy_1000_macro"]["f1"], "Macro HeavyMacroFOne")
     assert_close(float(macros["MHFullLightHitsFour"]), mh_2255["variants"]["light_mode"]["hits_4"], "Macro MHFullLightHitsFour")
     assert_close(float(macros["MHFullLightSFfour"]), mh_2255["variants"]["light_mode"]["strict_fact_4"], "Macro MHFullLightSFfour")
+    assert_close(float(macros["MHFullHrdHitsFour"]), mh_2255["variants"]["hybrid_rerank_diversify"]["hits_4"], "Macro MHFullHrdHitsFour")
+    assert_close(float(macros["MHFullHrdADten"]), mh_2255["variants"]["hybrid_rerank_diversify"]["all_docs_10"], "Macro MHFullHrdADten")
     assert_close(float(macros["SameLLMFlatMacroRFive"]), e3["macro"]["recall_5"], "Macro SameLLMFlatMacroRFive")
     assert_close(float(macros["SameLLMFlatMacroFOne"]), e3["macro"]["reader_f1"], "Macro SameLLMFlatMacroFOne")
+    assert_close(float(macros["SameLLMThinkMacroRFive"]), e3_th["macro"]["recall_5"], "Macro SameLLMThinkMacroRFive")
+    assert_close(float(macros["SameLLMThinkMacroAGFive"]), e3_th["macro"]["all_gold_5"], "Macro SameLLMThinkMacroAGFive")
+    assert_close(float(macros["SameLLMThinkMacroFOne"]), e3_th["macro"]["reader_f1"], "Macro SameLLMThinkMacroFOne")
     assert_close(float(macros["RoutHundTok"].rstrip("K")), float(macros["HeavyMacroTok"].rstrip("K")), "Router 100% vs Heavy token parity")
     assert_close(float(macros["PgHundKMedMs"]), e4["pgvector_vs_sqlite_scale"]["100000"]["pg_hnsw_nearest_p50_ms"], "Macro PgHundKMedMs", tol=0.2)
     print(f"[6/7] LaTeX Metric Macros ({len(macros)} macros in sections/00-metrics.tex): VERIFIED")

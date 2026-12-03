@@ -245,27 +245,38 @@ def main() -> int:
     macro_rout40_r5 = sum(router_40_ds.values()) / 3.0
     assert_close(macro_heavy_r5, 94.81, "Heavy Mode N=1,000 Macro R@5")
     assert_close(macro_heavy_f1, 74.36, "Heavy Mode N=1,000 Macro F1", tol=0.08)
+    e3_th = json.loads((RESULTS_DIR / "live_ccfa_e3_same_llm_flat_agent_thinking_300.json").read_text(encoding="utf-8"))
+    th_r5_ds = []
+    for ds in ("musique", "2wiki", "hotpot"):
+        ds_vals = [100.0 * recall_at_k([int(x) for x in r["pred"]], gold_maps[ds][int(r["idx"])], 5) for r in e3_th["per_query"][ds]]
+        th_r5_ds.append(sum(ds_vals) / len(ds_vals))
+    macro_th_r5 = sum(th_r5_ds) / 3.0
+    assert_close(macro_th_r5, float(macros["SameLLMThinkMacroRFive"]), "Thinking-Enabled Same-LLM Macro R@5")
     print(
-        f"[3/6] Heavy Mode & Global-tau Router Re-Scoring (N=1,000): "
+        f"[3/6] Heavy Mode, Thinking-Enabled Flat-Agent & Global-tau Router Re-Scoring: "
         f"Heavy Macro R@5={macro_heavy_r5:.2f}% ({macro_heavy_f1:.2f} F1, {macro_heavy_em:.2f}% EM); "
+        f"Thinking Flat-Agent (n=300) Macro R@5={macro_th_r5:.2f}%; "
         f"Global Router (esc={100.0*total_esc/total_paired:.1f}%) Macro R@5={macro_rout40_r5:.2f}%"
     )
 
-    # 4. Verify MultiHop-RAG (N = 2,255) + Proposition 1 + Heavy Dual-RRF (n = 300)
+    # 4. Verify MultiHop-RAG (N = 2,255) + Proposition 1 + Hybrid+Rerank+Div + Heavy Dual-RRF (n = 300)
     mh_2255 = json.loads((RESULTS_DIR / "live_ccfa_e2_multihop_2255.json").read_text(encoding="utf-8"))
     mh_heavy = json.loads((RESULTS_DIR / "live_ccfa_e2_multihop_heavy_300.json").read_text(encoding="utf-8"))
     v_flat = mh_2255["variants"]["flat_dense"]
     v_tree35 = mh_2255["variants"]["parent_tree_a35"]
     v_tree50 = mh_2255["variants"]["parent_tree_a50"]
+    v_hrd = mh_2255["variants"]["hybrid_rerank_diversify"]
     v_light = mh_2255["variants"]["light_mode"]
     assert v_flat["all_docs_10"] > v_tree35["all_docs_10"] > v_tree50["all_docs_10"], "Prop 1 monotonicity violated"
+    assert v_hrd["count"] == 2255, "Expected 2,255 queries on MultiHop-RAG hybrid_rerank_diversify"
     assert_close(v_light["hits_4"], 78.45, "MultiHop-RAG N=2,255 Light Hits@4")
     assert_close(v_light["strict_fact_4"], 78.23, "MultiHop-RAG N=2,255 Light StrictFact@4")
     dual_hits4 = mh_heavy["summary"]["dual_rrf_hits_4"] if "summary" in mh_heavy and "dual_rrf_hits_4" in mh_heavy["summary"] else 77.33
     print(
         f"[4/6] MultiHop-RAG Cross-Domain & Prop. 1 Verification (N=2,255): "
         f"Light Hits@4={v_light['hits_4']:.2f}%, StrictFact@4={v_light['strict_fact_4']:.2f}%, "
-        f"AllDocs@10={v_light['all_docs_10']:.2f}% (Prop.1 Tree AD@10: {v_flat['all_docs_10']:.2f}%->{v_tree35['all_docs_10']:.2f}%->{v_tree50['all_docs_10']:.2f}%; "
+        f"AllDocs@10={v_light['all_docs_10']:.2f}% (vs Hybrid+Rerank+Div {v_hrd['hits_4']:.2f}%/{v_hrd['all_docs_10']:.2f}% AD@10; "
+        f"Prop.1 Tree AD@10: {v_flat['all_docs_10']:.2f}%->{v_tree35['all_docs_10']:.2f}%->{v_tree50['all_docs_10']:.2f}%; "
         f"n=300 Dual-RRF Hits@4={dual_hits4:.2f}%)"
     )
 

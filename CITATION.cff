@@ -7,12 +7,12 @@ authors:
     given-names: Qunhui
     affiliation: "School of Software, Shanghai Jiao Tong University"
     email: will_zhang@sjtu.edu.cn
-version: "1.0.0"
+version: "1.1.0"
 date-released: "2026-12-03"
-doi: "10.5281/zenodo.24768577"
+doi: "10.5281/zenodo.24773623"
 license: Apache-2.0
 repository-code: "https://github.com/WillCaptain/Ontology-RAG"
-url: "https://doi.org/10.5281/zenodo.24768577"
+url: "https://doi.org/10.5281/zenodo.24773623"
 keywords:
   - retrieval-augmented-generation
   - graphrag

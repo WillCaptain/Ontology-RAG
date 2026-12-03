@@ -1,17 +1,17 @@
 {
-  "artifact_version": "1.0.0",
-  "paper": "Ontology-RAG: Pure-Entitir Zero-LLM Executable Subject-Document Ontologies and Receiver-Typed VirtualSet Algebras for Multi-Hop Retrieval",
+  "artifact_version": "1.1.0",
+  "paper": "Ontology-RAG: Zero-LLM-Index Subject-Document Ontologies and Receiver-Typed VirtualSet Traversal for Multi-Hop Reasoning",
   "pure_entitir_verified": true,
   "provisional": false,
-  "file_count": 63,
+  "file_count": 64,
   "files": {
     "ONTOLOGY_RAG_TECHNICAL_REPORT.md": {
-      "bytes": 1898,
-      "sha256": "53f7b340e06e5f9f6024a8d2ced789f6f9bf0f71b39fcdb39a4d7a2be1eacea3"
+      "bytes": 2093,
+      "sha256": "0481f1da1eda1ca18d00a98707011f578fdc9eccc6de290a66f46c1106c25971"
     },
     "README.md": {
-      "bytes": 1898,
-      "sha256": "53f7b340e06e5f9f6024a8d2ced789f6f9bf0f71b39fcdb39a4d7a2be1eacea3"
+      "bytes": 2093,
+      "sha256": "0481f1da1eda1ca18d00a98707011f578fdc9eccc6de290a66f46c1106c25971"
     },
     "SUBJECT_HEAVY_DESIGN.md": {
       "bytes": 5147,
@@ -62,8 +62,8 @@
       "sha256": "874640145b2d4c4d95c10a83ea409f976af95714f610b951107f0b89aac0e966"
     },
     "results/live_ccfa_e2_multihop_2255.json": {
-      "bytes": 9720,
-      "sha256": "289645ab39f8c0b094015e2210cea406b6d7ed1f088bb1f9c746bc52665141aa"
+      "bytes": 11344,
+      "sha256": "05b6c03d87c43f228f873aa8f990f915f3aa4367d45404a5c2808af93b93c386"
     },
     "results/live_ccfa_e2_multihop_heavy_300.json": {
       "bytes": 3218,
@@ -72,6 +72,10 @@
     "results/live_ccfa_e3_same_llm_flat_agent_300.json": {
       "bytes": 204799,
       "sha256": "22688f6d3138ddc1abb23e4f2932bf5a6bb6977657cbb5ef6047a361e9582f50"
+    },
+    "results/live_ccfa_e3_same_llm_flat_agent_thinking_300.json": {
+      "bytes": 212153,
+      "sha256": "2de460854208cdf59a89f9bb3a06d58f7351a0be4703e4970f5f5610a05dd964"
     },
     "results/live_ccfa_e4_pgvector_scale_100k.json": {
       "bytes": 1574,
@@ -110,8 +114,8 @@
       "sha256": "558a326b44c268e1fe202af3c39303fc6ce181608054e0d29397318139091008"
     },
     "results/live_ccfa_upgrade_master.json": {
-      "bytes": 248343,
-      "sha256": "2c39f5042295e9e5eb2bcd4c5474a200afe54964f168dfdc8d8c42a8682a11c2"
+      "bytes": 481713,
+      "sha256": "8fdd73b4d9412b99ba80a7673de89623371332fa8fca4ea0916dbd5e7ef5f78b"
     },
     "results/live_opt_a_2wiki_1000.json": {
       "bytes": 368564,
@@ -206,12 +210,12 @@
       "sha256": "5f98c77f06944696edf885ef951ef33f2adca9f49f192b02c11444f3c228b1d8"
     },
     "scripts/render_metrics_tex.py": {
-      "bytes": 61439,
-      "sha256": "1c9883ccd53f9a7801df4d0df91595f1a9fcdde563a36249fc3ef2d148bfb57f"
+      "bytes": 66437,
+      "sha256": "bd36cf7147887c495d2481a163fbdd75cb412e6610e607189a351209debe57a0"
     },
     "scripts/reproduce_from_raw_trajectories.py": {
-      "bytes": 15307,
-      "sha256": "086251e63046dbb0f662485c843229e9a0894392108920e936739e7296cb1543"
+      "bytes": 16186,
+      "sha256": "5730140b677940dadf911da14d4a8cdaa1b63b2892f34e6d1806901c997d2a8e"
     },
     "scripts/reproduce_zero_llm_graphs.py": {
       "bytes": 6912,
@@ -222,8 +226,8 @@
       "sha256": "1babd41caf92df9f849bc185deb6b833890dd042bc58ec16854d3c7f9f809c27"
     },
     "scripts/run_ccfa_upgrade_suite.py": {
-      "bytes": 90072,
-      "sha256": "d8bcff55ba8cced574eb356a09a326e4503c749339c28aa2984f814afa4bd580"
+      "bytes": 92521,
+      "sha256": "4a3163d57b49e51b1db95981509fa6717d978d8123b523b0b5b735f4cbfa6dfd"
     },
     "scripts/run_pure_entitir_post_eval.py": {
       "bytes": 48151,
@@ -238,8 +242,8 @@
       "sha256": "4cfa274636c88f2f7f1d83052d2f267dcacd2849a357af0864bbd579eb78aac0"
     },
     "scripts/verify_paper_tables.py": {
-      "bytes": 16837,
-      "sha256": "5a21223999afb73f3c255cc05bbb949a5225d8c7e428bd577a0d0fd22e7522b1"
+      "bytes": 18118,
+      "sha256": "6dc8e13e4091ae252933982dc5795c09b12893e86f4988f4342ae554b6482504"
     },
     "worlds/2wikimultihopqa_world_graph.tar.gz": {
       "bytes": 1247490,

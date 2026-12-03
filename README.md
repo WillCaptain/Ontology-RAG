@@ -1,12 +1,12 @@
 # Ontology-RAG: Zero-LLM-Index Subject-Document Ontologies and Receiver-Typed `VirtualSet` Traversal for Multi-Hop Reasoning
 
-[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24768577.svg)](https://doi.org/10.5281/zenodo.24768577)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24773623.svg)](https://doi.org/10.5281/zenodo.24773623)
 [![Paper PDF](https://img.shields.io/badge/Paper-PDF_(14p)-b31b1b.svg)](main.pdf)
 [![Supplement PDF](https://img.shields.io/badge/Supplement-PDF_(2p)-0284c7.svg)](supplement.pdf)
-[![Artifact Verified](https://img.shields.io/badge/Artifact-63%2F63_SHA--256_Verified-059669.svg)](artifact/MANIFEST.json)
+[![Artifact Verified](https://img.shields.io/badge/Artifact-64%2F64_SHA--256_Verified-059669.svg)](artifact/MANIFEST.json)
 [![License](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
 
-Official code, 12-definition executable schema, zero-LLM world snapshots (`793,490` tuples), trajectory logs (`N = 5,255` Light Mode + `N = 1,300` Heavy Mode + `9,300` Reader QA evaluations), standalone open-weights runner, and zero-dependency cryptographic reproduction suite for **Ontology-RAG** (`v1.0.0`).
+Official code, 12-definition executable schema, zero-LLM world snapshots (`793,490` tuples), trajectory logs (`N = 5,255` Light Mode + `N = 1,300` Heavy Mode + `9,600` Reader QA evaluations), standalone open-weights runner, and zero-dependency cryptographic reproduction suite for **Ontology-RAG** (`v1.1.0`).
 
 <p align="center">
   <img src="assets/pareto-frontier.svg" alt="Ontology-RAG Multi-Hop Recall@5 vs Offline Indexing Cost" width="100%"/>
@@ -30,9 +30,9 @@ cd Ontology-RAG
 
 `./reproduce.sh` executes three independent verification & from-scratch reproduction suites:
 
-1. **`python3 artifact/scripts/verify_paper_tables.py`** — Mechanically verifies `63/63` SHA-256 file digests in `artifact/MANIFEST.json`, 12-definition Spine parity (`spine_v3_subject_definitions.json`), 4 zero-LLM world tuple counts (`793,490` tuples), `509` auto-generated LaTeX macros (`sections/00-metrics.tex`), cross-references, and `main.pdf` (`14` pages) / `supplement.pdf` (`2` pages) gates.
+1. **`python3 artifact/scripts/verify_paper_tables.py`** — Mechanically verifies `64/64` SHA-256 file digests in `artifact/MANIFEST.json`, 12-definition Spine parity (`spine_v3_subject_definitions.json`), 4 zero-LLM world tuple counts (`793,490` tuples), `557` auto-generated LaTeX macros (`sections/00-metrics.tex`), cross-references, and `main.pdf` (`14` pages) / `supplement.pdf` (`2` pages) gates.
 2. **`python3 artifact/scripts/reproduce_zero_llm_graphs.py`** — Deterministically rebuilds the MuSiQue zero-LLM document/passage/IDF-wikilink ontology graph (`9,838` docs, `11,656` passages, `8,583` links) bit-for-bit from raw `artifact/benchmarks/*.json.gz` (`0` LLM calls, `0` APIs) and verifies MultiHop-RAG world alignment (`609` articles, `6,660` chunks, `2,255` queries).
-3. **`python3 artifact/scripts/reproduce_from_raw_trajectories.py`** — Ignores cached summary floats and **recomputes all headline metrics from scratch** directly from raw ground-truth `artifact/benchmarks/*.json.gz` + per-query `pred[]` passage lists and raw `ans` strings (`3,000` Light + `2,850` held-out, `9,000` Reader QA, `1,000` Heavy + Global-$\tau$ Router, `2,255` MultiHop-RAG + Proposition 1, `202` GCP `ExpressionDiagnosis` repair trials + `450` strict pre-DB chains, `100K` `pgvector` HNSW, and live zero-LLM 12-class `Subject` + `SubjectMention` extraction).
+3. **`python3 artifact/scripts/reproduce_from_raw_trajectories.py`** — Ignores cached summary floats and **recomputes all headline metrics from scratch** directly from raw ground-truth `artifact/benchmarks/*.json.gz` + per-query `pred[]` passage lists and raw `ans` strings (`3,000` Light + `2,850` held-out, `9,000` Reader QA, `1,000` Heavy + `300` Thinking-Enabled Same-LLM Flat-Agent + Global-$\tau$ Router, `2,255` MultiHop-RAG + `Hybrid+Rerank+Div.` + Proposition 1, `202` GCP `ExpressionDiagnosis` repair trials + `450` strict pre-DB chains, `100K` `pgvector` HNSW, and live zero-LLM 12-class `Subject` + `SubjectMention` extraction).
 
 ### Want to Run Live Open-Weights Retrieval on Your Own Corpus or Queries?
 
@@ -61,7 +61,7 @@ Multi-hop retrieval-augmented generation (RAG) confronts four coupled failure mo
 
 ---
 
-## Headline Empirical Results (`v1.0.0` — Exact Match with `main.pdf` Tables 3, 5 & 7)
+## Headline Empirical Results (`v1.1.0` — Exact Match with `main.pdf` Tables 3, 5 & 7)
 
 ### 1. Wikipedia Multi-Hop Benchmark Trio (`MuSiQue`, `2WikiMultiHopQA`, `HotpotQA`)
 
@@ -79,19 +79,22 @@ Evaluated under the official `OSU-NLP-Group/HippoRAG` corpus and `get_gold_docs`
 | `Entitir Flat Dense + Rerank` | 109M+568M | **0 / 0** | 59.72% | 71.03% | 89.50% | 73.42% | — |
 | `Ontology-RAG Light Mode w/o rerank` | 109M | **0 / 0** | 62.27% | 94.65% | 93.55% | 83.49% | 65.15 (55.60%) |
 | **`Ontology-RAG Light Mode` (Listing 1)** | **109M+568M** | **0 / 0** | **69.45%** | **93.90%** | **96.10%** | **86.48%** (`86.39%` held-out) | **66.97 (57.47%)** (`+13.98 F1 / +12.64 EM`) |
-| `Same-LLM Iter. Hybrid+Rerank` (No Ontology, $n=300$) | 109M+568M | **0 / $\le 5$ rds** | 67.50% | 92.50% | 97.00% | 85.67% | 73.28 (64.67%) |
+| `Same-LLM Iter. Hybrid+Rerank` (No Think, No Onto., $n=300$) | 109M+568M | **0 / $\le 5$ rds** | 67.50% | 92.50% | 97.00% | 85.67% | 73.28 (64.67%) |
+| `Same-LLM Iter. Hybrid+Rerank` (Thinking, No Onto., $n=300$) | 109M+568M | **0 / $\le 5$ rds** | 77.83% (`51.0%` AG@5) | 100.00% | 98.00% | 91.94% (`82.3%` AG@5) | 74.93 (66.33%) |
 | **`Ontology-RAG Auto Router` ($\tau = 0.75$, 40% budget)** | **109M+568M** | **0 / 0.4x** | **82.26%** | **97.07%** | **98.05%** | **92.46%** | **71.66 (61.61%)** |
-| **`Ontology-RAG Heavy Mode` (Algorithm 1)** | **109M+568M** | **0 / $\le 5$ rds** | **85.40%** | **99.62%** | **99.40%** | **94.81%** (`94.61%` paired) | **74.36 (62.71%)** (`78.26 / 68.67%` paired) |
+| **`Ontology-RAG Heavy Mode` (Algorithm 1)** | **109M+568M** | **0 / $\le 5$ rds** | **85.40%** (`84.33% / 66.0% AG@5` paired) | **99.62%** | **99.40%** | **94.81%** (`94.61% / 88.3% AG@5` paired) | **74.36 (62.71%)** (`78.26 / 68.67%` paired) |
 
 ### 2. Full `MultiHop-RAG` News Corpus (`N = 2,255` Answerable Queries)
 
-| System / Pipeline | Index / Query LLM | `Hits@4` | Verbatim `StrictFact@4` | `AllDocs@10` | `MAP@10` |
-| :--- | :---: | :---: | :---: | :---: | :---: |
-| `Entitir Flat Dense` | 0 / 0 | 64.92% | 64.57% | 24.75% | 34.48 |
-| `Parent-Boosted Tree` ($\alpha = 0.35$, Prop. 1) | 0 / 0 | 57.69% | 57.29% | 16.76% | 29.89 |
-| `Parent-Boosted Tree` ($\alpha = 0.50$, Prop. 1) | 0 / 0 | 53.79% | 53.39% | 13.84% | 27.64 |
-| **`Ontology-RAG Light Mode` (`N = 2,255`)** | **0 / 0** | **78.45%** | **78.23%** | **53.57%** | **43.58** |
-| **`Ontology-RAG Heavy + Dual RRF` ($n = 300$ stratified, $\le 4$ rds)** | **0 / $\le 4$** | **77.33%** | **77.33%** | **51.00%** | **43.06** |
+| System / Pipeline | Index / Query LLM | `Hits@4` | Verbatim `StrictFact@4` | `Inference SF@4` | `AllDocs@10` | `MAP@10` |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: |
+| `Entitir Flat Dense` (`N = 2,255`) | 0 / 0 | 54.06% | 53.39% | 48.41% | 24.75% | 23.82 |
+| `Parent-Boosted Tree` ($\alpha = 0.35$, Prop. 1) | 0 / 0 | 51.22% | 50.69% | 45.83% | 16.76% | 21.46 |
+| `Parent-Boosted Tree` ($\alpha = 0.50$, Prop. 1) | 0 / 0 | 49.18% | 48.91% | 44.12% | 13.84% | 19.72 |
+| `Entitir Hybrid` (`nearest + fts`, `N = 2,255`) | 0 / 0 | 77.87% | 77.87% | 78.55% | 41.15% | 44.21 |
+| **`Entitir Hybrid + Rerank + Div.` (No Onto., `N = 2,255`)** | **0 / 0** | **80.71%** | **80.58%** | 82.60% | **66.34%** | **48.62** |
+| **`Ontology-RAG Light Mode` (Unmodified Listing 1, `N = 2,255`)** | **0 / 0** | 78.45% | 78.23% | **83.33%** | 53.57% | 43.58 |
+| **`Ontology-RAG Heavy + Dual RRF` ($n = 300$ stratified, $\le 4$ rds)** | **0 / $\le 4$** | **77.33%** | **77.33%** | — | **51.00%** | **43.06** |
 
 ### 3. Static GCP (`~this`) Cold-Start Audits & `pgvector` Scale-Up (`Table 7`)
 
@@ -144,10 +147,10 @@ Ontology-RAG/
 ├── requirements.txt                    # Optional PyTorch/Transformers deps for live neural demo
 ├── main.pdf / main.tex                 # 14-page IEEE TKDE compsoc manuscript
 ├── supplement.pdf / supplement.tex     # 2-page Electronic Supplemental Material (Appendix A)
-├── sections/                           # Modular LaTeX sections + 509 auto-generated macros (00-metrics.tex)
+├── sections/                           # Modular LaTeX sections + 557 auto-generated macros (00-metrics.tex)
 ├── assets/                             # Vector SVG architecture & Pareto frontier figures
 └── artifact/
-    ├── MANIFEST.json                   # SHA-256 checksums for all 63 artifact files
+    ├── MANIFEST.json                   # SHA-256 checksums for all 64 artifact files
     ├── schema/
     │   └── spine_v3_subject_definitions.json   # 12-definition zero-LLM Subject-Document Ontology
     ├── benchmarks/                     # Compressed corpora & query sets (MuSiQue, 2Wiki, HotpotQA, MultiHop-RAG)
@@ -157,7 +160,7 @@ Ontology-RAG/
         ├── verify_paper_tables.py              # [0-dep] 7-gate SHA-256, schema, macro & PDF page verifier
         ├── reproduce_zero_llm_graphs.py        # [0-dep] Bit-for-bit zero-LLM ontology graph builder from raw corpora
         ├── reproduce_from_raw_trajectories.py  # [0-dep] From-scratch metric & Reader QA re-scorer over raw pred[]/ans
-        ├── render_metrics_tex.py               # [0-dep] Regenerates all 509 LaTeX macros in sections/00-metrics.tex
+        ├── render_metrics_tex.py               # [0-dep] Regenerates all 557 LaTeX macros in sections/00-metrics.tex
         ├── run_standalone_light_demo.py        # [Open-weights] Standalone Python + SQLite FTS5 + BGE Light Mode runner
         ├── build_subject_worlds.py             # Deterministic zero-LLM 12-class Subject + SubjectMention compiler
         ├── build_multihop_corpus_graph.py      # Corpus-only MultiHop-RAG world & BGE embedding builder (CUDA/MPS/CPU)
@@ -170,7 +173,7 @@ Ontology-RAG/
 
 ## Archival Artifacts & Companion Papers
 
-- **Zenodo Reproducibility Dataset (`v1.0.0`)**: [`10.5281/zenodo.24768577`](https://doi.org/10.5281/zenodo.24768577) (Concept DOI: [`10.5281/zenodo.24768576`](https://doi.org/10.5281/zenodo.24768576))
+- **Zenodo Reproducibility Dataset (`v1.1.0`)**: [`10.5281/zenodo.24773623`](https://doi.org/10.5281/zenodo.24773623) (Concept DOI: [`10.5281/zenodo.24768576`](https://doi.org/10.5281/zenodo.24768576); Initial `v1.0.0`: [`10.5281/zenodo.24768577`](https://doi.org/10.5281/zenodo.24768577))
 - **Generic Constraints Projection (GCP) & Self-Type (`~this`) Theory**: [`arXiv:2607.19693`](https://doi.org/10.48550/arXiv.2607.19693)
 - **`VirtualSet` Executable Ontology Algebra**: [`arXiv:2607.18821`](https://doi.org/10.48550/arXiv.2607.18821)
 
@@ -184,7 +187,7 @@ Ontology-RAG/
   title        = {{Ontology-RAG}: Zero-{LLM}-Index Subject--Document Ontologies and Receiver-Typed {VirtualSet} Traversal for Multi-Hop Reasoning},
   year         = {2026},
   publisher    = {Zenodo},
-  doi          = {10.5281/zenodo.24768577},
+  doi          = {10.5281/zenodo.24773623},
   url          = {https://github.com/WillCaptain/Ontology-RAG}
 }
 ```

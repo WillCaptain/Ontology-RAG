@@ -976,7 +976,13 @@ def run_phase_e2_multihop_2255(ports: list[int]) -> dict:
     if out_file.exists():
         cached = json.loads(out_file.read_text(encoding="utf-8"))
         lm = cached.get("variants", {}).get("light_mode", {})
-        if cached.get("complete") and lm.get("count") == 2255 and "light_full" not in cached.get("variants", {}):
+        hrd = cached.get("variants", {}).get("hybrid_rerank_diversify", {})
+        if (
+            cached.get("complete")
+            and lm.get("count") == 2255
+            and hrd.get("count") == 2255
+            and "light_full" not in cached.get("variants", {})
+        ):
             print("[E2-CACHE]", list(cached["variants"].keys()), flush=True)
             return cached
 
@@ -1013,6 +1019,17 @@ def run_phase_e2_multihop_2255(ports: list[int]) -> dict:
             "let zc = chunks.take(0); "
             "zc.blend(chunks.nearest(c -> c.chunk_vector)(q))(0.75)"
             f".blend(chunks.fts(c -> [c.section_path, c.content])(q))(0.25).take(10){proj}",
+        ),
+        (
+            "hybrid_rerank_diversify",
+            5,
+            "let zc = chunks.take(0); "
+            "let s_vec = chunks.nearest(c -> c.chunk_vector)(q); "
+            "let s_lex = chunks.fts(c -> [c.section_path, c.content])(q); "
+            "zc.blend(s_vec)(0.75).blend(s_lex)(0.25).take(32)"
+            "  .mmr(c -> c.chunk_vector)(c -> [c.section_path, c.content])(c -> c.document_id)(q).take(14)"
+            "  .rerank(c -> [c.section_path, c.content])(q)(0.50)(-1.00)"
+            f"  .diversify(c -> c.document_id)(0.12).take(10){proj}",
         ),
         ("light_no_rerank", 12, light_no_rerank_body(10, proj)),
         ("light_mode", 3, light_rerank_mh),
@@ -1129,17 +1146,26 @@ def load_llm_credentials() -> tuple[str, str, str]:
     return chat_url, model, api_key
 
 
-def call_llm_json(chat_url: str, model: str, api_key: str, sys_prompt: str, usr_prompt: str) -> tuple[str, int]:
-    payload = {
+def call_llm_json(
+    chat_url: str,
+    model: str,
+    api_key: str,
+    sys_prompt: str,
+    usr_prompt: str,
+    enable_thinking: bool = False,
+    return_reasoning_tokens: bool = False,
+):
+    payload: dict = {
         "model": model,
         "temperature": 0.0,
-        "max_tokens": 2048,
-        "thinking": {"type": "disabled"},
+        "max_tokens": 8192 if enable_thinking else 2048,
         "messages": [
             {"role": "system", "content": sys_prompt},
             {"role": "user", "content": usr_prompt},
         ],
     }
+    if not enable_thinking:
+        payload["thinking"] = {"type": "disabled"}
     for att in range(4):
         try:
             b = json.dumps(payload).encode("utf-8")
@@ -1148,12 +1174,14 @@ def call_llm_json(chat_url: str, model: str, api_key: str, sys_prompt: str, usr_
                 data=b,
                 headers={"Content-Type": "application/json", "Authorization": f"Bearer {api_key}"},
             )
-            with urllib.request.urlopen(req, timeout=120) as r:
+            with urllib.request.urlopen(req, timeout=180 if enable_thinking else 120) as r:
                 tree = json.loads(r.read().decode("utf-8"))
-            tok = int(tree.get("usage", {}).get("total_tokens", 0))
+            usage = tree.get("usage", {})
+            tok = int(usage.get("total_tokens", 0))
+            rtok = int((usage.get("completion_tokens_details") or {}).get("reasoning_tokens", 0))
             txt = tree["choices"][0]["message"]["content"] or ""
             if txt.strip():
-                return txt, tok
+                return (txt, tok, rtok) if return_reasoning_tokens else (txt, tok)
         except Exception:
             time.sleep(2.0 * (att + 1))
     raise RuntimeError("LLM call failed after 4 retries")
@@ -1195,18 +1223,21 @@ def extract_json_obj(txt: str) -> dict:
         return {}
 
 
-def run_phase_e3_same_llm_flat_agent(wiki_meta: dict, port: int) -> dict:
-    out_file = BASE_DIR / "live_ccfa_e3_same_llm_flat_agent_300.json"
+def run_phase_e3_same_llm_flat_agent(wiki_meta: dict, port: int, enable_thinking: bool = False) -> dict:
+    suffix = "_thinking" if enable_thinking else ""
+    master_key = f"e3_same_llm_flat_agent{suffix}_300"
+    out_file = BASE_DIR / f"live_ccfa_{master_key}.json"
     if out_file.exists():
         cached = json.loads(out_file.read_text(encoding="utf-8"))
         if cached.get("complete") and cached.get("full_passage_untruncated"):
-            print("[E3-CACHE]", cached["macro"], flush=True)
+            print(f"[E3{suffix.upper()}-CACHE]", cached["macro"], flush=True)
             return cached
 
     chat_url, model, api_key = load_llm_credentials()
     target_n = 100
     res_all = {
         "model": model,
+        "thinking_enabled": enable_thinking,
         "per_dataset_n": target_n,
         "full_passage_untruncated": True,
         "summaries": {},
@@ -1219,7 +1250,7 @@ def run_phase_e3_same_llm_flat_agent(wiki_meta: dict, port: int) -> dict:
         qs = wiki_meta[ds]["qs"][:target_n]
         golds = wiki_meta[ds]["golds"][:target_n]
         idx2passage = wiki_meta[ds]["idx2passage"]
-        ckpt = BASE_DIR / f"ckpt_ccfa_e3_flat_agent_fulltext_{ds}_{target_n}.jsonl"
+        ckpt = BASE_DIR / f"ckpt_ccfa_e3_flat_agent_fulltext{suffix}_{ds}_{target_n}.jsonl"
         recs = {}
         if ckpt.exists():
             for ln in ckpt.read_text(encoding="utf-8").splitlines():
@@ -1229,12 +1260,14 @@ def run_phase_e3_same_llm_flat_agent(wiki_meta: dict, port: int) -> dict:
                         recs[r["idx"]] = r
 
         todo = [i for i in range(target_n) if i not in recs]
-        print(f"[E3 FlatAgent FullText {ds}] {len(recs)}/{target_n} ready, {len(todo)} todo", flush=True)
+        print(f"[E3 FlatAgent FullText{suffix} {ds}] {len(recs)}/{target_n} ready, {len(todo)} todo", flush=True)
         if todo:
             q_idx = queue.Queue()
             for i in todo:
                 q_idx.put(i)
             fp_lock = threading.Lock()
+            done_c = [0]
+            t_ds = time.time()
 
             def agent_worker():
                 while True:
@@ -1250,6 +1283,7 @@ def run_phase_e3_same_llm_flat_agent(wiki_meta: dict, port: int) -> dict:
                     sel_keys = []
                     ans = ""
                     tot_tok = 0
+                    tot_rtok = 0
                     total_exprs = 0
                     raw_compile_ok = 0
                     compile_errs = 0
@@ -1260,8 +1294,17 @@ def run_phase_e3_same_llm_flat_agent(wiki_meta: dict, port: int) -> dict:
                     for r in range(1, 6):
                         rounds_used = r
                         usr = f"Question: {q}\nRound: {r}/5\nObservations so far:\n" + ("\n".join(obs_log[-8:]) if obs_log else "(none yet)")
-                        raw_llm, tok = call_llm_json(chat_url, model, api_key, FLAT_AGENT_SYS, usr)
+                        raw_llm, tok, rtok = call_llm_json(
+                            chat_url,
+                            model,
+                            api_key,
+                            FLAT_AGENT_SYS,
+                            usr,
+                            enable_thinking=enable_thinking,
+                            return_reasoning_tokens=True,
+                        )
                         tot_tok += tok
+                        tot_rtok += rtok
                         parsed = extract_json_obj(raw_llm)
                         if parsed.get("selected_chunk_keys"):
                             sel_keys = [str(k) for k in parsed["selected_chunk_keys"] if str(k).startswith("p:")]
@@ -1342,6 +1385,7 @@ def run_phase_e3_same_llm_flat_agent(wiki_meta: dict, port: int) -> dict:
                         "reader_f1": round(r_f1, 4),
                         "rounds": rounds_used,
                         "tokens": tot_tok,
+                        "reasoning_tokens": tot_rtok,
                         "reader_tokens": r_tok,
                         "total_exprs": total_exprs,
                         "raw_compile_ok": raw_compile_ok,
@@ -1352,9 +1396,13 @@ def run_phase_e3_same_llm_flat_agent(wiki_meta: dict, port: int) -> dict:
                         recs[idx] = row
                         with open(ckpt, "a", encoding="utf-8") as fp:
                             fp.write(json.dumps(row) + "\n")
+                        done_c[0] += 1
+                        if done_c[0] % 10 == 0 or done_c[0] >= len(todo):
+                            print(f"  [E3{suffix} {ds}] +{done_c[0]}/{len(todo)} ({time.time()-t_ds:.1f}s)", flush=True)
 
-            with concurrent.futures.ThreadPoolExecutor(max_workers=10) as ex:
-                futs = [ex.submit(agent_worker) for _ in range(10)]
+            nw_e3 = 18 if enable_thinking else 10
+            with concurrent.futures.ThreadPoolExecutor(max_workers=nw_e3) as ex:
+                futs = [ex.submit(agent_worker) for _ in range(nw_e3)]
                 for f in futs:
                     f.result()
 
@@ -1377,6 +1425,7 @@ def run_phase_e3_same_llm_flat_agent(wiki_meta: dict, port: int) -> dict:
             "reader_f1": round(sum(r["reader_f1"] for r in ordered) / n * 100.0, 2),
             "avg_rounds": round(sum(r["rounds"] for r in ordered) / n, 2),
             "avg_tokens": round(sum(r["tokens"] for r in ordered) / n, 0),
+            "avg_reasoning_tokens": round(sum(r.get("reasoning_tokens", 0) for r in ordered) / n, 0),
             "avg_reader_tokens": round(sum(r["reader_tokens"] for r in ordered) / n, 0),
         }
         res_all["gcp_compile_stats"][ds] = {
@@ -1423,6 +1472,7 @@ def run_phase_e3_same_llm_flat_agent(wiki_meta: dict, port: int) -> dict:
             "reader_f1",
             "avg_rounds",
             "avg_tokens",
+            "avg_reasoning_tokens",
             "avg_reader_tokens",
         )
     }
@@ -1454,8 +1504,8 @@ def run_phase_e3_same_llm_flat_agent(wiki_meta: dict, port: int) -> dict:
     res_all["p_value_heavy_vs_flat_agent_reader_f1"] = paired_bootstrap_pvalue(flat_rf1_vec, heavy_f1_vec)
     res_all["complete"] = True
     out_file.write_text(json.dumps(res_all, indent=2), encoding="utf-8")
-    update_master("e3_same_llm_flat_agent_300", res_all)
-    print(f"[E3-DONE] FlatAgent={res_all['macro']} vs PairedHeavy={res_all['paired_300_heavy_ontology']}", flush=True)
+    update_master(master_key, res_all)
+    print(f"[E3{suffix.upper()}-DONE] FlatAgent={res_all['macro']} vs PairedHeavy={res_all['paired_300_heavy_ontology']}", flush=True)
     return res_all
 
 
@@ -1650,20 +1700,23 @@ def main() -> None:
     need_b1 = not (
         (BASE_DIR / "live_ccfa_full_light_latency.json").exists()
         and _json_has("live_ccfa_e3_same_llm_flat_agent_300.json", "full_passage_untruncated")
+        and _json_has("live_ccfa_e3_same_llm_flat_agent_thinking_300.json", "full_passage_untruncated")
         and _json_has("live_ccfa_e2_multihop_heavy_300.json", "complete")
         and _json_has("live_ccfa_gcp_type_repair_audit.json", "all_natural_errors_evaluated")
         and _json_has("live_ccfa_gcp_rag_accuracy_ablation.json", "complete")
     )
     if need_b1:
-        with FastJvm(18131, pool=8, xmx="5200m"):
+        with FastJvm(18131, pool=8, xmx="3200m"):
             lat_full = measure_full_light_latency(18131, wiki_meta["musique"]["qs"])
             update_master("micro_full_light_latency", lat_full)
-            with concurrent.futures.ThreadPoolExecutor(max_workers=4) as llm_pool:
-                fut_e3 = llm_pool.submit(run_phase_e3_same_llm_flat_agent, wiki_meta, 18131)
+            with concurrent.futures.ThreadPoolExecutor(max_workers=5) as llm_pool:
+                fut_e3 = llm_pool.submit(run_phase_e3_same_llm_flat_agent, wiki_meta, 18131, False)
+                fut_e3_th = llm_pool.submit(run_phase_e3_same_llm_flat_agent, wiki_meta, 18131, True)
                 fut_mh_heavy = llm_pool.submit(run_phase_e2_multihop_heavy_300, 18131)
                 fut_gcp = llm_pool.submit(run_gcp_type_and_repair_audit, 18131, wiki_meta)
                 fut_gcp_rag = llm_pool.submit(run_gcp_rag_accuracy_ablation, 18131, wiki_meta)
                 fut_e3.result()
+                fut_e3_th.result()
                 fut_mh_heavy.result()
                 gcp_aud = fut_gcp.result()
                 gcp_rag = fut_gcp_rag.result()
