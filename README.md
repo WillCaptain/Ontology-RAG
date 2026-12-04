@@ -2,13 +2,15 @@
 
 [![arXiv](https://img.shields.io/badge/arXiv-2612.05414-b31b1b.svg)](https://arxiv.org/abs/2612.05414)
 [![arXiv HTML](https://img.shields.io/badge/arXiv-HTML-d97706.svg)](https://arxiv.org/html/2612.05414)
+[![HF Paper](https://img.shields.io/badge/%F0%9F%A4%97%20HF%20Paper-2612.05414-ffd21e.svg)](https://huggingface.co/papers/2612.05414)
+[![HF Dataset](https://img.shields.io/badge/%F0%9F%A4%97%20Dataset-will--zhang%2FOntology--RAG-ffd21e.svg)](https://huggingface.co/datasets/will-zhang/Ontology-RAG)
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24773623.svg)](https://doi.org/10.5281/zenodo.24773623)
 [![Paper PDF](https://img.shields.io/badge/Paper-PDF_(14p)-dc2626.svg)](main.pdf)
 [![Supplement PDF](https://img.shields.io/badge/Supplement-PDF_(3p)-0284c7.svg)](supplement.pdf)
 [![Artifact Verified](https://img.shields.io/badge/Artifact-64%2F64_SHA--256_Verified-059669.svg)](artifact/MANIFEST.json)
 [![License](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
 
-> **Paper:** [arXiv:2612.05414](https://arxiv.org/abs/2612.05414) · [Interactive HTML](https://arxiv.org/html/2612.05414) · [14-page IEEE TKDE PDF](main.pdf) · [3-page Supplement](supplement.pdf) · **Dataset DOI:** [10.5281/zenodo.24773623](https://doi.org/10.5281/zenodo.24773623)
+> **Paper:** [arXiv:2612.05414](https://arxiv.org/abs/2612.05414) · [Interactive HTML](https://arxiv.org/html/2612.05414) · [HF Paper Page](https://huggingface.co/papers/2612.05414) · [14-page IEEE TKDE PDF](main.pdf) · [3-page Supplement](supplement.pdf) · **Data:** [HF Dataset](https://huggingface.co/datasets/will-zhang/Ontology-RAG) · [Zenodo DOI](https://doi.org/10.5281/zenodo.24773623)
 
 Official code, 12-definition executable schema, zero-LLM world snapshots (`793,490` tuples), trajectory logs (`N = 5,255` Light Mode + `N = 1,300` Heavy Mode + `9,600` Reader QA evaluations), standalone open-weights runner, and zero-dependency cryptographic reproduction suite (`./reproduce.sh`) for **Ontology-RAG** (`v1.1.0`).
 
