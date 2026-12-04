@@ -4,6 +4,20 @@
   "publication_date": "2026-12-03",
   "version": "1.1.0",
   "license": "Apache-2.0",
+  "related_identifiers": [
+    {
+      "identifier": "arXiv:2612.05414",
+      "relation": "isSupplementTo",
+      "scheme": "arxiv",
+      "resource_type": "publication-preprint"
+    },
+    {
+      "identifier": "https://github.com/WillCaptain/Ontology-RAG",
+      "relation": "isIdenticalTo",
+      "scheme": "url",
+      "resource_type": "software"
+    }
+  ],
   "creators": [
     {
       "name": "Zhang, Qunhui",

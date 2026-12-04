@@ -3,7 +3,7 @@
 \label{app:protocols}
 
 \subsection{Entitir \texttt{OntologyWorld} Runtime, Storage Backends, and Evaluation Protocols}
-All four benchmark worlds (\textbf{793,490} tuples across \texttt{musique-subject-v5}, \texttt{2wikimultihopqa-subject-v4}, \texttt{hotpotqa-subject-v4}, and \texttt{multihop-subject-v4}) run inside Entitir's \texttt{OntologyWorld} over the 12-definition schema (\texttt{spine\_v3\_subject\_definitions.json}). Entitir's \texttt{EntitirRepository} supports both \textbf{\texttt{SQLiteRepository}} (FTS5, B-tree FK indexes, and batched 400-ID \texttt{IN (...)} hydration via \texttt{LazySetValue.warmSingleFkCache} on our 8-vCPU Xeon Platinum 8369B server) and \textbf{\texttt{PostgreSQLRepository}} (which supports \texttt{pgvector} \texttt{<=>} HNSW vector pushdown and \texttt{to\_tsvector} full-text pushdown; our 100K-chunk synthetic scale benchmark in Table~7 Panel~C explicitly creates \texttt{idx\_chunk\_vec\_hnsw} and \texttt{idx\_chunk\_doc\_fk} without a GIN \texttt{to\_tsvector} index, isolating pure HNSW \texttt{nearest} scaling while leaving GIN-indexed 100K multi-hop \texttt{SubjectMention} join scaling to future work).
+All four benchmark worlds (\textbf{793,490} tuples across \texttt{musique-\allowbreak subject-v5}, \texttt{2wikimultihopqa-\allowbreak subject-v4}, \texttt{hotpotqa-\allowbreak subject-v4}, and \texttt{multihop-\allowbreak subject-v4}) run inside Entitir's \texttt{OntologyWorld} over the 12-definition schema (\texttt{spine\_\allowbreak v3\_\allowbreak subject\_\allowbreak definitions.json}). Entitir's \texttt{EntitirRepository} supports both \textbf{\texttt{SQLiteRepository}} (FTS5, B-tree FK indexes, and batched 400-ID \texttt{IN (...)} hydration via \texttt{LazySetValue.\allowbreak warmSingleFkCache} on our 8-vCPU Xeon Platinum 8369B server) and \textbf{\texttt{PostgreSQLRepository}} (which supports \texttt{pgvector} \texttt{<=>} HNSW vector pushdown and \texttt{to\_tsvector} full-text pushdown; our 100K-chunk synthetic scale benchmark in Table~7 Panel~C explicitly creates \texttt{idx\_\allowbreak chunk\_\allowbreak vec\_\allowbreak hnsw} and \texttt{idx\_\allowbreak chunk\_\allowbreak doc\_\allowbreak fk} without a GIN \texttt{to\_tsvector} index, isolating pure HNSW \texttt{nearest} scaling while leaving GIN-indexed 100K multi-hop \texttt{SubjectMention} join scaling to future work).
 
 Dense embeddings run via local loopback HTTP (\texttt{BAAI/bge-base-en-v1.5}, 109M, 768d, \textbf{\BgePassPerSec~passages/s} unbatched CPU HTTP), and \texttt{VirtualSet.rerank} uses \texttt{BAAI/bge-reranker-v2-m3} (568M, ONNX int8). Heavy Mode ($B \le 5$ rounds, \texttt{thinking: enabled}), the Controlled Same-LLM Flat-Agent baselines (evaluated under both \texttt{thinking: disabled} and \texttt{thinking: enabled}), and Controlled Single-Turn Fixed-Top-5 Reader QA (\texttt{thinking: disabled}) all use \texttt{deepseek-v4.1-flash-1017} (a hosted OpenAI-compatible reasoning LLM with 128K context window and explicit \texttt{thinking} toggle, decoded at temperature $0.0$):
 \begin{itemize}
@@ -108,7 +108,7 @@ Budget & Global $\tau$ & \texttt{auto} R@5 & \texttt{dual} RRF & Routed F1 & Rou
 \vspace{2pt}\par\noindent\parbox{\columnwidth}{\raggedright\footnotesize Forced 40\% per-dataset quantiles score \RoutQuantFortyRFive\% R@5 vs.\ \textbf{\RoutFortyMacroRFive\%} under global $\tau{=}\RoutTauForty$. All macro columns average the three dataset scores equally.}
 \end{table}
 
-\begin{lstlisting}[float=false,caption={Representative Heavy Mode \texttt{VirtualSet} trajectory (2-hop Subject bridge traversal).},label={lst:trace-subject}]
+\begin{lstlisting}[float=t,caption={Representative Heavy Mode \texttt{VirtualSet} trajectory (2-hop Subject bridge traversal).},label={lst:trace-subject}]
 // Round 1: Hybrid seed + provenance rerank discovers anchor p:00007
 let v = chunks.nearest(c -> c.chunk_vector)("The Newcomers film cast");
 let l = chunks.fts(c -> [c.section_path, c.content])("The Newcomers film cast");
@@ -122,7 +122,8 @@ chunks.filter(c -> c.chunk_key == "p:00007").subject_mentions().filter(m -> m.sa
   .take(6).map(c -> [c.chunk_key, c.document().title, c.content]).to_list()
 \end{lstlisting}
 
-\begin{lstlisting}[language={},float=t,caption={Summary of the generic Heavy Mode system prompt in \texttt{OntologyRagRetriever.retrieveHeavy} (auto-introspected schema + \mainlstref\ syntactic reference).},label={lst:prompt-heavy}]
+\noindent\begin{minipage}{\columnwidth}
+\begin{lstlisting}[language={},float=false,caption={Summary of the generic Heavy Mode system prompt in \texttt{OntologyRagRetriever.retrieveHeavy} (auto-introspected schema + \mainlstref\ syntactic reference).},label={lst:prompt-heavy}]
 You are an Ontology-RAG Heavy-Mode multi-hop retrieval agent operating over a live Entitir
 OntologyWorld via read-only Outline VirtualSet expressions (<= 5 rounds).
 Provided context: (1) live world schema (Folder, Document, DocumentLink, Chunk, Subject,
@@ -130,6 +131,7 @@ SubjectMention); (2) generic Light Mode Outline expression as a VirtualSet opera
 Every chunk_key in final_chunks MUST appear in prior round observations. Return JSON:
 {"done": true|false, "expressions": ["..."], "final_chunks": ["p:XXXXX", ...], "answer": "..."}
 \end{lstlisting}
+\end{minipage}
 
 \begin{lstlisting}[float=*t,basicstyle=\ttfamily\fontsize{6.5}{7.3}\selectfont,caption={Complete unabridged verbatim Light Mode \texttt{Outline} \texttt{VirtualSet} expression (\texttt{light\_rerank\_body}, zero dataset-specific branches, zero LLM calls). Setting the final \texttt{rerank} cross-encoder weight from \texttt{1.00} to \texttt{-1.00} disables provenance conditioning for the paired Lemma~1 ablation.},label={lst:light-full}]
 // Specificity helper inlined at each occurrence of spec(m):

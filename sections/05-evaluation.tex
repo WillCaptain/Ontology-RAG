@@ -135,10 +135,10 @@ Table~\ref{tab:hipporag-trio} establishes two primary findings (because publishe
 \centering
 \begin{tikzpicture}
 \begin{axis}[
-  ybar=2.0pt,
+  ybar=2.6pt,
   width=0.96\linewidth,
   height=3.15cm,
-  bar width=6.5pt,
+  bar width=6.2pt,
   ymin=55, ymax=120,
   ylabel={Score (\%, $n{=}300$)},
   symbolic x coords={MuRFive,TwRFive,HpRFive,MacroRFive,MacroAG},
@@ -189,7 +189,7 @@ System / Pipeline & \shortstack{Qry\\LLM} & \shortstack{Hits\\@4} & \shortstack{
 \multicolumn{8}{@{}l}{\emph{Published MultiHop-RAG chunk-overlap baselines ($N=2{,}255$)}} \\
 COLM'24 \texttt{bge-large} / \texttt{voyage+CE}~\cite{tang2024multihoprag} & 0 & 66.25 & 74.67 & -- & -- & -- & -- \\
 ACL'25 \texttt{QD+RR} (18.9s decomp.)~\cite{ammann2025qdrr} & $1+$ & 76.30 & 87.20 & -- & -- & -- & -- \\
-Multi-Meta-RAG (\texttt{bge} / \texttt{voyage})~\cite{poliakov2024multimetarag} & $1$ & 79.20 & 90.42 & -- & -- & -- & 33.88 \\
+Multi-Meta-RAG (\texttt{voyage-02})~\cite{poliakov2024multimetarag} & $1$ & 79.20 & 90.42 & -- & -- & -- & 33.88 \\
 \midrule
 \multicolumn{8}{@{}l}{\emph{Pure-Entitir Generic Execution across All $N=2{,}255$ Answerable Queries (\textbf{0} LLM)}} \\
 \texttt{Entitir Flat Dense} (\texttt{nearest}) & \textbf{0} & \MHFullFlatHitsFour & \MHFullFlatHitsTen & \MHFullFlatSFfour & \MHFullFlatSFten & \MHFullFlatADten & \MHFullFlatMAP \\

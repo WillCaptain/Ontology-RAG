@@ -1,12 +1,36 @@
 # Ontology-RAG: Zero-LLM-Index Subject-Document Ontologies and Receiver-Typed `VirtualSet` Traversal for Multi-Hop Reasoning
 
+[![arXiv](https://img.shields.io/badge/arXiv-2612.05414-b31b1b.svg)](https://arxiv.org/abs/2612.05414)
+[![arXiv HTML](https://img.shields.io/badge/arXiv-HTML-d97706.svg)](https://arxiv.org/html/2612.05414)
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24773623.svg)](https://doi.org/10.5281/zenodo.24773623)
-[![Paper PDF](https://img.shields.io/badge/Paper-PDF_(14p)-b31b1b.svg)](main.pdf)
+[![Paper PDF](https://img.shields.io/badge/Paper-PDF_(14p)-dc2626.svg)](main.pdf)
 [![Supplement PDF](https://img.shields.io/badge/Supplement-PDF_(3p)-0284c7.svg)](supplement.pdf)
 [![Artifact Verified](https://img.shields.io/badge/Artifact-64%2F64_SHA--256_Verified-059669.svg)](artifact/MANIFEST.json)
 [![License](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
 
-Official code, 12-definition executable schema, zero-LLM world snapshots (`793,490` tuples), trajectory logs (`N = 5,255` Light Mode + `N = 1,300` Heavy Mode + `9,600` Reader QA evaluations), standalone open-weights runner, and zero-dependency cryptographic reproduction suite for **Ontology-RAG** (`v1.1.0`).
+> **Paper:** [arXiv:2612.05414](https://arxiv.org/abs/2612.05414) · [Interactive HTML](https://arxiv.org/html/2612.05414) · [14-page IEEE TKDE PDF](main.pdf) · [3-page Supplement](supplement.pdf) · **Dataset DOI:** [10.5281/zenodo.24773623](https://doi.org/10.5281/zenodo.24773623)
+
+Official code, 12-definition executable schema, zero-LLM world snapshots (`793,490` tuples), trajectory logs (`N = 5,255` Light Mode + `N = 1,300` Heavy Mode + `9,600` Reader QA evaluations), standalone open-weights runner, and zero-dependency cryptographic reproduction suite (`./reproduce.sh`) for **Ontology-RAG** (`v1.1.0`).
+
+### At-a-Glance Multi-Hop RAG Leaderboard (`MuSiQue`, `2WikiMultiHopQA`, `HotpotQA` — `N = 3,000` Queries)
+
+| System / Mode | Encoder / Reranker | Offline Indexing LLM | Query LLM Calls | MuSiQue R@5 | 2Wiki R@5 | HotpotQA R@5 | **3-Bench Macro R@5** | QA F1 (EM) |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| **`Ontology-RAG Heavy Mode` (Ours, Alg. 1)** | **109M + 568M** | **0 calls (`0` tok)** | $\le 5$ rds | **85.40%** | **99.62%** | **99.40%** | **94.81%** | **74.36 (62.71%)** |
+| **`Ontology-RAG Auto Router` (Ours, $\tau=0.75$)** | **109M + 568M** | **0 calls (`0` tok)** | **0.4x budget** | **82.26%** | **97.07%** | **98.05%** | **92.46%** | **71.66 (61.61%)** |
+| `HippoRAG 2` (Llama-3.3-70B, ICML'25) | 7B NV-Embed-v2 | 27,586 calls | 1 call | 74.7% | 90.4% | 96.3% | 87.1% | 65.0 (55.0%) |
+| **`Ontology-RAG Light Mode` (Ours, Listing 1)** | **109M + 568M** | **0 calls (`0` tok)** | **0 calls** | **69.45%** | **93.90%** | **96.10%** | **86.48%** (`86.39%` held-out) | **66.97 (57.47%)** |
+| `IRCoT + LinearRAG` (ICLR'26) | 110M MPNet | **0 calls (`0` tok)** | 3–5 calls | 67.2% | 92.6% | 93.4% | 84.4% | 68.6 (57.9%) |
+| **`Ontology-RAG Light w/o rerank` (Ours)** | **109M BGE only** | **0 calls (`0` tok)** | **0 calls** | **62.27%** | **94.65%** | **93.55%** | **83.49%** | **65.15 (55.60%)** |
+| `IRCoT + HippoRAG` (NeurIPS'24) | 7B Contriever/NV | 27,586 calls | 3–8 calls | 59.9% | 93.0% | 89.8% | 80.9% | 61.1 (49.7%) |
+| `NV-Embed-v2` (7B Dense SOTA) | 7B NV-Embed-v2 | 0 calls | 0 calls | 69.7% | 76.5% | 94.5% | 80.2% | 60.8 (51.7%) |
+| `LinearRAG` (Zero-LLM Graph, ICLR'26) | 110M MPNet | **0 calls (`0` tok)** | 0 calls | 58.7% | 89.2% | 90.8% | 79.6% | 61.5 (51.2%) |
+| `HippoRAG` (Llama-3.3-70B, NeurIPS'24) | 7B | 27,586 calls | 1 call | 53.2% | 90.4% | 77.3% | 73.6% | 56.8 (47.9%) |
+| `RAPTOR` (Hierarchical Tree, ICLR'24) | 7B | $O(\|P\|)$ calls | 0 calls | 61.0% | 66.0% | 90.2% | 72.4% | 50.8 (39.3%) |
+| `LightRAG` / `GraphRAG` | API | 152M tokens | 1+ calls | — | — | — | — | 55.2 (44.6%) |
+
+- **Zero-Shot Cross-Domain Transfer (`MultiHop-RAG`, `N = 2,255` News Queries):** Unmodified Listing 1 (`0` Index LLM, `0` Query LLM) transfers zero-shot at **`78.45%` `Hits@4`** and leads implicit **`Inference` queries at `83.33%` `StrictFact@4`**, while ontology-free `Entitir Hybrid + Rerank + Div.` leads explicit multi-clause queries at **`80.71%` `Hits@4`**.
+- **Controlled Reader Protocol Note:** Published baselines use their reported readers (`Llama-3.3-70B` or `GPT-4o-mini`); all Entitir / Ontology-RAG rows share a controlled fixed-top-5 `deepseek-v4.1-flash-1017` reader (`temp=0.0`), where Light Mode gains **`+13.98` F1 / `+12.64 pp` EM** over `Entitir Flat Dense` (`52.99` F1 / `44.83%` EM, $p < 0.0001$).
 
 <p align="center">
   <img src="assets/pareto-frontier.svg" alt="Ontology-RAG Multi-Hop Recall@5 vs Offline Indexing Cost" width="100%"/>
@@ -61,20 +85,14 @@ Multi-hop retrieval-augmented generation (RAG) confronts four coupled failure mo
 
 ---
 
-## Headline Empirical Results (`v1.1.0` — Exact Match with `main.pdf` Tables 4, 5 & 7)
+## Detailed Empirical Breakdown (`v1.1.0` — Exact Match with `main.pdf` Tables 4, 5 & 7)
 
-### 1. Wikipedia Multi-Hop Benchmark Trio (`MuSiQue`, `2WikiMultiHopQA`, `HotpotQA`)
+### 1. Controlled Pure-Entitir Ablation & Same-LLM Paired Controls (`MuSiQue`, `2WikiMultiHopQA`, `HotpotQA`)
 
-Evaluated under the official `OSU-NLP-Group/HippoRAG` corpus and `get_gold_docs` protocol (`N = 3,000` Light Mode queries [`150` calibration / `2,850` disjoint held-out test]; `N = 1,000` Heavy Mode queries; cross-system comparisons vs. published works rest on reader-independent `R@2`/`R@5`, while `F1`/`EM` comparisons hold strictly within our controlled `deepseek-v4.1-flash-1017` reader block):
+Evaluated under the official `OSU-NLP-Group/HippoRAG` corpus and `get_gold_docs` protocol (`N = 3,000` Light Mode queries [`150` calibration / `2,850` disjoint held-out test]; `N = 1,000` Heavy Mode queries; paired $n = 300$ Same-LLM thinking vs. non-thinking flat-agent controls):
 
 | System / Pipeline | Backbone | Index / Query LLM | MuSiQue R@5 | 2Wiki R@5 | HotpotQA R@5 | **3-Bench Macro R@5** | Controlled Reader F1 (EM) |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| `NV-Embed-v2` (published) | 7B | 0 / 0 | 69.7% | 76.5% | 94.5% | 80.2% | — |
-| `HippoRAG` (Llama-3.3-70B, published) | 7B | 27.6K / 1 | 53.2% | 90.4% | 77.3% | 73.6% | — |
-| `LinearRAG` (ICLR'26, published) | 110M+ | **0 / 0** | 58.7% | 89.2% | 90.8% | 79.6% | — |
-| `HippoRAG 2` (Llama-3.3-70B, published) | 7B | 27.6K / 1 | 74.7% | 90.4% | 96.3% | 87.1% | — |
-| `IRCoT + HippoRAG` (published) | 7B | 27.6K / 3–8 | 59.9% | 93.0% | 89.8% | 80.9% | — |
-| `IRCoT + LinearRAG` (ICLR'26, published) | 110M+ | **0** / 3–5 | 67.2% | 92.6% | 93.4% | 84.4% | — |
 | `Entitir Flat Dense` (`chunks.nearest`) | 109M | **0 / 0** | 54.98% | 68.27% | 83.70% | 68.98% | 52.99 (44.83%) |
 | `Entitir Flat Dense + Rerank` | 109M+568M | **0 / 0** | 59.72% | 71.03% | 89.50% | 73.42% | — |
 | `Ontology-RAG Light Mode w/o rerank` | 109M | **0 / 0** | 62.27% | 94.65% | 93.55% | 83.49% | 65.15 (55.60%) |
@@ -173,6 +191,7 @@ Ontology-RAG/
 
 ## Archival Artifacts & Companion Papers
 
+- **Ontology-RAG Paper (`arXiv:2612.05414`)**: [Abstract (`arxiv.org/abs/2612.05414`)](https://arxiv.org/abs/2612.05414) · [HTML (`arxiv.org/html/2612.05414`)](https://arxiv.org/html/2612.05414) · [DOI (`10.48550/arXiv.2612.05414`)](https://doi.org/10.48550/arXiv.2612.05414)
 - **Zenodo Reproducibility Dataset (`v1.1.0`)**: [`10.5281/zenodo.24773623`](https://doi.org/10.5281/zenodo.24773623) (Concept DOI: [`10.5281/zenodo.24768576`](https://doi.org/10.5281/zenodo.24768576); Initial `v1.0.0`: [`10.5281/zenodo.24768577`](https://doi.org/10.5281/zenodo.24768577))
 - **Generic Constraints Projection (GCP) & Self-Type (`~this`) Theory**: [`arXiv:2607.19693`](https://doi.org/10.48550/arXiv.2607.19693)
 - **`VirtualSet` Executable Ontology Algebra**: [`arXiv:2607.18821`](https://doi.org/10.48550/arXiv.2607.18821)
@@ -182,13 +201,26 @@ Ontology-RAG/
 ## Citation
 
 ```bibtex
-@misc{zhang2026ontologyrag,
+@article{zhang2026ontologyrag,
+  author        = {Zhang, Qunhui},
+  title         = {{Ontology-RAG}: Zero-{LLM}-Index Subject--Document Ontologies and Receiver-Typed {VirtualSet} Traversal for Multi-Hop Reasoning},
+  journal       = {arXiv preprint arXiv:2612.05414},
+  year          = {2026},
+  eprint        = {2612.05414},
+  archivePrefix = {arXiv},
+  primaryClass  = {cs.IR},
+  doi           = {10.48550/arXiv.2612.05414},
+  url           = {https://arxiv.org/abs/2612.05414}
+}
+
+@dataset{zhang2026ontologyrag_artifact,
   author       = {Zhang, Qunhui},
-  title        = {{Ontology-RAG}: Zero-{LLM}-Index Subject--Document Ontologies and Receiver-Typed {VirtualSet} Traversal for Multi-Hop Reasoning},
+  title        = {{Ontology-RAG} Reproducibility Artifact (v1.1.0)},
   year         = {2026},
   publisher    = {Zenodo},
+  version      = {1.1.0},
   doi          = {10.5281/zenodo.24773623},
-  url          = {https://github.com/WillCaptain/Ontology-RAG}
+  url          = {https://doi.org/10.5281/zenodo.24773623}
 }
 ```
 

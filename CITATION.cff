@@ -10,9 +10,31 @@ authors:
 version: "1.1.0"
 date-released: "2026-12-03"
 doi: "10.5281/zenodo.24773623"
+identifiers:
+  - type: other
+    value: "arXiv:2612.05414"
+    description: "arXiv preprint"
+  - type: doi
+    value: "10.48550/arXiv.2612.05414"
+    description: "arXiv DOI"
+  - type: doi
+    value: "10.5281/zenodo.24773623"
+    description: "Zenodo v1.1.0 Reproducibility Artifact DOI"
 license: Apache-2.0
 repository-code: "https://github.com/WillCaptain/Ontology-RAG"
-url: "https://doi.org/10.5281/zenodo.24773623"
+url: "https://arxiv.org/abs/2612.05414"
+preferred-citation:
+  type: article
+  authors:
+    - family-names: Zhang
+      given-names: Qunhui
+      affiliation: "School of Software, Shanghai Jiao Tong University"
+      email: will_zhang@sjtu.edu.cn
+  title: "Ontology-RAG: Zero-LLM-Index Subject-Document Ontologies and Receiver-Typed VirtualSet Traversal for Multi-Hop Reasoning"
+  journal: "arXiv preprint arXiv:2612.05414"
+  year: 2026
+  doi: "10.48550/arXiv.2612.05414"
+  url: "https://arxiv.org/abs/2612.05414"
 keywords:
   - retrieval-augmented-generation
   - graphrag
