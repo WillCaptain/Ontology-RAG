@@ -9990,55 +9990,57 @@
   "paired_300_heavy_ontology": {
     "per_ds": {
       "musique": {
-        "recall_5": 84.33,
-        "all_gold_5": 66.0,
-        "em": 61.0,
-        "f1": 68.87
+        "recall_5": 83.75,
+        "all_gold_5": 60.0,
+        "em": 63.0,
+        "f1": 70.19
       },
       "2wiki": {
         "recall_5": 100.0,
         "all_gold_5": 100.0,
-        "em": 77.0,
-        "f1": 84.07
+        "em": 70.0,
+        "f1": 77.18
       },
       "hotpot": {
         "recall_5": 99.5,
         "all_gold_5": 99.0,
-        "em": 68.0,
-        "f1": 81.85
+        "em": 67.0,
+        "f1": 79.17
       }
     },
-    "macro_recall_5": 94.61,
-    "macro_all_gold_5": 88.33,
-    "macro_em": 68.67,
-    "macro_f1": 78.26
+    "macro_recall_5": 94.42,
+    "macro_all_gold_5": 86.33,
+    "macro_em": 66.67,
+    "macro_f1": 75.51
   },
   "paired_300_light_ontology": {
     "per_ds": {
       "musique": {
-        "recall_5": 67.67,
-        "all_gold_5": 39.0,
-        "em": 46.0,
-        "f1": 53.27
+        "recall_5": 64.92,
+        "all_gold_5": 34.0,
+        "em": 45.0,
+        "f1": 51.75
       },
       "2wiki": {
-        "recall_5": 98.25,
-        "all_gold_5": 94.0,
-        "em": 65.0,
-        "f1": 71.88
+        "recall_5": 97.75,
+        "all_gold_5": 92.0,
+        "em": 64.0,
+        "f1": 72.04
       },
       "hotpot": {
-        "recall_5": 98.0,
-        "all_gold_5": 96.0,
-        "em": 69.0,
-        "f1": 80.49
+        "recall_5": 97.0,
+        "all_gold_5": 94.0,
+        "em": 68.0,
+        "f1": 78.02
       }
     },
-    "macro_recall_5": 87.97,
-    "macro_f1": 68.55
+    "macro_recall_5": 86.56,
+    "macro_all_gold_5": 73.33,
+    "macro_em": 59.0,
+    "macro_f1": 67.27
   },
-  "p_value_heavy_vs_flat_agent_r5": 0.0012,
-  "p_value_heavy_vs_flat_agent_f1": 0.0001,
-  "p_value_heavy_vs_flat_agent_reader_f1": 0.0807,
+  "p_value_heavy_vs_flat_agent_r5": 0.0032,
+  "p_value_heavy_vs_flat_agent_f1": 0.0003,
+  "p_value_heavy_vs_flat_agent_reader_f1": 0.7664,
   "complete": true
 }

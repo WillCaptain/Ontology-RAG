@@ -1,8 +1,8 @@
 {
-  "title": "Ontology-RAG Reproducibility Artifact (v1.1.0): Zero-LLM Subject-Document Ontologies, Receiver-Typed VirtualSet Traversal, Causal GCP-for-RAG Ablation, and 100K pgvector Benchmarks",
+  "title": "Ontology-RAG Reproducibility Artifact (v1.2.0): Zero-LLM Subject-Document Ontologies, Production VirtualSet Traversal, Causal GCP-for-RAG Ablation, and 100K pgvector Benchmarks",
   "upload_type": "dataset",
-  "publication_date": "2026-12-03",
-  "version": "1.1.0",
+  "publication_date": "2026-12-12",
+  "version": "1.2.0",
   "license": "Apache-2.0",
   "related_identifiers": [
     {

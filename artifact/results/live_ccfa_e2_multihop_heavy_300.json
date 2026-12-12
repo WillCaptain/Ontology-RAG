@@ -1,65 +1,84 @@
 {
   "count": 300,
+  "engine": {
+    "release": "v1.2.0",
+    "repo": "ones/ontology-rag",
+    "commit": "ddd20e6fe",
+    "tool": "ontology_rag_bench_retrieve",
+    "light_expression_version": "v3 (pre48 + meta-rerank + hop2=0.65)"
+  },
   "summary": {
     "count": 300,
-    "doc_hits_4": 94.0,
-    "doc_hits_10": 98.67,
-    "hits_4": 77.33,
-    "hits_10": 87.67,
-    "strict_fact_4": 77.33,
-    "strict_fact_10": 87.67,
-    "all_docs_4": 26.33,
-    "all_docs_10": 51.0,
-    "all_facts_10": 33.67,
-    "map_10": 43.06,
-    "avg_uniq_docs_top4": 2.77,
+    "doc_hits_4": 99.33,
+    "doc_hits_10": 100.0,
+    "hits_4": 93.0,
+    "hits_10": 96.33,
+    "strict_fact_4": 93.0,
+    "strict_fact_10": 96.33,
+    "all_docs_4": 52.33,
+    "all_docs_10": 69.0,
+    "all_facts_10": 45.67,
+    "map_10": 61.21,
+    "avg_uniq_docs_top4": 2.847,
     "by_type": {
       "comparison_query": {
         "count": 114,
-        "doc_hits_4": 92.11,
-        "doc_hits_10": 97.37,
-        "hits_4": 78.95,
-        "hits_10": 90.35,
-        "strict_fact_4": 78.95,
-        "strict_fact_10": 90.35,
-        "all_docs_4": 40.35,
-        "all_docs_10": 72.81,
-        "all_facts_10": 50.88,
-        "map_10": 50.56,
-        "avg_uniq_docs_top4": 2.623
+        "doc_hits_4": 99.12,
+        "doc_hits_10": 100.0,
+        "hits_4": 96.49,
+        "hits_10": 99.12,
+        "strict_fact_4": 96.49,
+        "strict_fact_10": 99.12,
+        "all_docs_4": 73.68,
+        "all_docs_10": 87.72,
+        "all_facts_10": 65.79,
+        "map_10": 73.74,
+        "avg_uniq_docs_top4": 2.675
       },
       "inference_query": {
         "count": 109,
-        "doc_hits_4": 95.41,
+        "doc_hits_4": 100.0,
         "doc_hits_10": 100.0,
-        "hits_4": 81.65,
-        "hits_10": 90.83,
-        "strict_fact_4": 81.65,
-        "strict_fact_10": 90.83,
-        "all_docs_4": 12.84,
-        "all_docs_10": 33.03,
-        "all_facts_10": 21.1,
-        "map_10": 41.85,
-        "avg_uniq_docs_top4": 3.028
+        "hits_4": 90.83,
+        "hits_10": 92.66,
+        "strict_fact_4": 90.83,
+        "strict_fact_10": 92.66,
+        "all_docs_4": 31.19,
+        "all_docs_10": 51.38,
+        "all_facts_10": 29.36,
+        "map_10": 52.97,
+        "avg_uniq_docs_top4": 3.303
       },
       "temporal_query": {
         "count": 77,
-        "doc_hits_4": 94.81,
-        "doc_hits_10": 98.7,
-        "hits_4": 68.83,
-        "hits_10": 79.22,
-        "strict_fact_4": 68.83,
-        "strict_fact_10": 79.22,
-        "all_docs_4": 24.68,
-        "all_docs_10": 44.16,
-        "all_facts_10": 25.97,
-        "map_10": 33.66,
-        "avg_uniq_docs_top4": 2.623
+        "doc_hits_4": 98.7,
+        "doc_hits_10": 100.0,
+        "hits_4": 90.91,
+        "hits_10": 97.4,
+        "strict_fact_4": 90.91,
+        "strict_fact_10": 97.4,
+        "all_docs_4": 50.65,
+        "all_docs_10": 66.23,
+        "all_facts_10": 38.96,
+        "map_10": 54.32,
+        "avg_uniq_docs_top4": 2.455
       }
     },
-    "avg_rounds": 3.07,
-    "avg_tokens": 3551.0,
-    "gcp_raw_pass_pct": 85.84
+    "avg_rounds": 2.72,
+    "avg_tokens": 3146.2,
+    "rerank_applied_pct": 100.0,
+    "latency_ms": {
+      "median": 33007.0,
+      "mean": 37512.4,
+      "p90": 57862
+    },
+    "engine": {
+      "release": "v1.2.0",
+      "repo": "ones/ontology-rag",
+      "commit": "ddd20e6fe",
+      "tool": "ontology_rag_bench_retrieve",
+      "light_expression_version": "v3 (pre48 + meta-rerank + hop2=0.65)"
+    }
   },
   "raw_unreranked_summary": {
     "count": 300,
@@ -123,5 +142,6 @@
     "gcp_raw_pass_pct": 85.84
   },
   "reranked_upgraded": true,
+  "native_terminal_rerank": true,
   "complete": true
 }

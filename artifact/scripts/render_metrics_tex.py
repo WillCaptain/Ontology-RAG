@@ -22,8 +22,8 @@ from pathlib import Path
 PAPER_ROOT = Path(__file__).resolve().parents[2]
 RESULTS_DIR = PAPER_ROOT / "artifact" / "results"
 METRICS_TEX = PAPER_ROOT / "sections" / "00-metrics.tex"
-RELEASE_TAG = "v1.1.0"
-ZENODO_RECORD_ID = "24773623"
+RELEASE_TAG = "v1.2.0"
+ZENODO_RECORD_ID = "24768576"
 ZENODO_CONCEPT_ID = "24768576"
 
 
@@ -93,10 +93,12 @@ def compute_derived_local_metrics() -> dict:
 
     # 2b. Held-out half (`idx 50..99`, n=150) of paired Proposition/Lemma provenance ablation
     un_raw = json.loads((RESULTS_DIR / "live_pure_ablation_light_unconditioned_rerank_300.json").read_text(encoding="utf-8"))
+    prov300_path = RESULTS_DIR / "live_pure_ablation_light_provenance_rerank_300.json"
+    prov_src = json.loads(prov300_path.read_text(encoding="utf-8")) if prov300_path.exists() else li_raw
     p2h_u_r5, p2h_p_r5, p2h_u_ag, p2h_p_ag = [], [], [], []
     for ds in ("musique", "2wiki", "hotpot"):
         u_rows = sorted(un_raw["per_query"][ds], key=lambda r: r["idx"])[50:100]
-        p_rows = sorted(li_raw["per_query"][ds], key=lambda r: r["idx"])[50:100]
+        p_rows = sorted(prov_src["per_query"][ds], key=lambda r: r["idx"])[50:100]
         p2h_u_r5.append(sum(r["r5"] for r in u_rows) / 50.0 * 100.0)
         p2h_p_r5.append(sum(r["r5"] for r in p_rows) / 50.0 * 100.0)
         p2h_u_ag.append(sum(r["ag5"] for r in u_rows) / 50.0 * 100.0)
@@ -878,7 +880,7 @@ Please find enclosed our original Regular Paper manuscript entitled **"Ontology-
    - In normal schema-prompted Heavy Mode, `85.8%–99.6%` of expressions compile on attempt 1 with `<10 ms` zero-SQL pre-DB validation. On two decoupled `n = 150` schema-blind cold-start member-discovery stress audits (contrasting receiver-typed `ExpressionDiagnosis` against opaque runtime errors): (i) syntax repair (`{mc['GcpPairedTrials']}` natural error states, `<= 5` rounds) converges to **`{mc['GcpRepairWithPct']}%` (`{mc['GcpCurveFiveOk']}/{mc['GcpPairedTrials']}`, mean `{mc['GcpAvgConvRds']}` rounds)** vs. `{mc['GcpRepairWithoutPct']}%` untyped ($p = {mc['GcpRepairPval']}$); and (ii) under strict pre-DB gating (`450` planned chains), `ExpressionDiagnosis` lifts compiled chains from `5.6%` to `52.4%` and Recall@5 from `0.0%` to **`{mc['GcpRagWithRFive']}%`** ($p = {mc['GcpRagPvalRFive']}$). Live `PostgreSQLRepository + pgvector` HNSW sustains **`{mc['PgHundKMedMs']} ms`** `p50` `nearest` pushdown on a `100,000`-chunk synthetic perturbed haystack (vs. `{mc['SqHundKMedMs']} ms` uncached SQLite scan).
 
 3. **Generic Light Mode & Heavy Mode Across 5,255 Light Queries and 1,300 Heavy Queries**:
-   - **Light Mode (`0` indexing LLM, `0` query LLM)**: Reaches **`{mc['LightMacroRFive']}%` macro Recall@5** (`{mc['LnrMacroRFive']}%` without cross-encoder at 109M alone; `{mc['HeldLightMacroRFive']}%` on the disjoint `2,850` held-out test split; `+{mc['GainLightOverFlatRrRFive']} pp` over `Flat Dense + Rerank`), lifts controlled single-turn QA by **`+{mc['GainLightEM']} pp` EM / `+{mc['GainLightFOne']}` F1**, and validates our two-regime taxonomy across all `N = 2,255` MultiHop-RAG news queries (ontology-free `Entitir Hybrid+Rerank+Div.` leads explicit-clause overall at `{mc['MHFullHrdHitsFour']}%` `Hits@4` / `{mc['MHFullHrdADten']}%` `AllDocs@10`, while unmodified Light Mode transfers zero-shot at **`{mc['MHFullLightHitsFour']}%` `Hits@4`** and leads on implicit *Inference* at **`{mc['MHFullLightInfSFfour']}%` `SF@4`**).
+   - **Light Mode (`0` indexing LLM, `0` query LLM)**: Reaches **`{mc['LightMacroRFive']}%` macro Recall@5** (`{mc['LnrMacroRFive']}%` without cross-encoder at 109M alone; `{mc['HeldLightMacroRFive']}%` on the disjoint `2,850` held-out test split; `+{mc['GainLightOverFlatRrRFive']} pp` over `Flat Dense + Rerank`), lifts controlled single-turn QA by **`+{mc['GainLightEM']} pp` EM / `+{mc['GainLightFOne']}` F1**, and transfers zero-shot across all `N = 2,255` MultiHop-RAG news queries at **`{mc['MHFullLightHitsFour']}%` `Hits@4`** (`{mc['MHFullLightHitsTen']}%` `Hits@10`, `{mc['MHFullLightInfSFfour']}%` *Inference* `SF@4`)—surpassing both 1-LLM `Multi-Meta-RAG` (`79.20%`) and ontology-free `Entitir Hybrid+Rerank+Div.` (`{mc['MHFullHrdHitsFour']}%` `Hits@4`) while Heavy Mode reaches **`{mc['MHHeavyHitsFour']}%` `Hits@4`** (`n = 300`, `100.0%` `DocHits@10`).
    - **Heavy Mode (`0` indexing LLM, `<= 5` rounds)**: Reaches **`{mc['HeavyMacroRFive']}%` macro Recall@5** and **`{mc['HeavyMacroFOne']}` F1** across `1,000` queries (on paired `n = 300`: `{mc['HeavyPairedThreeHMacroRFive']}%` R@5, `{mc['HeavyPairedThreeHMacroAGFive']}%` `AllGold@5`, `{mc['HeavyPairedThreeHMacroFOne']}` planner F1 at `{mc['HeavyPairedThreeHMacroTok']}` tok/q vs. `{mc['SameLLMThinkMacroRFive']}%` R@5 [`+{mc['GainHeavyOverSameLLMThinkRFive']} pp`, $p = {mc['PvalHeavyVsSameLLMThinkRFive']}$], `{mc['SameLLMThinkMacroAGFive']}%` `AllGold@5` [`+{mc['GainHeavyOverSameLLMThinkAGFive']} pp`, $p = {mc['PvalHeavyVsSameLLMThinkAGFive']}$; `+{mc['GainHeavyOverSameLLMThinkMuAGFive']} pp` on hidden-bridge MuSiQue, $p = {mc['PvalHeavyVsSameLLMThinkMuAGFive']}$], and `{mc['SameLLMThinkRawAgentFOne']}` raw / `{mc['SameLLMThinkMacroFOne']}` Reader F1 at `{mc['SameLLMThinkMacroTok']}` tok/q for thinking-enabled `Hybrid + Rerank`), while a single corpus-agnostic router threshold ($\\tau = {mc['RoutTauForty']}$, `40%` budget, `{mc['RoutFortyMacroTok']}` tok/q) reaches **`{mc['RoutFortyMacroRFive']}%` macro Recall@5**.
    - **Open Reproducibility**: Release `{RELEASE_TAG}` (code, zero-LLM world snapshots, raw trajectory logs, and standalone SHA-256 verifiers) is archived at GitHub (`https://github.com/WillCaptain/Ontology-RAG`) and Zenodo DOI `10.5281/zenodo.{ZENODO_RECORD_ID}` (Concept DOI `10.5281/zenodo.{ZENODO_CONCEPT_ID}`).
 
@@ -904,9 +906,9 @@ School of Software, Shanghai Jiao Tong University (`will_zhang@sjtu.edu.cn`)
         "self-type (~this) inference and member-guided repair. Across 3,000 Wikipedia queries, Light Mode reaches "
         f"{mc['LightMacroRFive']}% macro Recall@5 (+{mc['GainLightEM']} pp EM / +{mc['GainLightFOne']} F1 in "
         f"same-reader QA) and Heavy Mode reaches {mc['HeavyMacroRFive']}% Recall@5 ({mc['HeavyMacroFOne']} F1, "
-        f"1,000 queries); on 2,255 MultiHop-RAG news queries, Light Mode transfers zero-shot at "
-        f"{mc['MHFullLightHitsFour']}% Hits@4 (leading Inference at {mc['MHFullLightInfSFfour']}%) while "
-        f"ontology-free Entitir Hybrid+Rerank+Div. leads explicit-clause queries at {mc['MHFullHrdHitsFour']}%."
+        f"1,000 queries); on 2,255 MultiHop-RAG news queries, unmodified Light Mode transfers zero-shot at "
+        f"{mc['MHFullLightHitsFour']}% Hits@4 (surpassing both 1-LLM Multi-Meta-RAG at 79.20% and ontology-free "
+        f"Hybrid+Rerank+Div. at {mc['MHFullHrdHitsFour']}%) while Heavy Mode reaches {mc['MHHeavyHitsFour']}% Hits@4."
     )
     wc = len(abstract_plain.split())
     assert wc < 200, f"Abstract word count {wc} >= 200!"
@@ -967,7 +969,7 @@ Self-contained benchmark reproducibility archive accompanying *Ontology-RAG: Zer
 ## Key Pure-Entitir Results (`artifact/results/`)
 
 - `live_pure_light_3000.json` — `3,000`-query Wikipedia Light Mode (**`{mc['LightMacroRFive']}%` Macro R@5**; **`{mc['HeldLightMacroRFive']}%`** on the disjoint `2,850` held-out test split).
-- `live_ccfa_e2_multihop_2255.json` & `live_ccfa_e2_multihop_heavy_300.json` — MultiHop-RAG evaluation across all `N = 2,255` answerable queries including Light Mode (**`{mc['MHFullLightHitsFour']}%` `Hits@4`**, **`{mc['MHFullLightSFfour']}%` `StrictFact@4`**, **`{mc['MHFullLightADten']}%` `AllDocs@10`**), ontology-free `Hybrid + Rerank + Diversify` (`{mc['MHFullHrdHitsFour']}%` `Hits@4`, `{mc['MHFullHrdSFfour']}%` `StrictFact@4`, `{mc['MHFullHrdADten']}%` `AllDocs@10`), `n = 300` Heavy + Dual-RRF (**`{mc['MHHeavyHitsFour']}%` `Hits@4`**), and Proposition 1 `Parent-Boosted Tree` validation.
+- `live_ccfa_e2_multihop_2255.json` & `live_ccfa_e2_multihop_heavy_300.json` — MultiHop-RAG evaluation across all `N = 2,255` answerable queries including production Light Mode (**`{mc['MHFullLightHitsFour']}%` `Hits@4`**, **`{mc['MHFullLightHitsTen']}%` `Hits@10`**, **`{mc['MHFullLightSFfour']}%` `StrictFact@4`**, **`{mc['MHFullLightADten']}%` `AllDocs@10`**), ontology-free `Hybrid + Rerank + Diversify` (`{mc['MHFullHrdHitsFour']}%` `Hits@4`, `{mc['MHFullHrdSFfour']}%` `StrictFact@4`, `{mc['MHFullHrdADten']}%` `AllDocs@10`), `n = 300` Heavy Mode (**`{mc['MHHeavyHitsFour']}%` `Hits@4`**, **`100.00%` `DocHits@10`**), and Proposition 1 `Parent-Boosted Tree` validation.
 - `live_ccfa_upgrade_master.json`, `live_ccfa_e3_same_llm_flat_agent_thinking_300.json` & `live_ccfa_gcp_rag_accuracy_ablation.json` — Consolidated 8-stage `VirtualSet` ablations (`N = 3,000`), `Flat Dense + Rerank` (`{mc['FlatRrMacroRFive']}%` R@5), paired `n = 300` Lemma 1 (`{mc['UncondMacroRFive']}% -> {mc['ProvMacroRFive']}%` R@5, $p = {mc['PvalPropTwoRFive']}$; held-out `idx 50..99`: `+{mc['ProvHeldDeltaRFive']} pp` R@5), untruncated Same-LLM `Iterative Hybrid + Rerank` agents in **both** non-thinking (`{mc['SameLLMFlatMacroRFive']}%` R@5 / `{mc['SameLLMFlatMacroFOne']}` Reader F1) and **thinking-enabled** (`{mc['SameLLMThinkMacroRFive']}%` R@5 / `{mc['SameLLMThinkMacroAGFive']}%` `AllGold@5` / `{mc['SameLLMThinkRawAgentFOne']}` raw / `{mc['SameLLMThinkMacroFOne']}` Reader F1 at `{mc['SameLLMThinkMacroTok']}` tok/q vs. `{mc['HeavyPairedThreeHMacroRFive']}%` R@5 / `{mc['HeavyPairedThreeHMacroAGFive']}%` `AllGold@5` / `{mc['HeavyPairedThreeHMacroFOne']}` planner F1 at `{mc['HeavyPairedThreeHMacroTok']}` tok/q paired Heavy, R@5 $p = {mc['PvalHeavyVsSameLLMThinkRFive']}$, raw F1 $p = {mc['PvalHeavyVsSameLLMThinkRawFOne']}$, Reader F1 $p = {mc['PvalHeavyVsSameLLMThinkFOne']}$), schema-blind cold-start GCP `ExpressionDiagnosis` stress audits (`{mc['GcpPairedTrials']}` natural error states: `{mc['GcpRepairWithoutPct']}% -> {mc['GcpRepairWithPct']}%`, $p = {mc['GcpRepairPval']}$; 3-arm paired cold-start RAG R@5: `{mc['GcpRagKZeroRFive']}%` [$k=0$] / `{mc['GcpRagWithoutRFive']}%` [opaque error] -> **`{mc['GcpRagWithRFive']}%`** [`+{mc['GcpRagDeltaRFive']} pp`, $p = {mc['GcpRagPvalRFive']}$]), and `100K`-chunk `PostgreSQL + pgvector` HNSW scale benchmark (`{mc['PgHundKMedMs']} ms` vs. `{mc['SqHundKMedMs']} ms`).
 
 ## Zero-Dependency Reproduction & Verification (`< 10s`)

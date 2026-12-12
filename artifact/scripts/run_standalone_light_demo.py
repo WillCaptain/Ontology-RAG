@@ -275,15 +275,15 @@ def execute_light_virtualset(
     for cid, sc in hop1.items():
         merged[cid] += sc
     for cid, sc in hop2.items():
-        merged[cid] += sc
+        merged[cid] += 0.65 * sc
 
-    cand32 = [c for c, _ in sorted(merged.items(), key=lambda x: -x[1])[:32]]
+    cand48 = [c for c, _ in sorted(merged.items(), key=lambda x: -x[1])[:48]]
     # MMR diversity selection -> Top 14
     mmr_sel: list[int] = []
     seen_docs: collections.Counter = collections.Counter()
-    while cand32 and len(mmr_sel) < 14:
+    while cand48 and len(mmr_sel) < 14:
         best_c, best_v = None, -1e9
-        for c in cand32:
+        for c in cand48:
             red = max((float(cvecs[c] @ cvecs[s]) for s in mmr_sel), default=0.0)
             doc_pen = 0.08 * seen_docs[chunks[c]["doc_id"]]
             val = 0.72 * merged[c] - 0.28 * red - doc_pen
@@ -291,7 +291,7 @@ def execute_light_virtualset(
                 best_v, best_c = val, c
         mmr_sel.append(best_c)
         seen_docs[chunks[best_c]["doc_id"]] += 1
-        cand32.remove(best_c)
+        cand48.remove(best_c)
 
     if use_rerank and rerank_fn is not None and mmr_sel:
         # Provenance-conditioned Pass-2 cross-encoder reranking (Proposition 2)

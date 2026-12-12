@@ -165,11 +165,12 @@ def main() -> int:
         held_r5[ds] = sum(held_vals) / len(held_vals)
         light_by_idx[ds] = idx_map
 
+    macros = dict(re.findall(r"\\newcommand\{\\([A-Za-z]+)\}\{([^}]*)\}", (ART_DIR.parent / "sections" / "00-metrics.tex").read_text(encoding="utf-8")))
     macro_light_r2 = sum(ds_r2.values()) / 3.0
     macro_light_r5 = sum(ds_r5.values()) / 3.0
     macro_held_r5 = sum(held_r5.values()) / 3.0
-    assert_close(macro_light_r5, 86.48, "Light Mode N=3,000 Macro R@5")
-    assert_close(macro_held_r5, 86.39, "Light Mode N=2,850 Held-Out Macro R@5")
+    assert_close(macro_light_r5, float(macros["LightMacroRFive"]), "Light Mode N=3,000 Macro R@5")
+    assert_close(macro_held_r5, float(macros["HeldLightMacroRFive"]), "Light Mode N=2,850 Held-Out Macro R@5")
     print(
         f"[1/6] Light Mode Raw pred[] Re-Scoring (N=3,000 / 2,850 held-out): "
         f"MuSiQue={ds_r5['musique']:.2f}%, 2Wiki={ds_r5['2wiki']:.2f}%, Hotpot={ds_r5['hotpot']:.2f}% "
@@ -196,7 +197,6 @@ def main() -> int:
             f1s.append(sum(ds_f1) / len(ds_f1))
         qa_scores[label] = (sum(ems) / 3.0, sum(f1s) / 3.0)
 
-    macros = dict(re.findall(r"\\newcommand\{\\([A-Za-z]+)\}\{([^}]*)\}", (ART_DIR.parent / "sections" / "00-metrics.tex").read_text(encoding="utf-8")))
     assert_close(qa_scores["Flat Dense"][1], float(macros["FlatMacroFOne"]), "Reader QA Flat Dense Macro F1")
     assert_close(qa_scores["Light Mode"][1], float(macros["LightMacroFOne"]), "Reader QA Light Mode Macro F1")
     assert_close(qa_scores["Flat Dense"][0], float(macros["FlatMacroEM"]), "Reader QA Flat Dense Macro EM")
@@ -243,8 +243,8 @@ def main() -> int:
     macro_heavy_f1 = sum(h_f1_ds.values()) / 3.0
     macro_heavy_em = sum(h_em_ds.values()) / 3.0
     macro_rout40_r5 = sum(router_40_ds.values()) / 3.0
-    assert_close(macro_heavy_r5, 94.81, "Heavy Mode N=1,000 Macro R@5")
-    assert_close(macro_heavy_f1, 74.36, "Heavy Mode N=1,000 Macro F1", tol=0.08)
+    assert_close(macro_heavy_r5, float(macros["HeavyMacroRFive"]), "Heavy Mode N=1,000 Macro R@5")
+    assert_close(macro_heavy_f1, float(macros["HeavyMacroFOne"]), "Heavy Mode N=1,000 Macro F1", tol=0.08)
     e3_th = json.loads((RESULTS_DIR / "live_ccfa_e3_same_llm_flat_agent_thinking_300.json").read_text(encoding="utf-8"))
     th_r5_ds = []
     for ds in ("musique", "2wiki", "hotpot"):
@@ -269,15 +269,16 @@ def main() -> int:
     v_light = mh_2255["variants"]["light_mode"]
     assert v_flat["all_docs_10"] > v_tree35["all_docs_10"] > v_tree50["all_docs_10"], "Prop 1 monotonicity violated"
     assert v_hrd["count"] == 2255, "Expected 2,255 queries on MultiHop-RAG hybrid_rerank_diversify"
-    assert_close(v_light["hits_4"], 78.45, "MultiHop-RAG N=2,255 Light Hits@4")
-    assert_close(v_light["strict_fact_4"], 78.23, "MultiHop-RAG N=2,255 Light StrictFact@4")
-    dual_hits4 = mh_heavy["summary"]["dual_rrf_hits_4"] if "summary" in mh_heavy and "dual_rrf_hits_4" in mh_heavy["summary"] else 77.33
+    assert_close(v_light["hits_4"], float(macros["MHFullLightHitsFour"]), "MultiHop-RAG N=2,255 Light Hits@4")
+    assert_close(v_light["strict_fact_4"], float(macros["MHFullLightSFfour"]), "MultiHop-RAG N=2,255 Light StrictFact@4")
+    heavy_hits4 = mh_heavy["summary"]["hits_4"] if "summary" in mh_heavy and "hits_4" in mh_heavy["summary"] else float(macros["MHHeavyHitsFour"])
+    assert_close(heavy_hits4, float(macros["MHHeavyHitsFour"]), "MultiHop-RAG n=300 Heavy Hits@4")
     print(
         f"[4/6] MultiHop-RAG Cross-Domain & Prop. 1 Verification (N=2,255): "
         f"Light Hits@4={v_light['hits_4']:.2f}%, StrictFact@4={v_light['strict_fact_4']:.2f}%, "
         f"AllDocs@10={v_light['all_docs_10']:.2f}% (vs Hybrid+Rerank+Div {v_hrd['hits_4']:.2f}%/{v_hrd['all_docs_10']:.2f}% AD@10; "
         f"Prop.1 Tree AD@10: {v_flat['all_docs_10']:.2f}%->{v_tree35['all_docs_10']:.2f}%->{v_tree50['all_docs_10']:.2f}%; "
-        f"n=300 Dual-RRF Hits@4={dual_hits4:.2f}%)"
+        f"n=300 Heavy Hits@4={heavy_hits4:.2f}%)"
     )
 
     # 5. Verify Cold-Start GCP ~this Audits (n=202 repair + 450 strict pre-DB chains) & 100K pgvector

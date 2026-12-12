@@ -18,7 +18,8 @@ let q_subjs = subjects.fts(s -> [s.canonical_name, s.aliases])(q).take(150)
 let q_chunk = chunks.scatter(subjectMentions.gather(q_subjs)(m -> m.subject_id)(0.0)
   .reweight(m -> if (m.salience >= 1.9) { 0.90 * spec(m) } else { ... }))(m -> m.chunk_id)(0.0);
 let hop1_raw = zc.blend(s_vec)(0.75).blend(s_lex)(0.25).blend(q_chunk)(0.32);
-let hop1_ce = hop1_raw.take(10).union(s_vec.take(8)).take(14).rerank(c -> [c.section_path, c.content])(q)(0.55)(0.65);
+let hop1_ce = hop1_raw.take(10).union(s_vec.take(8)).take(14)
+  .rerank(c -> [c.document().title, c.document().folder().name, c.document().updated_date, c.section_path, c.content])(q)(0.55)(0.65);
 let hop1 = hop1_ce.union(hop1_raw.take(24)); let seeds4 = hop1_ce.take(4);
 // 2. Hop-2 & Hop-3 bipartite SubjectMention gather/reweight/scatter + residual gating
 let subjs1 = subjects.scatter(subjectMentions.gather(seeds4)(m -> m.chunk_id)(1.0)
@@ -32,9 +33,10 @@ let hop2 = hop2_sat.gate(sig2)(0.20); // iterated once from hop2.except(seeds4.t
 let lat = seeds4.document().outgoing_doc_links().filter(l -> l.weight >= 0.5).target_doc().chunks()
   .fts_residual(c -> [c.section_path, c.content])(q)(seeds4.take(2))
   .nearest_residual(c -> c.chunk_vector)(q)(seeds4.take(3)).take(6);
-let cand = hop1.blend(hop2)(1.0).blend(hop3)(0.50).blend(lat)(0.18).take(32)
+let cand = hop1.blend(hop2)(0.65).blend(hop3)(0.50).blend(lat)(0.18).take(48)
   .mmr(c -> c.chunk_vector)(c -> [c.section_path, c.content])(c -> c.document_id)(q).take(14);
-cand.rerank(c -> [c.section_path, c.content])(q)(0.50)(1.00).diversify(c -> c.document_id)(0.12).take(K)
+cand.rerank(c -> [c.document().title, c.document().folder().name, c.document().updated_date, c.section_path, c.content])(q)(0.50)(1.00)
+  .diversify(c -> c.document_id)(0.12).take(K)
 \end{lstlisting}
 
 \subsubsection{Hybrid Hop-1 Seeding and Pass-1 \texttt{rerank} Verification}
@@ -73,7 +75,7 @@ Iterating this gated bipartite step once from top Hop-2 discoveries (\texttt{h2\
 \subsection{Provenance-Carrying \texttt{VirtualSet.rerank}, \texttt{mmr}, and \texttt{diversify}}
 \label{sec:prov-rerank}
 
-After merging multi-hop candidates (\texttt{merged.take(32)}), \texttt{VirtualSet.mmr}~\cite{carbonell1998mmr} greedily selects $M = 14$ diverse candidates by trading intrinsic ontology score $s_{\mathrm{onto}}(c)$ against uncovered query-term IDF gain, vector redundancy, and per-document group count (\texttt{SetOpSupport.mmr}):
+After merging multi-hop candidates (\texttt{merged.take(48)}), \texttt{VirtualSet.mmr}~\cite{carbonell1998mmr} greedily selects $M = 14$ diverse candidates by trading intrinsic ontology score $s_{\mathrm{onto}}(c)$ against uncovered query-term IDF gain, vector redundancy, and per-document group count (\texttt{SetOpSupport.mmr}):
 \begin{align}
 U_{\mathrm{mmr}}(c \mid S) ={} & s_{\mathrm{onto}}(c)
 + 0.24\,\frac{\sum_{t \in (\mathrm{Tok}(c) \cap Q_0) \setminus \mathrm{Tok}(S)} \mathrm{idf}(t)}{\sum_{t \in Q_0} \mathrm{idf}(t)} \nonumber\\

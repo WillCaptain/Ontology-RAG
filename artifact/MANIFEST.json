@@ -1,17 +1,17 @@
 {
-  "artifact_version": "1.1.0",
+  "artifact_version": "1.2.0",
   "paper": "Ontology-RAG: Zero-LLM-Index Subject-Document Ontologies and Receiver-Typed VirtualSet Traversal for Multi-Hop Reasoning",
   "pure_entitir_verified": true,
   "provisional": false,
-  "file_count": 64,
+  "file_count": 66,
   "files": {
     "ONTOLOGY_RAG_TECHNICAL_REPORT.md": {
-      "bytes": 2242,
-      "sha256": "8751f2ad85c7a8e0d267266bb7efa6900ef216940179232e1173fa3d897ed0c0"
+      "bytes": 2299,
+      "sha256": "48d02f97b6d7ab6d1ef1f15d608978ea6b4319425f3e2ab779257abb44674928"
     },
     "README.md": {
-      "bytes": 2242,
-      "sha256": "8751f2ad85c7a8e0d267266bb7efa6900ef216940179232e1173fa3d897ed0c0"
+      "bytes": 2299,
+      "sha256": "48d02f97b6d7ab6d1ef1f15d608978ea6b4319425f3e2ab779257abb44674928"
     },
     "SUBJECT_HEAVY_DESIGN.md": {
       "bytes": 5147,
@@ -62,20 +62,20 @@
       "sha256": "874640145b2d4c4d95c10a83ea409f976af95714f610b951107f0b89aac0e966"
     },
     "results/live_ccfa_e2_multihop_2255.json": {
-      "bytes": 11344,
-      "sha256": "05b6c03d87c43f228f873aa8f990f915f3aa4367d45404a5c2808af93b93c386"
+      "bytes": 11590,
+      "sha256": "351bdf8929a468158aa0530813d468389b58546a3867970904cb459f4581d454"
     },
     "results/live_ccfa_e2_multihop_heavy_300.json": {
-      "bytes": 3218,
-      "sha256": "81352c06380d4955db7d9a69fbfedf4e5894b1bb082f32dbe43fb7900d2939e8"
+      "bytes": 3797,
+      "sha256": "76a5fb1d4df6294f12dbd2673b18357735e12b52dc107cc019ce16f614a3dfe1"
     },
     "results/live_ccfa_e3_same_llm_flat_agent_300.json": {
-      "bytes": 204799,
-      "sha256": "22688f6d3138ddc1abb23e4f2932bf5a6bb6977657cbb5ef6047a361e9582f50"
+      "bytes": 204852,
+      "sha256": "7c4fdf88a2f9f75215b9e391b7d287b9d0243901a35d0f04c680fa438c20944b"
     },
     "results/live_ccfa_e3_same_llm_flat_agent_thinking_300.json": {
-      "bytes": 212153,
-      "sha256": "2de460854208cdf59a89f9bb3a06d58f7351a0be4703e4970f5f5610a05dd964"
+      "bytes": 212206,
+      "sha256": "37f457366ea66f2ac9bfeb664e047f16cf69a86304d25d925b258f7e9629d568"
     },
     "results/live_ccfa_e4_pgvector_scale_100k.json": {
       "bytes": 1574,
@@ -114,8 +114,8 @@
       "sha256": "558a326b44c268e1fe202af3c39303fc6ce181608054e0d29397318139091008"
     },
     "results/live_ccfa_upgrade_master.json": {
-      "bytes": 481713,
-      "sha256": "8fdd73b4d9412b99ba80a7673de89623371332fa8fca4ea0916dbd5e7ef5f78b"
+      "bytes": 32936,
+      "sha256": "d4db00526bf06fc82e4cace12cf4279623ec29bd70e10b5e96ff7b42f72aaecc"
     },
     "results/live_opt_a_2wiki_1000.json": {
       "bytes": 368564,
@@ -137,25 +137,29 @@
       "bytes": 905593,
       "sha256": "b4c848da1b1bda13e1b1c3639c9c9df8d56a773b98b0ebf3177b352a47119ab6"
     },
+    "results/live_pure_ablation_light_provenance_rerank_300.json": {
+      "bytes": 135580,
+      "sha256": "e352c8ed80f895bb1206ae433c070486a0dff1c4d224b480869e438e79501e78"
+    },
     "results/live_pure_ablation_light_unconditioned_rerank_300.json": {
       "bytes": 89840,
       "sha256": "449dc2df6c5df6622e38ccbdf7d8527b281e52823ae03aa96060a418487d5498"
     },
     "results/live_pure_entitir_master_summary.json": {
-      "bytes": 20812,
-      "sha256": "0ed4bfe0f2353528328c94033a609d13bcc585abbe4faab39640ab54242fc22a"
+      "bytes": 21721,
+      "sha256": "0dfddde7d13d2fdfbb4f52ccb4928282608013f6d22f0ce37c83a1d0348d6fc4"
     },
     "results/live_pure_heavy_1000.json": {
-      "bytes": 736859,
-      "sha256": "5731cd0054e65fcf235b7f444c9a66cb1a303130467320f40781c81984adcf5b"
+      "bytes": 762203,
+      "sha256": "8ec4308d7d83961f500d134b87849cd33b1e1b980b267027a2d8707786def9b0"
     },
     "results/live_pure_light_3000.json": {
-      "bytes": 1356440,
-      "sha256": "d191e61ecafe7e71dcd282b55066b7fd721785cc3a53d3151e63367a0d1d9b03"
+      "bytes": 1514487,
+      "sha256": "729f82c44ea598151721220fef24d5cf6fabb59ef2c9034a86d6e474abbcb0fd"
     },
     "results/live_pure_light_multihop_300.json": {
-      "bytes": 442769,
-      "sha256": "31ea7619310a1d3acd09886508ddfb8ba28b2508379a481e7adf7e46d101e8fc"
+      "bytes": 713891,
+      "sha256": "09107409e3b055f9d0c522b9bfbf2ca4c157a828bb71a88d9476c55614d72c91"
     },
     "results/live_pure_mh300_ablations.json": {
       "bytes": 2106,
@@ -170,8 +174,8 @@
       "sha256": "994ccd99d4b04377a1df4a12edb29046da3d3d29b7f80f00f922b4d6cacf251d"
     },
     "results/live_pure_reader_qa_light_mode_3000.json": {
-      "bytes": 391623,
-      "sha256": "6f5fd797fc1f29960e083f73b389f894c83855a3cecaab32b5f7be45f86a2003"
+      "bytes": 392195,
+      "sha256": "16b1849dda683d8f41057ea08835c21534ecf0b873373d0688b5b733f033a080"
     },
     "results/live_pure_reader_qa_light_no_rerank_3000.json": {
       "bytes": 391348,
@@ -210,12 +214,12 @@
       "sha256": "5f98c77f06944696edf885ef951ef33f2adca9f49f192b02c11444f3c228b1d8"
     },
     "scripts/render_metrics_tex.py": {
-      "bytes": 70784,
-      "sha256": "7f87013a84f2e86391b4e51af4de6ed33696f39187b0af6cdc2c2482bf00694e"
+      "bytes": 71113,
+      "sha256": "ce3866b8372af71d9cf247e2d3b0c867b4603d4aa454ae80b8735a528d2926f2"
     },
     "scripts/reproduce_from_raw_trajectories.py": {
-      "bytes": 16186,
-      "sha256": "5730140b677940dadf911da14d4a8cdaa1b63b2892f34e6d1806901c997d2a8e"
+      "bytes": 16464,
+      "sha256": "86fc6d221364dec310f98cb4f289e5ad4707d890990ed65855461018373c790f"
     },
     "scripts/reproduce_zero_llm_graphs.py": {
       "bytes": 6912,
@@ -229,6 +233,10 @@
       "bytes": 92521,
       "sha256": "4a3163d57b49e51b1db95981509fa6717d978d8123b523b0b5b735f4cbfa6dfd"
     },
+    "scripts/run_ontology_rag_tool_bench.py": {
+      "bytes": 33383,
+      "sha256": "85bba160ec331b8bae9436555a9f54c62cf783151a9c0caababfb1e03ba714d7"
+    },
     "scripts/run_pure_entitir_post_eval.py": {
       "bytes": 48151,
       "sha256": "d219353f7648d4f5114262fb442bb7515065be3192d4fbfe68b6d1545879465e"
@@ -238,8 +246,8 @@
       "sha256": "856593ed420f29dc8a4883d64fe23f9768ea3a18b087681141048ce64a9e62e5"
     },
     "scripts/run_standalone_light_demo.py": {
-      "bytes": 19669,
-      "sha256": "4cfa274636c88f2f7f1d83052d2f267dcacd2849a357af0864bbd579eb78aac0"
+      "bytes": 19676,
+      "sha256": "4978fe28b7c9866dad1c964bde1706cd067134c2a08102f6cfe968097f37fefb"
     },
     "scripts/verify_paper_tables.py": {
       "bytes": 18750,

@@ -42,7 +42,7 @@ Lemma~1 ($n{=}300$ paired): \textbf{\texttt{Provenance}} ($w_{\mathrm{ce}}{=}+1$
 
 \begin{table*}[t]
 \centering
-\caption{Per-category \texttt{Hits@4}, \texttt{StrictFact@4}, and \texttt{AllDocs@10} across all $N=2{,}255$ answerable MultiHop-RAG queries (\emph{Inference} $816$, \emph{Comparison} $856$, \emph{Temporal} $583$), plus stratified $n=300$ Light vs.\ Heavy + Dual-RRF (\mainrrfref) reference.}
+\caption{Per-category \texttt{Hits@4}, \texttt{StrictFact@4}, and \texttt{AllDocs@10} across all $N=2{,}255$ answerable MultiHop-RAG queries (\emph{Inference} $816$, \emph{Comparison} $856$, \emph{Temporal} $583$), plus stratified $n=300$ Light vs.\ Heavy Mode reference.}
 \label{tab:multihop-cat}
 \renewcommand{\arraystretch}{0.92}
 \resizebox{\textwidth}{!}{%
@@ -55,13 +55,13 @@ Pure-Entitir \texttt{VirtualSet} Pipeline & Hits@4 & SF@4 & AD@10 & Hits@4 & SF@
 \texttt{Entitir Flat Dense} (\texttt{chunks.nearest}, $N{=}2{,}255$) & \MHFullFlatHitsFour & \MHFullFlatSFfour & \MHFullFlatADten & \MHFullFlatInfHitsFour & \MHFullFlatInfSFfour & \MHFullFlatInfADten & \MHFullFlatCompHitsFour & \MHFullFlatCompSFfour & \MHFullFlatCompADten & \MHFullFlatTempHitsFour & \MHFullFlatTempSFfour & \MHFullFlatTempADten \\
 \texttt{Parent-Boosted Tree} ($\alpha{=}0.35$, Prop.~1, $N{=}2{,}255$) & \MHFullTreeHitsFour & \MHFullTreeSFfour & \MHFullTreeADten & \MHFullTreeInfHitsFour & \MHFullTreeInfSFfour & \MHFullTreeInfADten & \MHFullTreeCompHitsFour & \MHFullTreeCompSFfour & \MHFullTreeCompADten & \MHFullTreeTempHitsFour & \MHFullTreeTempSFfour & \MHFullTreeTempADten \\
 \texttt{Entitir Hybrid} (\texttt{nearest} + \texttt{fts}, $N{=}2{,}255$) & \MHFullHybHitsFour & \MHFullHybSFfour & \MHFullHybADten & \MHFullHybInfHitsFour & \MHFullHybInfSFfour & \MHFullHybInfADten & \MHFullHybCompHitsFour & \MHFullHybCompSFfour & \MHFullHybCompADten & \textbf{\MHFullHybTempHitsFour} & \textbf{\MHFullHybTempSFfour} & \MHFullHybTempADten \\
-\texttt{Entitir Hybrid+Rerank+Div.} (No Onto., $N{=}2{,}255$) & \textbf{\MHFullHrdHitsFour} & \textbf{\MHFullHrdSFfour} & \textbf{\MHFullHrdADten} & \MHFullHrdInfHitsFour & \MHFullHrdInfSFfour & \textbf{\MHFullHrdInfADten} & \textbf{\MHFullHrdCompHitsFour} & \textbf{\MHFullHrdCompSFfour} & \textbf{\MHFullHrdCompADten} & \MHFullHrdTempHitsFour & \MHFullHrdTempSFfour & \textbf{\MHFullHrdTempADten} \\
+\texttt{Entitir Hybrid+Rerank+Div.} (No Onto., $N{=}2{,}255$) & \MHFullHrdHitsFour & \MHFullHrdSFfour & \textbf{\MHFullHrdADten} & \MHFullHrdInfHitsFour & \MHFullHrdInfSFfour & \textbf{\MHFullHrdInfADten} & \MHFullHrdCompHitsFour & \MHFullHrdCompSFfour & \textbf{\MHFullHrdCompADten} & \MHFullHrdTempHitsFour & \MHFullHrdTempSFfour & \textbf{\MHFullHrdTempADten} \\
 \texttt{Ontology-RAG Light Mode w/o rerank} ($N{=}2{,}255$) & \MHFullLnrHitsFour & \MHFullLnrSFfour & \MHFullLnrADten & \MHFullLnrInfHitsFour & \MHFullLnrInfSFfour & \MHFullLnrInfADten & \MHFullLnrCompHitsFour & \MHFullLnrCompSFfour & \MHFullLnrCompADten & \MHFullLnrTempHitsFour & \MHFullLnrTempSFfour & \MHFullLnrTempADten \\
-\textbf{Ontology-RAG Light Mode} (\mainlstref, $N{=}2{,}255$) & \MHFullLightHitsFour & \MHFullLightSFfour & \MHFullLightADten & \textbf{\MHFullLightInfHitsFour} & \textbf{\MHFullLightInfSFfour} & \MHFullLightInfADten & \MHFullLightCompHitsFour & \MHFullLightCompSFfour & \MHFullLightCompADten & \MHFullLightTempHitsFour & \MHFullLightTempSFfour & \MHFullLightTempADten \\
+\textbf{Ontology-RAG Light Mode} (\mainlstref, $N{=}2{,}255$) & \textbf{\MHFullLightHitsFour} & \textbf{\MHFullLightSFfour} & \MHFullLightADten & \textbf{\MHFullLightInfHitsFour} & \textbf{\MHFullLightInfSFfour} & \MHFullLightInfADten & \textbf{\MHFullLightCompHitsFour} & \textbf{\MHFullLightCompSFfour} & \MHFullLightCompADten & \MHFullLightTempHitsFour & \MHFullLightTempSFfour & \MHFullLightTempADten \\
 \bottomrule
 \end{tabular}%
 }
-\vspace{2pt}\par\noindent\parbox{\textwidth}{\raggedright\footnotesize On the deterministic $n{=}300$ stratified subset (\texttt{seed=42}), \texttt{Light Mode} scores \MHLightSFfour\% \texttt{SF@4} (\MHLightSFten\% \texttt{SF@10}, \MHLightADten\% \texttt{AD@10}), and \textbf{Heavy + Dual RRF} (\mainrrfref, $\le 4$ rounds, avg \MHHeavyRds\ rounds, \MHHeavyTok\ tok/q, raw Heavy 65.67\% \texttt{Hits@4}) reaches \MHHeavyHitsFour\% \texttt{Hits@4}/\texttt{SF@4} (\MHHeavyHitsTen\% \texttt{Hits@10}/\texttt{SF@10}, 94.00\% \texttt{DocHits@4}).}
+\vspace{2pt}\par\noindent\parbox{\textwidth}{\raggedright\footnotesize On the deterministic $n{=}300$ stratified subset (\texttt{seed=42}), \texttt{Light Mode} scores \MHLightSFfour\% \texttt{SF@4} (\MHLightSFten\% \texttt{SF@10}, \MHLightADten\% \texttt{AD@10}), and \textbf{Heavy Mode} (native Light-seeded traversal + terminal metadata-aware CE rerank, $\le 5$ rounds, avg \MHHeavyRds\ rounds, \MHHeavyTok\ est.\ tok/q) reaches \textbf{\MHHeavyHitsFour\%} \texttt{Hits@4}/\texttt{SF@4} (\textbf{\MHHeavyHitsTen\%} \texttt{Hits@10}/\texttt{SF@10}, \textbf{99.33\%} \texttt{DocHits@4}, \textbf{100.00\%} \texttt{DocHits@10}, \textbf{\MHHeavyADten\%} \texttt{AD@10}, \textbf{\MHHeavyMAP} \texttt{MAP@10}).}
 \end{table*}
 
 \begin{table*}[t]
@@ -151,7 +151,7 @@ let q_edges = subjectMentions.gather(q_subjs)(m -> m.subject_id)(0.0)
 let q_chunk = chunks.scatter(q_edges)(m -> m.chunk_id)(0.0);
 let hop1_raw = zc.blend(s_vec)(0.75).blend(s_lex)(0.25).blend(q_chunk)(0.32);
 let hop1_ce = hop1_raw.take(10).union(s_vec.take(8)).take(14)
-  .rerank(c -> [c.section_path, c.content])(q)(0.55)(0.65);
+  .rerank(c -> [c.document().title, c.document().folder().name, c.document().updated_date, c.section_path, c.content])(q)(0.55)(0.65);
 let hop1 = hop1_ce.union(hop1_raw.take(24));
 let seeds4 = hop1_ce.take(4);
 let s1_edges = subjectMentions.gather(seeds4)(m -> m.chunk_id)(1.0)
@@ -187,10 +187,10 @@ let hop3 = hop3_sat.gate(sig3)(0.20);
 let lat = seeds4.document().outgoing_doc_links().filter(l -> l.weight >= 0.5).target_doc().chunks()
   .fts_residual(c -> [c.section_path, c.content])(q)(seeds4.take(2))
   .nearest_residual(c -> c.chunk_vector)(q)(seeds4.take(3)).take(6);
-let merged = hop1.blend(hop2)(1.0).blend(hop3)(0.50).blend(lat)(0.18);
-let cand = merged.take(32)
+let merged = hop1.blend(hop2)(0.65).blend(hop3)(0.50).blend(lat)(0.18);
+let cand = merged.take(48)
   .mmr(c -> c.chunk_vector)(c -> [c.section_path, c.content])(c -> c.document_id)(q).take(14);
-cand.rerank(c -> [c.section_path, c.content])(q)(0.50)(1.00)
+cand.rerank(c -> [c.document().title, c.document().folder().name, c.document().updated_date, c.section_path, c.content])(q)(0.50)(1.00)
   .diversify(c -> c.document_id)(0.12).take(K).map(c -> c.chunk_key).to_list()
 \end{lstlisting}
 
