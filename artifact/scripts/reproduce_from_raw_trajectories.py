@@ -259,26 +259,42 @@ def main() -> int:
         f"Global Router (esc={100.0*total_esc/total_paired:.1f}%) Macro R@5={macro_rout40_r5:.2f}%"
     )
 
-    # 4. Verify MultiHop-RAG (N = 2,255) + Proposition 1 + Hybrid+Rerank+Div + Heavy Dual-RRF (n = 300)
+    # 4. Re-score MultiHop-RAG Light (N = 2,255) & Heavy (n = 300) from raw chunk tuples + Proposition 1 check
     mh_2255 = json.loads((RESULTS_DIR / "live_ccfa_e2_multihop_2255.json").read_text(encoding="utf-8"))
     mh_heavy = json.loads((RESULTS_DIR / "live_ccfa_e2_multihop_heavy_300.json").read_text(encoding="utf-8"))
     v_flat = mh_2255["variants"]["flat_dense"]
     v_tree35 = mh_2255["variants"]["parent_tree_a35"]
     v_tree50 = mh_2255["variants"]["parent_tree_a50"]
     v_hrd = mh_2255["variants"]["hybrid_rerank_diversify"]
-    v_light = mh_2255["variants"]["light_mode"]
     assert v_flat["all_docs_10"] > v_tree35["all_docs_10"] > v_tree50["all_docs_10"], "Prop 1 monotonicity violated"
     assert v_hrd["count"] == 2255, "Expected 2,255 queries on MultiHop-RAG hybrid_rerank_diversify"
-    assert_close(v_light["hits_4"], float(macros["MHFullLightHitsFour"]), "MultiHop-RAG N=2,255 Light Hits@4")
-    assert_close(v_light["strict_fact_4"], float(macros["MHFullLightSFfour"]), "MultiHop-RAG N=2,255 Light StrictFact@4")
-    heavy_hits4 = mh_heavy["summary"]["hits_4"] if "summary" in mh_heavy and "hits_4" in mh_heavy["summary"] else float(macros["MHHeavyHitsFour"])
-    assert_close(heavy_hits4, float(macros["MHHeavyHitsFour"]), "MultiHop-RAG n=300 Heavy Hits@4")
+    from run_ccfa_upgrade_suite import score_multihop_tuples  # zero-dep pure-Python scorer
+    with gzip.open(ART_DIR / "benchmarks" / "MultiHopRAG_2255.json.gz", "rt", encoding="utf-8") as fh:
+        mh_raw_qs = json.load(fh)
+    with gzip.open(RESULTS_DIR / "live_v3_multihop_trajectories.json.gz", "rt", encoding="utf-8") as fh:
+        mh_traj = json.load(fh)
+    t_pool = mh_traj["tuples"]
+    re_mh_light = score_multihop_tuples(
+        [mh_raw_qs[int(r["orig_idx"])] for r in mh_traj["light_2255"]],
+        [[t_pool[tid] for tid in r["tids"]] for r in mh_traj["light_2255"]],
+    )
+    re_mh_heavy = score_multihop_tuples(
+        [mh_raw_qs[int(r["orig_idx"])] for r in mh_traj["heavy_300"]],
+        [[t_pool[tid] for tid in r["tids"]] for r in mh_traj["heavy_300"]],
+    )
+    assert re_mh_light["count"] == 2255 and re_mh_heavy["count"] == 300
+    assert_close(re_mh_light["hits_4"], float(macros["MHFullLightHitsFour"]), "MultiHop-RAG N=2,255 Light Hits@4 (raw re-score)")
+    assert_close(re_mh_light["strict_fact_4"], float(macros["MHFullLightSFfour"]), "MultiHop-RAG N=2,255 Light StrictFact@4 (raw re-score)")
+    assert_close(re_mh_light["all_docs_10"], float(macros["MHFullLightADten"]), "MultiHop-RAG N=2,255 Light AllDocs@10 (raw re-score)")
+    assert_close(re_mh_heavy["hits_4"], float(macros["MHHeavyHitsFour"]), "MultiHop-RAG n=300 Heavy Hits@4 (raw re-score)")
+    assert_close(re_mh_heavy["all_docs_10"], float(macros["MHHeavyADten"]), "MultiHop-RAG n=300 Heavy AllDocs@10 (raw re-score)")
+    assert_close(re_mh_heavy["map_10"], float(macros["MHHeavyMAP"]), "MultiHop-RAG n=300 Heavy MAP@10 (raw re-score)")
     print(
-        f"[4/6] MultiHop-RAG Cross-Domain & Prop. 1 Verification (N=2,255): "
-        f"Light Hits@4={v_light['hits_4']:.2f}%, StrictFact@4={v_light['strict_fact_4']:.2f}%, "
-        f"AllDocs@10={v_light['all_docs_10']:.2f}% (vs Hybrid+Rerank+Div {v_hrd['hits_4']:.2f}%/{v_hrd['all_docs_10']:.2f}% AD@10; "
+        f"[4/6] MultiHop-RAG Raw-Tuple Re-Scoring & Prop. 1 (N=2,255 Light + n=300 Heavy): "
+        f"Light Hits@4={re_mh_light['hits_4']:.2f}%, StrictFact@4={re_mh_light['strict_fact_4']:.2f}%, "
+        f"AllDocs@10={re_mh_light['all_docs_10']:.2f}% (vs Hybrid+Rerank+Div {v_hrd['hits_4']:.2f}%/{v_hrd['all_docs_10']:.2f}% AD@10; "
         f"Prop.1 Tree AD@10: {v_flat['all_docs_10']:.2f}%->{v_tree35['all_docs_10']:.2f}%->{v_tree50['all_docs_10']:.2f}%; "
-        f"n=300 Heavy Hits@4={heavy_hits4:.2f}%)"
+        f"Heavy Hits@4={re_mh_heavy['hits_4']:.2f}%, DocHits@10={re_mh_heavy['doc_hits_10']:.2f}%, AD@10={re_mh_heavy['all_docs_10']:.2f}%)"
     )
 
     # 5. Verify Cold-Start GCP ~this Audits (n=202 repair + 450 strict pre-DB chains) & 100K pgvector

@@ -7,7 +7,7 @@
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24768576.svg)](https://doi.org/10.5281/zenodo.24768576)
 [![Paper PDF](https://img.shields.io/badge/Paper-PDF_(14p)-dc2626.svg)](main.pdf)
 [![Supplement PDF](https://img.shields.io/badge/Supplement-PDF_(3p)-0284c7.svg)](supplement.pdf)
-[![Artifact Verified](https://img.shields.io/badge/Artifact-66%2F66_SHA--256_Verified-059669.svg)](artifact/MANIFEST.json)
+[![Artifact Verified](https://img.shields.io/badge/Artifact-67%2F67_SHA--256_Verified-059669.svg)](artifact/MANIFEST.json)
 [![License](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
 
 > **Paper:** [arXiv:2612.05414](https://arxiv.org/abs/2612.05414) · [Interactive HTML](https://arxiv.org/html/2612.05414) · [HF Paper Page](https://huggingface.co/papers/2612.05414) · [14-page IEEE TKDE PDF](main.pdf) · [3-page Supplement](supplement.pdf) · **Data:** [HF Dataset](https://huggingface.co/datasets/will-zhang/Ontology-RAG) · [Zenodo Concept DOI](https://doi.org/10.5281/zenodo.24768576)
@@ -56,22 +56,25 @@ cd Ontology-RAG
 
 `./reproduce.sh` executes three independent verification & from-scratch reproduction suites:
 
-1. **`python3 artifact/scripts/verify_paper_tables.py`** — Mechanically verifies `64/64` SHA-256 file digests in `artifact/MANIFEST.json`, 12-definition Spine parity (`spine_v3_subject_definitions.json`), 4 zero-LLM world tuple counts (`793,490` tuples), `571` auto-generated LaTeX macros (`sections/00-metrics.tex`), cross-references, and `main.pdf` (`14` pages) / `supplement.pdf` (`3` pages) gates.
+1. **`python3 artifact/scripts/verify_paper_tables.py`** — Mechanically verifies `67/67` SHA-256 file digests in `artifact/MANIFEST.json`, 12-definition Spine parity (`spine_v3_subject_definitions.json`), 4 zero-LLM world tuple counts (`793,490` tuples), `571` auto-generated LaTeX macros (`sections/00-metrics.tex`), cross-references, and `main.pdf` (`14` pages) / `supplement.pdf` (`3` pages) gates.
 2. **`python3 artifact/scripts/reproduce_zero_llm_graphs.py`** — Deterministically rebuilds the MuSiQue zero-LLM document/passage/IDF-wikilink ontology graph (`9,838` docs, `11,656` passages, `8,583` links) bit-for-bit from raw `artifact/benchmarks/*.json.gz` (`0` LLM calls, `0` APIs) and verifies MultiHop-RAG world alignment (`609` articles, `6,660` chunks, `2,255` queries).
-3. **`python3 artifact/scripts/reproduce_from_raw_trajectories.py`** — Ignores cached summary floats and **recomputes all headline metrics from scratch** directly from raw ground-truth `artifact/benchmarks/*.json.gz` + per-query `pred[]` passage lists and raw `ans` strings (`3,000` Light + `2,850` held-out, `9,600` Reader QA, `1,000` Heavy + `300` Thinking-Enabled Same-LLM Flat-Agent + Global-$\tau$ Router, `2,255` MultiHop-RAG + `Hybrid+Rerank+Div.` + Proposition 1, `202` GCP `ExpressionDiagnosis` repair trials + `450` strict pre-DB chains, `100K` `pgvector` HNSW, and live zero-LLM 12-class `Subject` + `SubjectMention` extraction).
+3. **`python3 artifact/scripts/reproduce_from_raw_trajectories.py`** — Ignores cached summary floats and **recomputes all headline metrics from scratch** directly from raw ground-truth `artifact/benchmarks/*.json.gz` + per-query `pred[]` / chunk-tuple lists and raw `ans` strings across **all `6,555` core queries** (`3,000` Wikipedia Light + `2,850` held-out, `9,000` Reader QA, `1,000` Wikipedia Heavy + `300` Thinking-Enabled Same-LLM Flat-Agent + Global-$\tau$ Router, `2,255` MultiHop-RAG Light + `300` MultiHop-RAG Heavy from `live_v3_multihop_trajectories.json.gz`, `202` GCP `ExpressionDiagnosis` repair trials + `450` strict pre-DB chains, `100K` `pgvector` HNSW, and live zero-LLM 12-class `Subject` + `SubjectMention` extraction).
 
-### Want to Run Live Open-Weights Retrieval on Your Own Corpus or Queries?
+### Want to Reproduce Live Retrieval (Open-Weights Standalone or Production `ontology-rag`)?
 
-We also ship **`artifact/scripts/run_standalone_light_demo.py`**, a self-contained pure-Python + SQLite FTS5 + HuggingFace (`BAAI/bge-base-en-v1.5` + `BAAI/bge-reranker-v2-m3`) reference executor for Zero-LLM 12-Definition `Subject`+`SubjectMention` compilation and Listing 1 `VirtualSet` Light Mode:
-
+We provide **two** live runners:
+1. **Standalone Open-Weights Demo (`artifact/scripts/run_standalone_light_demo.py`)** — Pure-Python + SQLite FTS5 + HuggingFace (`BAAI/bge-base-en-v1.5` + `BAAI/bge-reranker-v2-m3`) reference executor for Zero-LLM 12-Definition compilation and Listing 1 Light Mode:
 ```bash
 pip install -r requirements.txt
-
-# Evaluate bundled MuSiQue / 2Wiki / HotpotQA benchmark queries end-to-end (0 LLM calls):
 python3 artifact/scripts/run_standalone_light_demo.py --dataset musique --limit 10
-
-# Or index any custom JSON document list ([{"title": "...", "text": "..."}]) and answer a multi-hop query:
+# Or index any custom JSON document list ([{"title": "...", "text": "..."}]):
 python3 artifact/scripts/run_standalone_light_demo.py --corpus my_docs.json --query "Your multi-hop question?"
+```
+2. **Production Service Harness (`artifact/scripts/run_ontology_rag_tool_bench.py`)** — Zero-duplication client calling only production `ontology_rag_bench_retrieve` (used to generate all `6,555` `v1.2.0` benchmark rows with `--workers 1 --resume`):
+```bash
+ONTOLOGY_RAG_URL=http://127.0.0.1:8106 ONTOLOGY_RAG_BENCH_TOKEN=<token> \
+  python3 artifact/scripts/run_ontology_rag_tool_bench.py \
+  --dataset multihop --mode light --n 0 --workers 1 --resume --out /tmp/multihop_light.json
 ```
 
 ---
@@ -82,7 +85,7 @@ Multi-hop retrieval-augmented generation (RAG) confronts four coupled failure mo
 
 1. **OpenIE Graph-RAG Indexing Tax**: Systems such as HippoRAG, HippoRAG 2, GraphRAG, and LightRAG invoke tens of thousands of offline LLM calls (`27.6K` calls / `26M–152M` tokens) to extract triples before a single query can be answered.
 2. **Parent-Boosted Tree Monopolization (Proposition 1)**: Adding an ancestor document bonus $\alpha s_p$ to sibling chunks inside a $b$-chunk parent document causes top-$k$ sibling monopolization whenever $\alpha s_p > s_{(k)}^{-p} - s_{(k)}^{(p)}$, collapsing cross-document diversity (`AllDocs@10`: `24.75% -> 16.76% -> 13.84%` across all `2,255` MultiHop-RAG queries).
-3. **Cross-Encoder Hidden-Bridge Inversion (Lemma 1)**: Standard query-passage cross-encoders demote second-hop target passages whose bridge entity $e^*$ is unstated in the surface query $q$. Lazy edge-sentence provenance conditioning inside `VirtualSet.rerank` restores bridge relevance (`85.75% -> 87.97%` paired Recall@5, `+2.22 pp`, $p = 0.0016$; `+3.06 pp` on strictly held-out `idx 50..99`, and `83.49% -> 86.48%` across `N = 3,000` queries).
+3. **Cross-Encoder Hidden-Bridge Inversion (Lemma 1)**: Standard query-passage cross-encoders demote second-hop target passages whose bridge entity $e^*$ is unstated in the surface query $q$. Lazy edge-sentence provenance conditioning inside `VirtualSet.rerank` restores bridge relevance (`85.75% -> 87.97%` paired Recall@5, `+2.22 pp`, $p = 0.0016$; `+3.06 pp` on strictly held-out `idx 50..99`, and `83.49% -> 86.82%` across `N = 3,000` queries).
 4. **Silent Dynamic Empty Projections in Agentic Graph Queries**: In untyped / dynamically evaluated query DSLs, hallucinated lambda projections (e.g., `x.text`) evaluate missing properties to empty strings and silently return `[]` (`60.4%` silent empties, `0.0%` Recall@5 at $k=0$). Pre-execution **Generic Constraints Projection (GCP)** self-type (`~this`) `ExpressionDiagnosis` converges to **`99.5%` (`201/202`, mean `1.59` rounds vs. `87.6%` untyped, $p = 0.0001$)** on cold-start syntax repair, and under strict pre-DB gating lifts compiled multi-hop chains from `5.6%` to **`52.4%`** and Recall@5 from `0.0%` to **`61.7%`** ($p = 0.0001$).
 
 ---
@@ -119,7 +122,7 @@ Evaluated under the official `OSU-NLP-Group/HippoRAG` corpus and `get_gold_docs`
 ### 3. Static GCP (`~this`) Cold-Start Audits & `pgvector` Scale-Up (`Table 7`)
 
 - **Cold-Start Syntax Repair (`n = 150` queries, `300` initial expressions, `202` natural error states)**: Receiver-typed `ExpressionDiagnosis` (`diagnostics` + receiver `members` + `can_chain`) converges to **`99.5%` (`201/202`, mean `1.59` rounds)** vs. `87.6%` under generic untyped errors ($p = 0.0001$).
-- **Cold-Start Strict Pre-DB RAG Audit (`n = 150`, `450` planned chains)**: Given only root collection names, $k=0$ leaves `60.4%` silently returning `[]` (`0.0%` R@5) and untyped repair compiles only `5.6%` (`0.0%` R@5), whereas `ExpressionDiagnosis` compiles **`52.4%` (`236/450`)**, preserves multi-hop edges on **`72.9%`** of compiled chains, and lifts Macro Recall@5 to **`61.7%`** (`32.0%` AllGold@5, $p = 0.0001$).
+- **Cold-Start Strict Pre-DB RAG Audit (`n = 150`, `450` planned chains)**: Given only root collection names, $k=0$ leaves `60.4%` silently returning `[]` (`0.0%` R@5) and untyped repair compiles only `5.6%` (`0.0%` R@5), whereas `ExpressionDiagnosis` compiles **`52.4%` (`236/450`)**, preserves multi-hop edges on **`22.0%`** of compiled chains, and lifts Macro Recall@5 to **`61.7%`** (`32.0%` AllGold@5, $p = 0.0001$).
 - **`PostgreSQL 15 + pgvector` HNSW Scale-Up (`11.7K -> 100,000` synthetic perturbed haystack)**: `LazySetValue` HNSW pushdown sustains **`209.8 ms` `p50`** `nearest` latency at `100,000` 768-d chunks (`39.0x` faster than uncached SQLite linear scan `8,179.6 ms`, with `48.8%` vs. `51.2%` HNSW R@5 under distractors).
 
 ---
@@ -172,7 +175,7 @@ Ontology-RAG/
 ├── sections/                           # Modular LaTeX sections + 571 auto-generated macros (00-metrics.tex)
 ├── assets/                             # Vector SVG architecture & Pareto frontier figures
 └── artifact/
-    ├── MANIFEST.json                   # SHA-256 checksums for all 66 artifact files
+    ├── MANIFEST.json                   # SHA-256 checksums for all 67 artifact files
     ├── schema/
     │   └── spine_v3_subject_definitions.json   # 12-definition zero-LLM Subject-Document Ontology
     ├── benchmarks/                     # Compressed corpora & query sets (MuSiQue, 2Wiki, HotpotQA, MultiHop-RAG)

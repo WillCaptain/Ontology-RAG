@@ -19,7 +19,8 @@ let q_chunk = chunks.scatter(subjectMentions.gather(q_subjs)(m -> m.subject_id)(
   .reweight(m -> if (m.salience >= 1.9) { 0.90 * spec(m) } else { ... }))(m -> m.chunk_id)(0.0);
 let hop1_raw = zc.blend(s_vec)(0.75).blend(s_lex)(0.25).blend(q_chunk)(0.32);
 let hop1_ce = hop1_raw.take(10).union(s_vec.take(8)).take(14)
-  .rerank(c -> [c.document().title, c.document().folder().name, c.document().updated_date, c.section_path, c.content])(q)(0.55)(0.65);
+  .rerank(c -> [c.document().title, c.document().folder().name,
+    c.document().updated_date, c.section_path, c.content])(q)(0.55)(0.65);
 let hop1 = hop1_ce.union(hop1_raw.take(24)); let seeds4 = hop1_ce.take(4);
 // 2. Hop-2 & Hop-3 bipartite SubjectMention gather/reweight/scatter + residual gating
 let subjs1 = subjects.scatter(subjectMentions.gather(seeds4)(m -> m.chunk_id)(1.0)
@@ -35,7 +36,8 @@ let lat = seeds4.document().outgoing_doc_links().filter(l -> l.weight >= 0.5).ta
   .nearest_residual(c -> c.chunk_vector)(q)(seeds4.take(3)).take(6);
 let cand = hop1.blend(hop2)(0.65).blend(hop3)(0.50).blend(lat)(0.18).take(48)
   .mmr(c -> c.chunk_vector)(c -> [c.section_path, c.content])(c -> c.document_id)(q).take(14);
-cand.rerank(c -> [c.document().title, c.document().folder().name, c.document().updated_date, c.section_path, c.content])(q)(0.50)(1.00)
+cand.rerank(c -> [c.document().title, c.document().folder().name,
+    c.document().updated_date, c.section_path, c.content])(q)(0.50)(1.00)
   .diversify(c -> c.document_id)(0.12).take(K)
 \end{lstlisting}
 
@@ -134,11 +136,11 @@ When deeper reasoning or $4$-hop entity resolution warrants an online LLM budget
   \State \textbf{if} $\mathrm{done} \land \mathcal{B} \neq \emptyset$ \textbf{then break}
 \EndFor
 \State \textbf{if} not stopped cleanly $\land\; \mathcal{B} \neq \emptyset$ \textbf{then} $(P^*, \hat{a}) \gets \textsc{SynthesizeFinal}(q, \Sigma, \mathcal{H})$
-\State \Return $\textsc{AssembleTopK}(\mathcal{B}, P^*, K)$ and grounded short answer $\hat{a}$
+\State \Return $\textsc{RerankAndDiversify}(\mathcal{B}, P^*, q, K)$ and grounded short answer $\hat{a}$
 \end{algorithmic}
 \end{algorithm}
 
-Across outer rounds $r = 1 \dots R_{\max}$, the planner freely composes \texttt{VirtualSet} expressions---jumping via \texttt{subjects.fts(...)} or \texttt{subject\_mentions()} to \texttt{salience >= 1.9} passages, filtering \texttt{documents} by publisher/date, or invoking \texttt{nearest\_residual}/\texttt{rerank}. Before any SQL or vector scan runs, an inner static GCP loop ($k \le K_{\mathrm{gcp}}{=}5$, $<10$~ms/check, zero DB I/O) validates concrete \texttt{\textasciitilde this} receivers and lambda projections, feeding \texttt{ExpressionDiagnosis} (\texttt{members}, \texttt{signature}, \texttt{collections}) back to repair malformed chains without wasting outer rounds or returning silent \texttt{[]} results.
+Across outer rounds $r = 1 \dots R_{\max}$, the planner freely composes \texttt{VirtualSet} expressions---reusing or adapting Listing~\ref{lst:light-seed} on Round~1, jumping via \texttt{subjects.fts(...)} or \texttt{subject\_mentions()} to \texttt{salience >= 1.9} passages, filtering \texttt{documents} by publisher/date, or invoking \texttt{nearest\_residual}/\texttt{rerank}. Before any SQL or vector scan runs, an inner static GCP loop ($k \le K_{\mathrm{gcp}}{=}5$, $<10$~ms/check, zero DB I/O) validates concrete \texttt{\textasciitilde this} receivers and lambda projections, feeding \texttt{ExpressionDiagnosis} (\texttt{members}, \texttt{signature}, \texttt{collections}) back to repair malformed chains without wasting outer rounds or returning silent \texttt{[]} results. Once traversal finishes, \texttt{retrieveHeavy} applies a terminal metadata-aware cross-encoder \texttt{rerank} + \texttt{diversify(c -> c.document\_id)(0.12)} pass over the discovered candidate pool $\mathcal{B}$ to produce the final top-$K$ ranking.
 
 \subsection{Zero-Oracle Confidence Routing (\texttt{auto}) and Dual RRF (\texttt{dual})}
 \label{sec:fusion}

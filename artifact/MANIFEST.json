@@ -3,7 +3,7 @@
   "paper": "Ontology-RAG: Zero-LLM-Index Subject-Document Ontologies and Receiver-Typed VirtualSet Traversal for Multi-Hop Reasoning",
   "pure_entitir_verified": true,
   "provisional": false,
-  "file_count": 66,
+  "file_count": 67,
   "files": {
     "ONTOLOGY_RAG_TECHNICAL_REPORT.md": {
       "bytes": 2299,
@@ -181,6 +181,10 @@
       "bytes": 391348,
       "sha256": "4e38067f8e1210b680bd9d97225aaebf113202253540a686bbd08e27587d499b"
     },
+    "results/live_v3_multihop_trajectories.json.gz": {
+      "bytes": 1847579,
+      "sha256": "e2c0de75640591bd4340a49bd615ee46ce6079b4c6ba6816eb2f734ce7330b60"
+    },
     "results/tkde_systems_compile_and_sql_audit.json": {
       "bytes": 4538,
       "sha256": "bb55410c2837cb2d64c788459cdb1f23ec679c7c73f595f6abbcc6d074b55bf8"
@@ -218,8 +222,8 @@
       "sha256": "ce3866b8372af71d9cf247e2d3b0c867b4603d4aa454ae80b8735a528d2926f2"
     },
     "scripts/reproduce_from_raw_trajectories.py": {
-      "bytes": 16464,
-      "sha256": "86fc6d221364dec310f98cb4f289e5ad4707d890990ed65855461018373c790f"
+      "bytes": 17701,
+      "sha256": "373a38695ae3fd4577876c3b71fa436ed641612f63696953fb8e4e006003fcd9"
     },
     "scripts/reproduce_zero_llm_graphs.py": {
       "bytes": 6912,
