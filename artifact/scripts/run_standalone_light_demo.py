@@ -73,7 +73,15 @@ def build_zero_llm_subject_index(passages: list[dict]) -> dict:
             docs.append({"id": did, "title": title, "chunk_ids": []})
         did = title_to_doc[title]
         docs[did]["chunk_ids"].append(ci)
-        chunks.append({"id": ci, "doc_id": did, "title": title, "content": text, "section_path": title})
+        chunks.append({
+            "id": ci,
+            "doc_id": did,
+            "title": title,
+            "content": text,
+            "section_path": item.get("section_path") or title,
+            "chunk_key": item.get("chunk_key") or f"chunk:{ci}",
+            "meta": item.get("meta") or "",
+        })
 
         # PRIMARY title subject
         m_dis = DISAMBIG_RE.match(title)
@@ -208,10 +216,15 @@ def execute_light_virtualset(
     for cid, sc in q_chunk.items():
         hop1_raw[cid] += 0.32 * sc
 
+    def fmt_chunk(c: int) -> str:
+        ch = chunks[c]
+        hdr = f"{ch['meta']} | {ch['title']}" if ch.get("meta") else ch["title"]
+        return f"{hdr}: {ch['content']}"
+
     hop1_top = sorted(hop1_raw.items(), key=lambda x: -x[1])
     if use_rerank and rerank_fn is not None:
         u14_ids = list(dict.fromkeys([c for c, _ in hop1_top[:10]] + [int(i) for i in top_vec_idx[:8]]))[:14]
-        ce1 = rerank_fn(query, [f"{chunks[c]['title']}: {chunks[c]['content']}" for c in u14_ids])
+        ce1 = rerank_fn(query, [fmt_chunk(c) for c in u14_ids])
         hop1_ce = {cid: 0.35 * hop1_raw.get(cid, 0.0) + 0.65 * float(ce_sc) for cid, ce_sc in zip(u14_ids, ce1)}
         seeds4 = [c for c, _ in sorted(hop1_ce.items(), key=lambda x: -x[1])[:4]]
         hop1 = dict(hop1_top[:24])
@@ -294,14 +307,23 @@ def execute_light_virtualset(
         cand48.remove(best_c)
 
     if use_rerank and rerank_fn is not None and mmr_sel:
-        # Provenance-conditioned Pass-2 cross-encoder reranking (Proposition 2)
-        passages_with_prov = []
-        for c in mmr_sel:
-            prov = prov_by_chunk.get(c, "")
-            body = f"{prov}\n{chunks[c]['title']}: {chunks[c]['content']}" if prov else f"{chunks[c]['title']}: {chunks[c]['content']}"
-            passages_with_prov.append(body)
-        ce2 = rerank_fn(query, passages_with_prov)
-        scored = sorted(zip(mmr_sel, ce2), key=lambda x: -x[1])
+        # Provenance-conditioned Pass-2 cross-encoder reranking (Lemma 1 / Listing 1: 0.50*onto + 1.00*max(ce_raw, ce_prov))
+        base_bodies = [fmt_chunk(c) for c in mmr_sel]
+        ce_raw = rerank_fn(query, base_bodies)
+        ce_eff = list(ce_raw)
+        prov_idxs = [i for i, c in enumerate(mmr_sel) if prov_by_chunk.get(c)]
+        if prov_idxs:
+            prov_pairs_q = [f"{query} [Bridge context | {prov_by_chunk[mmr_sel[i]]}]" for i in prov_idxs]
+            prov_bodies = [base_bodies[i] for i in prov_idxs]
+            for idx_pos, pq, pb in zip(prov_idxs, prov_pairs_q, prov_bodies):
+                sc_p = rerank_fn(pq, [pb])[0]
+                if sc_p > ce_eff[idx_pos]:
+                    ce_eff[idx_pos] = sc_p
+        mx_onto = max((merged[c] for c in mmr_sel), default=1.0) or 1.0
+        scored = sorted(
+            [(c, 0.50 * (merged[c] / mx_onto) + 1.00 * float(ce)) for c, ce in zip(mmr_sel, ce_eff)],
+            key=lambda x: -x[1],
+        )
     else:
         scored = [(c, merged[c]) for c in mmr_sel]
 
@@ -319,7 +341,7 @@ def execute_light_virtualset(
 
 def main() -> int:
     parser = argparse.ArgumentParser(description="Standalone Open-Weights Reference Runner for Ontology-RAG Light Mode.")
-    parser.add_argument("--dataset", choices=["musique", "2wiki", "hotpot"], default="musique", help="Bundled benchmark to run")
+    parser.add_argument("--dataset", choices=["musique", "2wiki", "hotpot", "multihop"], default="musique", help="Bundled benchmark to run")
     parser.add_argument("--corpus", default="", help="Optional path to custom JSON/JSON.GZ corpus ([{'title': ..., 'text': ...}])")
     parser.add_argument("--query", default="", help="Optional single custom multi-hop question to answer")
     parser.add_argument("--limit", type=int, default=10, help="Number of benchmark queries to evaluate (default: 10)")
@@ -349,6 +371,30 @@ def main() -> int:
         opener = gzip.open if args.corpus.endswith(".gz") else open
         passages = json.load(opener(args.corpus, "rt", encoding="utf-8"))
         queries, gold_map = [], []
+    elif args.dataset == "multihop":
+        import tarfile
+
+        with tarfile.open(ART_DIR / "worlds" / "multihop_rag_world_graph.tar.gz", "r:gz") as tf:
+            mh_docs = json.load(tf.extractfile("documents.json"))
+            mh_chunks = json.load(tf.extractfile("chunks.json"))
+        doc_by_idx = {int(d["idx"]): d for d in mh_docs}
+        passages = []
+        for ch in mh_chunks:
+            doc = doc_by_idx.get(int(ch["doc_idx"]), {})
+            m_date = re.search(r"Published:\s*([0-9]{4}-[0-9]{2}-[0-9]{2})", doc.get("summary", ""))
+            pub = m_date.group(1) if m_date else ""
+            src = doc.get("source_name") or ch.get("source_name") or ""
+            meta = " | ".join(x for x in (src, pub) if x)
+            passages.append({
+                "title": doc.get("title", ""),
+                "text": ch.get("content", ""),
+                "chunk_key": ch.get("chunk_key", ""),
+                "section_path": ch.get("section_path", ""),
+                "meta": meta,
+            })
+        raw_qs = json.load(gzip.open(ART_DIR / "benchmarks" / "MultiHopRAG_2255.json.gz", "rt", encoding="utf-8"))
+        queries = [q for q in raw_qs if q.get("question_type") != "null_query"][: args.limit]
+        gold_map = []
     else:
         ds_files = {
             "musique": ("musique_corpus_11656.json.gz", "musique_1000.json.gz", "musique_world_graph.tar.gz", "gold_passages"),
@@ -370,42 +416,57 @@ def main() -> int:
         f"{len(world['subjects'])} Subjects in {time.time() - t0:.2f}s (0 LLM calls)."
     )
 
-    print(f"[2/4] Loading bi-encoder `{args.embed_model}` on {device} ...")
+    print(f"[2/4] Loading bi-encoder `{args.embed_model}` on {device} ...", flush=True)
+    model_dtype = torch.float16 if device in ("cuda", "mps") else torch.float32
     tok = AutoTokenizer.from_pretrained(args.embed_model)
-    enc = AutoModel.from_pretrained(args.embed_model).to(device).eval()
+    enc = AutoModel.from_pretrained(args.embed_model).to(device=device, dtype=model_dtype).eval()
 
-    def encode_texts(texts: list[str], batch_size: int = 64):
+    def encode_texts(texts: list[str], batch_size: int = 64, show_progress: bool = False):
+        n = len(texts)
+        order = sorted(range(n), key=lambda idx: len(texts[idx])) if n > batch_size else list(range(n))
+        sorted_texts = [texts[idx] for idx in order]
         out = []
+        t_enc = time.time()
         with torch.inference_mode():
-            for i in range(0, len(texts), batch_size):
-                inp = tok(texts[i : i + batch_size], padding=True, truncation=True, max_length=384, return_tensors="pt").to(device)
-                emb = enc(**inp).last_hidden_state[:, 0]
+            for i in range(0, n, batch_size):
+                inp = tok(sorted_texts[i : i + batch_size], padding=True, truncation=True, max_length=384, return_tensors="pt").to(device)
+                emb = enc(**inp).last_hidden_state[:, 0].float()
                 emb = torch.nn.functional.normalize(emb, p=2, dim=-1).cpu().numpy().astype("float32")
                 out.append(emb)
-        return np.vstack(out)
+                done = min(i + batch_size, n)
+                if show_progress and (done == n or done % (batch_size * 16) == 0):
+                    dt = max(time.time() - t_enc, 1e-6)
+                    print(f"      encoded {done}/{n} chunks ({done / dt:.1f} chunks/s)", flush=True)
+        stacked = np.vstack(out)
+        if n > batch_size:
+            restored = np.empty_like(stacked)
+            for pos, orig_idx in enumerate(order):
+                restored[orig_idx] = stacked[pos]
+            return restored
+        return stacked
 
     cache_dir = ART_DIR / ".cache"
     cache_dir.mkdir(exist_ok=True)
     cache_file = cache_dir / f"standalone_{args.dataset if not args.corpus else Path(args.corpus).stem}_bge.npy"
     if cache_file.exists():
         cvecs = np.load(cache_file)
-        print(f"[3/4] Loaded cached chunk embeddings `{cache_file.name}` ({cvecs.shape}).")
+        print(f"[3/4] Loaded cached chunk embeddings `{cache_file.name}` ({cvecs.shape}).", flush=True)
     else:
-        print(f"[3/4] Encoding {len(world['chunks'])} chunks (cached to `{cache_file}` for subsequent runs) ...")
-        cvecs = encode_texts([f"Title: {c['title']}\nPassage: {c['content']}" for c in world["chunks"]])
+        print(f"[3/4] Encoding {len(world['chunks'])} chunks (cached to `{cache_file}` for subsequent runs) ...", flush=True)
+        cvecs = encode_texts([f"Title: {c['title']}\nPassage: {c['content']}" for c in world["chunks"]], show_progress=True)
         np.save(cache_file, cvecs)
 
     rerank_fn = None
     if not args.no_rerank:
-        print(f"[4/4] Loading cross-encoder `{args.rerank_model}` on {device} ...")
+        print(f"[4/4] Loading cross-encoder `{args.rerank_model}` on {device} ...", flush=True)
         rr_tok = AutoTokenizer.from_pretrained(args.rerank_model)
-        rr_mod = AutoModelForSequenceClassification.from_pretrained(args.rerank_model).to(device).eval()
+        rr_mod = AutoModelForSequenceClassification.from_pretrained(args.rerank_model).to(device=device, dtype=model_dtype).eval()
 
         def rerank_fn(q_str: str, docs_list: list[str]) -> list[float]:
             with torch.inference_mode():
                 pairs = [[q_str, d] for d in docs_list]
                 inp = rr_tok(pairs, padding=True, truncation=True, max_length=512, return_tensors="pt").to(device)
-                logits = rr_mod(**inp).logits.squeeze(-1)
+                logits = rr_mod(**inp).logits.float().squeeze(-1)
                 if logits.ndim == 0:
                     logits = logits.unsqueeze(0)
                 return torch.sigmoid(logits).cpu().tolist()
@@ -416,6 +477,28 @@ def main() -> int:
         for rank, (cid, sc) in enumerate(top, 1):
             ch = world["chunks"][cid]
             print(f"  [{rank}] (score={sc:.4f}) {ch['title']} — {ch['content'][:180]}...")
+        return 0
+
+    if args.dataset == "multihop" and not args.corpus:
+        from run_ccfa_upgrade_suite import score_multihop_tuples
+
+        all_tups = []
+        for qi, q_obj in enumerate(queries):
+            top = execute_light_virtualset(q_obj["query"], world, cvecs, encode_texts, rerank_fn, top_k=10, use_rerank=not args.no_rerank)
+            tups = [(world["chunks"][cid]["chunk_key"], world["chunks"][cid]["title"], world["chunks"][cid]["content"]) for cid, _ in top]
+            all_tups.append(tups)
+            s_one = score_multihop_tuples([q_obj], [tups])
+            print(
+                f"  [q={qi:03d}] Hits@4={s_one['hits_4']:5.1f}% SF@4={s_one['strict_fact_4']:5.1f}% "
+                f"AD@10={s_one['all_docs_10']:5.1f}% | {q_obj['query'][:64]}"
+            )
+        agg = score_multihop_tuples(queries, all_tups)
+        print("=" * 76)
+        print(
+            f"Standalone Reference Light Mode ({len(queries)} queries on multihop): "
+            f"Hits@4={agg['hits_4']:.2f}%, StrictFact@4={agg['strict_fact_4']:.2f}%, "
+            f"Hits@10={agg['hits_10']:.2f}%, AllDocs@10={agg['all_docs_10']:.2f}%, MAP@10={agg['map_10']:.2f}%"
+        )
         return 0
 
     r2s, r5s = [], []

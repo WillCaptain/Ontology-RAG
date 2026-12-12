@@ -63,10 +63,10 @@ cd Ontology-RAG
 ### Want to Reproduce Live Retrieval (Open-Weights Standalone or Production `ontology-rag`)?
 
 We provide **two** live runners:
-1. **Standalone Open-Weights Demo (`artifact/scripts/run_standalone_light_demo.py`)** — Pure-Python + SQLite FTS5 + HuggingFace (`BAAI/bge-base-en-v1.5` + `BAAI/bge-reranker-v2-m3`) reference executor for Zero-LLM 12-Definition compilation and Listing 1 Light Mode:
+1. **Standalone Open-Weights Demo (`artifact/scripts/run_standalone_light_demo.py`)** — Pure-Python + SQLite FTS5 + HuggingFace (`BAAI/bge-base-en-v1.5` + `BAAI/bge-reranker-v2-m3`, fp16 on CUDA/MPS) reference executor for Zero-LLM 12-Definition compilation and Listing 1 Light Mode across all 4 benchmarks:
 ```bash
 pip install -r requirements.txt
-python3 artifact/scripts/run_standalone_light_demo.py --dataset musique --limit 10
+python3 artifact/scripts/run_standalone_light_demo.py --dataset multihop --limit 10   # or: musique | 2wiki | hotpot
 # Or index any custom JSON document list ([{"title": "...", "text": "..."}]):
 python3 artifact/scripts/run_standalone_light_demo.py --corpus my_docs.json --query "Your multi-hop question?"
 ```

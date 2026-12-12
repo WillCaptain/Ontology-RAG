@@ -250,8 +250,8 @@
       "sha256": "856593ed420f29dc8a4883d64fe23f9768ea3a18b087681141048ce64a9e62e5"
     },
     "scripts/run_standalone_light_demo.py": {
-      "bytes": 19676,
-      "sha256": "4978fe28b7c9866dad1c964bde1706cd067134c2a08102f6cfe968097f37fefb"
+      "sha256": "dd5c67d869e144062836d775bbab6c305981090e65860275efa3a45a4e0e439f",
+      "bytes": 23936
     },
     "scripts/verify_paper_tables.py": {
       "bytes": 18750,
