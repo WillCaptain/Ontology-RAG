@@ -1,8 +1,8 @@
 {
-  "title": "Ontology-RAG Reproducibility Artifact (v1.2.0): Zero-LLM Subject-Document Ontologies, Production VirtualSet Traversal, Causal GCP-for-RAG Ablation, and 100K pgvector Benchmarks",
+  "title": "Ontology-RAG Reproducibility Artifact (v1.3.0): Zero-LLM Subject-Document Ontologies, Production VirtualSet Traversal, Causal GCP-for-RAG Ablation, and 100K pgvector Benchmarks",
   "upload_type": "dataset",
-  "publication_date": "2026-12-12",
-  "version": "1.2.0",
+  "publication_date": "2026-12-15",
+  "version": "1.3.0",
   "license": "Apache-2.0",
   "related_identifiers": [
     {
@@ -34,5 +34,5 @@
     "Provenance Reranking",
     "pgvector"
   ],
-  "description": "Complete pure-Entitir reproducibility artifact (v1.2.0) accompanying 'Ontology-RAG: Zero-LLM-Index Subject-Document Ontologies and Receiver-Typed VirtualSet Traversal for Multi-Hop Reasoning'. All 6,555 core benchmark queries (N=5,255 Light Mode + N=1,300 Heavy Mode) were executed through the live production ontology-rag service (ontology_rag_bench_retrieve, 0 errors, 0 fallbacks). Includes the 12-definition Subject-Document Ontology schema (spine_v3_subject_definitions.json), zero-LLM world snapshots across MuSiQue, 2WikiMultiHopQA, HotpotQA, and MultiHop-RAG (793,490 tuples), raw per-query trajectory logs across all 4 benchmarks (including deduplicated MultiHop-RAG N=2,255 Light + n=300 Heavy trajectories), 8-stage VirtualSet ablations, ontology-free Hybrid+Rerank+Diversify across all N=2,255 MultiHop-RAG queries, both non-thinking and thinking-enabled Same-LLM Iterative Hybrid+Rerank multi-round flat-agent controls (n=300), controlled Fixed-Top-5 Reader QA outputs (68.19 F1 / 58.37% EM), causal 3-arm GCP-for-RAG accuracy & <=5-round ExpressionDiagnosis convergence logs, 100K-chunk PostgreSQL+pgvector HNSW benchmarks, 571 auto-generated LaTeX metric macros, production tool harness (run_ontology_rag_tool_bench.py), and zero-dependency reproduce.sh / verify_paper_tables.py cryptographic verifiers (67/67 SHA-256 verified)."
+  "description": "Complete pure-Entitir reproducibility artifact (v1.3.0) accompanying 'Ontology-RAG: Zero-LLM-Index Subject-Document Ontologies and Receiver-Typed VirtualSet Traversal for Multi-Hop Reasoning'. All 6,555 core benchmark queries (N=5,255 Light Mode + N=1,300 Heavy Mode) were executed through the live production ontology-rag service (ontology_rag_bench_retrieve, 0 errors, 0 fallbacks). In v1.3.0, zero-LLM Light Mode reaches 87.32% 3-benchmark Macro R@5 (surpassing 70B+7B HippoRAG 2's 87.1% at zero LLM cost; 70.13% MuSiQue, 95.47% 2Wiki, 96.35% HotpotQA; 87.32% on the disjoint 2,850 held-out split), 68.59 F1 / 58.80% EM in controlled Fixed-Top-5 Reader QA, and 82.66% Hits@4 / 92.24% Hits@10 across all N=2,255 MultiHop-RAG queries, while cutting median CPU latency by 23% via within-evaluation rerank score reuse and unifying production entitir-server storage on PostgreSQL + pgvector 0.8.0. Includes the 12-definition Subject-Document Ontology schema (spine_v3_subject_definitions.json), zero-LLM world snapshots across all 4 benchmarks (793,490 tuples), raw per-query trajectory logs (including deduplicated MultiHop-RAG N=2,255 Light + n=300 Heavy trajectories), 8-stage VirtualSet ablations, ontology-free Hybrid+Rerank+Diversify across all N=2,255 MultiHop-RAG queries, non-thinking and thinking-enabled Same-LLM Iterative Hybrid+Rerank controls (n=300), causal 3-arm GCP-for-RAG accuracy & <=5-round ExpressionDiagnosis convergence logs, 100K-chunk PostgreSQL+pgvector HNSW benchmarks, 571 auto-generated LaTeX metric macros, production tool harness (run_ontology_rag_tool_bench.py), and zero-dependency reproduce.sh / verify_paper_tables.py cryptographic verifiers (67/67 SHA-256 verified)."
 }

@@ -22,7 +22,7 @@ from pathlib import Path
 PAPER_ROOT = Path(__file__).resolve().parents[2]
 RESULTS_DIR = PAPER_ROOT / "artifact" / "results"
 METRICS_TEX = PAPER_ROOT / "sections" / "00-metrics.tex"
-RELEASE_TAG = "v1.2.0"
+RELEASE_TAG = "v1.3.0"
 ZENODO_RECORD_ID = "24768576"
 ZENODO_CONCEPT_ID = "24768576"
 

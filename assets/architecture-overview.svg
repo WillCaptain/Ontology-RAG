@@ -39,10 +39,10 @@
   <text x="772" y="51" font-size="13" font-weight="700" fill="#ffffff" text-anchor="middle">3. Generic Dual Modes</text>
   <text x="663" y="86" font-size="12" font-weight="700" fill="#0369a1">Light Mode (0 Query LLM)</text>
   <text x="663" y="106" font-size="11.5" fill="#334155">&#8226; Single fixed expression across corpora</text>
-  <text x="663" y="124" font-size="11.5" font-weight="600" fill="#0f172a">&#8226; 86.82% Wiki R@5 | 82.04% MH Hits@4</text>
+  <text x="663" y="124" font-size="11.5" font-weight="600" fill="#0f172a">&#8226; 87.32% Wiki R@5 | 82.66% MH Hits@4</text>
   <line x1="663" y1="138" x2="882" y2="138" stroke="#e2e8f0" stroke-width="1"/>
   <text x="663" y="158" font-size="12" font-weight="700" fill="#047857">Heavy Mode (&lt;=5 Agentic Rds)</text>
   <text x="663" y="178" font-size="11.5" fill="#334155">&#8226; Compiler-in-the-loop traversal</text>
   <text x="663" y="196" font-size="11.5" font-weight="600" fill="#0f172a">&#8226; 94.23% Wiki R@5 | 93.00% MH Hits@4</text>
-  <text x="663" y="215" font-size="11" fill="#64748b">Global router tau=0.75 -&gt; 91.51% @ 40%</text>
+  <text x="663" y="215" font-size="11" fill="#64748b">Global router tau=0.75 -&gt; 91.62% @ 40%</text>
 </svg>

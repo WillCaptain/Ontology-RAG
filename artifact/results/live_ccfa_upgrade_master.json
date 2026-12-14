@@ -566,67 +566,60 @@
       },
       "light_mode": {
         "count": 2255,
-        "doc_hits_4": 96.72,
-        "doc_hits_10": 99.82,
-        "hits_4": 82.04,
-        "hits_10": 90.69,
-        "strict_fact_4": 82.04,
-        "strict_fact_10": 90.69,
-        "all_docs_4": 39.78,
-        "all_docs_10": 63.86,
-        "all_facts_10": 30.11,
-        "map_10": 45.72,
-        "avg_uniq_docs_top4": 3.142,
+        "doc_hits_4": 96.32,
+        "doc_hits_10": 99.65,
+        "hits_4": 82.66,
+        "hits_10": 92.24,
+        "strict_fact_4": 82.66,
+        "strict_fact_10": 92.24,
+        "all_docs_4": 35.79,
+        "all_docs_10": 57.83,
+        "all_facts_10": 33.13,
+        "map_10": 46.16,
+        "avg_uniq_docs_top4": 2.906,
         "by_type": {
           "comparison_query": {
             "count": 856,
-            "doc_hits_4": 96.73,
+            "doc_hits_4": 96.38,
             "doc_hits_10": 99.77,
-            "hits_4": 86.1,
-            "hits_10": 93.46,
-            "strict_fact_4": 86.1,
-            "strict_fact_10": 93.46,
-            "all_docs_4": 57.71,
-            "all_docs_10": 78.62,
-            "all_facts_10": 45.21,
-            "map_10": 55.36,
-            "avg_uniq_docs_top4": 3.129
+            "hits_4": 87.27,
+            "hits_10": 95.33,
+            "strict_fact_4": 87.27,
+            "strict_fact_10": 95.33,
+            "all_docs_4": 52.57,
+            "all_docs_10": 74.65,
+            "all_facts_10": 49.3,
+            "map_10": 56.44,
+            "avg_uniq_docs_top4": 2.852
           },
           "inference_query": {
             "count": 816,
-            "doc_hits_4": 96.81,
-            "doc_hits_10": 99.75,
-            "hits_4": 84.19,
-            "hits_10": 91.3,
-            "strict_fact_4": 84.19,
-            "strict_fact_10": 91.3,
-            "all_docs_4": 19.85,
-            "all_docs_10": 46.32,
-            "all_facts_10": 17.28,
-            "map_10": 41.04,
-            "avg_uniq_docs_top4": 3.273
+            "doc_hits_4": 95.96,
+            "doc_hits_10": 99.63,
+            "hits_4": 83.33,
+            "hits_10": 91.18,
+            "strict_fact_4": 83.33,
+            "strict_fact_10": 91.18,
+            "all_docs_4": 16.67,
+            "all_docs_10": 38.48,
+            "all_facts_10": 18.14,
+            "map_10": 40.26,
+            "avg_uniq_docs_top4": 3.069
           },
           "temporal_query": {
             "count": 583,
-            "doc_hits_4": 96.57,
-            "doc_hits_10": 100.0,
-            "hits_4": 73.07,
-            "hits_10": 85.76,
-            "strict_fact_4": 73.07,
-            "strict_fact_10": 85.76,
-            "all_docs_4": 41.34,
-            "all_docs_10": 66.72,
-            "all_facts_10": 25.9,
-            "map_10": 38.12,
-            "avg_uniq_docs_top4": 2.979
+            "doc_hits_4": 96.74,
+            "doc_hits_10": 99.49,
+            "hits_4": 74.96,
+            "hits_10": 89.19,
+            "strict_fact_4": 74.96,
+            "strict_fact_10": 89.19,
+            "all_docs_4": 37.91,
+            "all_docs_10": 60.21,
+            "all_facts_10": 30.36,
+            "map_10": 39.34,
+            "avg_uniq_docs_top4": 2.76
           }
-        },
-        "engine": {
-          "release": "v1.2.0",
-          "repo": "ones/ontology-rag",
-          "commit": "ddd20e6fe",
-          "tool": "ontology_rag_bench_retrieve",
-          "light_expression_version": "v3 (pre48 + meta-rerank + hop2=0.65)"
         }
       }
     },
@@ -900,10 +893,10 @@
     "complete": true
   },
   "micro_full_light_latency": {
-    "trials": 30,
-    "mean_ms": 6638.9,
-    "p50_ms": 7294.64,
-    "p95_ms": 9901.99
+    "trials": 3000,
+    "mean_ms": 5561.31,
+    "p50_ms": 5623.0,
+    "p95_ms": 7983.2
   },
   "micro_gcp_type_repair_audit": {
     "audit_scope": "n=150 zero-schema-example stress audit (50x3 Wikipedia queries) + k=1..5 compiler-in-the-loop repair",
@@ -971,7 +964,7 @@
       }
     }
   },
-  "updated_epoch": 1797034406,
+  "updated_epoch": 1797267096,
   "micro_gcp_rag_accuracy_ablation": {
     "audit_scope": "Paired 3-arm causal ablation of GCP static receiver inference on downstream Multi-Hop RAG accuracy (n=150: 50 MuSiQue + 50 2Wiki + 50 HotpotQA, zero schema examples, identical terminal cross-encoder rerank)",
     "complete": true,
@@ -1235,10 +1228,11 @@
     "complete": true
   },
   "engine": {
-    "release": "v1.2.0",
-    "repo": "ones/ontology-rag",
-    "commit": "ddd20e6fe",
+    "release": "v1.3.0",
+    "repo": "ones/ontology-rag + entitir",
+    "entitir_commit": "2e91e275",
     "tool": "ontology_rag_bench_retrieve",
-    "light_expression_version": "v3 (pre48 + meta-rerank + hop2=0.65)"
+    "light_expression_version": "v4 (pre48 + meta-rerank + hop2=0.80 + s_vec14=0.20 + ce22 + rerank-reuse)",
+    "storage_backend": "PostgreSQL + pgvector 0.8.0 (100% same-jar parity verified with SQLite)"
   }
 }

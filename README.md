@@ -12,16 +12,16 @@
 
 > **Paper:** [arXiv:2612.05414](https://arxiv.org/abs/2612.05414) · [Interactive HTML](https://arxiv.org/html/2612.05414) · [HF Paper Page](https://huggingface.co/papers/2612.05414) · [14-page IEEE TKDE PDF](main.pdf) · [3-page Supplement](supplement.pdf) · **Data:** [HF Dataset](https://huggingface.co/datasets/will-zhang/Ontology-RAG) · [Zenodo Concept DOI](https://doi.org/10.5281/zenodo.24768576)
 
-Official code, 12-definition executable schema, zero-LLM world snapshots (`793,490` tuples), live production trajectory logs (`N = 5,255` Light Mode + `N = 1,300` Heavy Mode + `9,600` Reader QA evaluations via `ones/ontology-rag` `ontology_rag_bench_retrieve`), standalone open-weights runner, and zero-dependency cryptographic reproduction suite (`./reproduce.sh`) for **Ontology-RAG** (`v1.2.0`).
+Official code, 12-definition executable schema, zero-LLM world snapshots (`793,490` tuples), live production trajectory logs (`N = 5,255` Light Mode + `N = 1,300` Heavy Mode + `9,600` Reader QA evaluations via `ones/ontology-rag` `ontology_rag_bench_retrieve`), standalone open-weights runner, and zero-dependency cryptographic reproduction suite (`./reproduce.sh`) for **Ontology-RAG** (`v1.3.0`).
 
 ### At-a-Glance Multi-Hop RAG Leaderboard (`MuSiQue`, `2WikiMultiHopQA`, `HotpotQA` — `N = 3,000` Queries)
 
 | System / Mode | Encoder / Reranker | Offline Indexing LLM | Query LLM Calls | MuSiQue R@5 | 2Wiki R@5 | HotpotQA R@5 | **3-Bench Macro R@5** | QA F1 (EM) |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
 | **`Ontology-RAG Heavy Mode` (Ours, Alg. 1)** | **109M + 568M** | **0 calls (`0` tok)** | $\le 5$ rds | **83.58%** | **99.85%** | **99.25%** | **94.23%** | **72.02 (60.91%)** |
-| **`Ontology-RAG Auto Router` (Ours, $\tau=0.75$)** | **109M + 568M** | **0 calls (`0` tok)** | **0.4x budget** | **79.49%** | **97.15%** | **97.90%** | **91.51%** | **72.06 (62.01%)** |
+| **`Ontology-RAG Auto Router` (Ours, $\tau=0.75$)** | **109M + 568M** | **0 calls (`0` tok)** | **0.4x budget** | **80.49%** | **96.47%** | **97.90%** | **91.62%** | **71.46 (61.11%)** |
+| **`Ontology-RAG Light Mode` (Ours, Listing 1)** | **109M + 568M** | **0 calls (`0` tok)** | **0 calls** | **70.13%** | **95.47%** | **96.35%** | **87.32%** (`87.32%` held-out) | **68.59 (58.80%)** |
 | `HippoRAG 2` (Llama-3.3-70B, ICML'25) | 7B NV-Embed-v2 | 27,586 calls | 1 call | 74.7% | 90.4% | 96.3% | 87.1% | 65.0 (55.0%) |
-| **`Ontology-RAG Light Mode` (Ours, Listing 1)** | **109M + 568M** | **0 calls (`0` tok)** | **0 calls** | **68.07%** | **96.08%** | **96.30%** | **86.82%** (`86.77%` held-out) | **68.19 (58.37%)** |
 | `IRCoT + LinearRAG` (ICLR'26) | 110M MPNet | **0 calls (`0` tok)** | 3–5 calls | 67.2% | 92.6% | 93.4% | 84.4% | 68.6 (57.9%) |
 | **`Ontology-RAG Light w/o rerank` (Ours)** | **109M BGE only** | **0 calls (`0` tok)** | **0 calls** | **62.27%** | **94.65%** | **93.55%** | **83.49%** | **65.15 (55.60%)** |
 | `IRCoT + HippoRAG` (NeurIPS'24) | 7B Contriever/NV | 27,586 calls | 3–8 calls | 59.9% | 93.0% | 89.8% | 80.9% | 61.1 (49.7%) |
@@ -31,8 +31,8 @@ Official code, 12-definition executable schema, zero-LLM world snapshots (`793,4
 | `RAPTOR` (Hierarchical Tree, ICLR'24) | 7B | $O(\|P\|)$ calls | 0 calls | 61.0% | 66.0% | 90.2% | 72.4% | 50.8 (39.3%) |
 | `LightRAG` / `GraphRAG` | API | 152M tokens | 1+ calls | — | — | — | — | 55.2 (44.6%) |
 
-- **Zero-Shot Cross-Domain Transfer (`MultiHop-RAG`, `N = 2,255` News Queries):** Unmodified Listing 1 (`0` Index LLM, `0` Query LLM) transfers zero-shot at **`82.04%` `Hits@4` (`90.69%` `Hits@10`, `84.19%` `Inference` `StrictFact@4`)**, surpassing both 1-LLM `Multi-Meta-RAG` (`79.20%`) and ontology-free `Entitir Hybrid + Rerank + Div.` (`80.71%` `Hits@4`), while production **Heavy Mode (`n = 300`)** surges to **`93.00%` `Hits@4` (`96.33%` `Hits@10`, `100.00%` `DocHits@10`, `61.21` `MAP@10`)**.
-- **Controlled Reader Protocol Note:** Published baselines use their reported readers (`Llama-3.3-70B` or `GPT-4o-mini`); all Entitir / Ontology-RAG rows share a controlled fixed-top-5 `deepseek-v4.1-flash-1017` reader (`temp=0.0`), where Light Mode gains **`+15.20` F1 / `+13.54 pp` EM** over `Entitir Flat Dense` (`52.99` F1 / `44.83%` EM, $p < 0.0001$).
+- **Zero-Shot Cross-Domain Transfer (`MultiHop-RAG`, `N = 2,255` News Queries):** Unmodified Listing 1 (`0` Index LLM, `0` Query LLM) transfers zero-shot at **`82.66%` `Hits@4` (`92.24%` `Hits@10`, `83.33%` `Inference` / `87.27%` `Comparison` / `74.96%` `Temporal` `StrictFact@4`)**, surpassing both 1-LLM `Multi-Meta-RAG` (`79.20%`) and ontology-free `Entitir Hybrid + Rerank + Div.` (`80.71%` `Hits@4`, `88.47%` `Hits@10`), while production **Heavy Mode (`n = 300`)** surges to **`93.00%` `Hits@4` (`96.33%` `Hits@10`, `100.00%` `DocHits@10`, `61.21` `MAP@10`)**.
+- **Controlled Reader Protocol Note:** Published baselines use their reported readers (`Llama-3.3-70B` or `GPT-4o-mini`); all Entitir / Ontology-RAG rows share a controlled fixed-top-5 `deepseek-v4.1-flash-1017` reader (`temp=0.0`), where Light Mode gains **`+15.60` F1 / `+13.97 pp` EM** over `Entitir Flat Dense` (`52.99` F1 / `44.83%` EM, $p < 0.0001$).
 
 <p align="center">
   <img src="assets/pareto-frontier.svg" alt="Ontology-RAG Multi-Hop Recall@5 vs Offline Indexing Cost" width="100%"/>
@@ -70,7 +70,7 @@ python3 artifact/scripts/run_standalone_light_demo.py --dataset multihop --limit
 # Or index any custom JSON document list ([{"title": "...", "text": "..."}]):
 python3 artifact/scripts/run_standalone_light_demo.py --corpus my_docs.json --query "Your multi-hop question?"
 ```
-2. **Production Service Harness (`artifact/scripts/run_ontology_rag_tool_bench.py`)** — Zero-duplication client calling only production `ontology_rag_bench_retrieve` (used to generate all `6,555` `v1.2.0` benchmark rows with `--workers 1 --resume`):
+2. **Production Service Harness (`artifact/scripts/run_ontology_rag_tool_bench.py`)** — Zero-duplication client calling only production `ontology_rag_bench_retrieve` (used to generate all `6,555` `v1.3.0` benchmark rows with `--workers 1 --resume`):
 ```bash
 ONTOLOGY_RAG_URL=http://127.0.0.1:8106 ONTOLOGY_RAG_BENCH_TOKEN=<token> \
   python3 artifact/scripts/run_ontology_rag_tool_bench.py \
@@ -85,12 +85,12 @@ Multi-hop retrieval-augmented generation (RAG) confronts four coupled failure mo
 
 1. **OpenIE Graph-RAG Indexing Tax**: Systems such as HippoRAG, HippoRAG 2, GraphRAG, and LightRAG invoke tens of thousands of offline LLM calls (`27.6K` calls / `26M–152M` tokens) to extract triples before a single query can be answered.
 2. **Parent-Boosted Tree Monopolization (Proposition 1)**: Adding an ancestor document bonus $\alpha s_p$ to sibling chunks inside a $b$-chunk parent document causes top-$k$ sibling monopolization whenever $\alpha s_p > s_{(k)}^{-p} - s_{(k)}^{(p)}$, collapsing cross-document diversity (`AllDocs@10`: `24.75% -> 16.76% -> 13.84%` across all `2,255` MultiHop-RAG queries).
-3. **Cross-Encoder Hidden-Bridge Inversion (Lemma 1)**: Standard query-passage cross-encoders demote second-hop target passages whose bridge entity $e^*$ is unstated in the surface query $q$. Lazy edge-sentence provenance conditioning inside `VirtualSet.rerank` restores bridge relevance (`85.75% -> 87.97%` paired Recall@5, `+2.22 pp`, $p = 0.0016$; `+3.06 pp` on strictly held-out `idx 50..99`, and `83.49% -> 86.82%` across `N = 3,000` queries).
+3. **Cross-Encoder Hidden-Bridge Inversion (Lemma 1)**: Standard query-passage cross-encoders demote second-hop target passages whose bridge entity $e^*$ is unstated in the surface query $q$. Lazy edge-sentence provenance conditioning inside `VirtualSet.rerank` restores bridge relevance (`85.75% -> 87.97%` paired Recall@5, `+2.22 pp`, $p = 0.0016$; `+3.06 pp` on strictly held-out `idx 50..99`, and `83.49% -> 87.32%` across `N = 3,000` queries).
 4. **Silent Dynamic Empty Projections in Agentic Graph Queries**: In untyped / dynamically evaluated query DSLs, hallucinated lambda projections (e.g., `x.text`) evaluate missing properties to empty strings and silently return `[]` (`60.4%` silent empties, `0.0%` Recall@5 at $k=0$). Pre-execution **Generic Constraints Projection (GCP)** self-type (`~this`) `ExpressionDiagnosis` converges to **`99.5%` (`201/202`, mean `1.59` rounds vs. `87.6%` untyped, $p = 0.0001$)** on cold-start syntax repair, and under strict pre-DB gating lifts compiled multi-hop chains from `5.6%` to **`52.4%`** and Recall@5 from `0.0%` to **`61.7%`** ($p = 0.0001$).
 
 ---
 
-## Detailed Empirical Breakdown (`v1.2.0` — Exact Match with `main.pdf` Tables 4, 5 & 7)
+## Detailed Empirical Breakdown (`v1.3.0` — Exact Match with `main.pdf` Tables 4, 5 & 7)
 
 ### 1. Controlled Pure-Entitir Ablation & Same-LLM Paired Controls (`MuSiQue`, `2WikiMultiHopQA`, `HotpotQA`)
 
@@ -101,10 +101,10 @@ Evaluated under the official `OSU-NLP-Group/HippoRAG` corpus and `get_gold_docs`
 | `Entitir Flat Dense` (`chunks.nearest`) | 109M | **0 / 0** | 54.98% | 68.27% | 83.70% | 68.98% | 52.99 (44.83%) |
 | `Entitir Flat Dense + Rerank` | 109M+568M | **0 / 0** | 59.72% | 71.03% | 89.50% | 73.42% | — |
 | `Ontology-RAG Light Mode w/o rerank` | 109M | **0 / 0** | 62.27% | 94.65% | 93.55% | 83.49% | 65.15 (55.60%) |
-| **`Ontology-RAG Light Mode` (Listing 1)** | **109M+568M** | **0 / 0** | **68.07%** | **96.08%** | **96.30%** | **86.82%** (`86.77%` held-out) | **68.19 (58.37%)** (`+15.20 F1 / +13.54 EM`) |
+| **`Ontology-RAG Light Mode` (Listing 1)** | **109M+568M** | **0 / 0** | **70.13%** | **95.47%** | **96.35%** | **87.32%** (`87.32%` held-out) | **68.59 (58.80%)** (`+15.60 F1 / +13.97 EM`) |
 | `Same-LLM Iter. Hybrid+Rerank` (No Think, No Onto., $n=300$) | 109M+568M | **0 / $\le 5$ rds** | 67.50% | 92.50% | 97.00% | 85.67% | 73.28 (64.67%) |
 | `Same-LLM Iter. Hybrid+Rerank` (Thinking, No Onto., $n=300$) | 109M+568M | **0 / $\le 5$ rds** | 77.83% (`51.0%` AG@5) | 100.00% | 98.00% | 91.94% (`82.3%` AG@5) | 74.93 (66.33%) |
-| **`Ontology-RAG Auto Router` ($\tau = 0.75$, 40% budget)** | **109M+568M** | **0 / 0.4x** | **79.49%** | **97.15%** | **97.90%** | **91.51%** | **72.06 (62.01%)** |
+| **`Ontology-RAG Auto Router` ($\tau = 0.75$, 40% budget)** | **109M+568M** | **0 / 0.4x** | **80.49%** | **96.47%** | **97.90%** | **91.62%** | **71.46 (61.11%)** |
 | **`Ontology-RAG Heavy Mode` (Algorithm 1)** | **109M+568M** | **0 / $\le 5$ rds** | **83.58%** (`83.75% / 60.0% AG@5` paired) | **99.85%** | **99.25%** | **94.23%** (`94.42% / 86.3% AG@5` paired) | **72.02 (60.91%)** (`75.51 / 66.67%` paired) |
 
 ### 2. Full `MultiHop-RAG` News Corpus (`N = 2,255` Answerable Queries)
@@ -116,7 +116,7 @@ Evaluated under the official `OSU-NLP-Group/HippoRAG` corpus and `get_gold_docs`
 | `Parent-Boosted Tree` ($\alpha = 0.50$, Prop. 1) | 0 / 0 | 49.18% | 48.91% | 44.12% | 13.84% | 19.72 |
 | `Entitir Hybrid` (`nearest + fts`, `N = 2,255`) | 0 / 0 | 77.87% | 77.87% | 78.55% | 41.15% | 44.21 |
 | `Entitir Hybrid + Rerank + Div.` (No Onto., `N = 2,255`) | 0 / 0 | 80.71% | 80.58% | 82.60% | **66.34%** | **48.62** |
-| **`Ontology-RAG Light Mode` (Unmodified Listing 1, `N = 2,255`)** | **0 / 0** | **82.04%** | **82.04%** | **84.19%** | 63.86% | 45.72 |
+| **`Ontology-RAG Light Mode` (Unmodified Listing 1, `N = 2,255`)** | **0 / 0** | **82.66%** | **82.66%** | **83.33%** | 57.83% | 46.16 |
 | **`Ontology-RAG Heavy Mode` ($n = 300$ stratified, $\le 5$ rds)** | **0 / $\le 5$** | **93.00%** | **93.00%** | **90.83%** | **69.00%** | **61.21** |
 
 ### 3. Static GCP (`~this`) Cold-Start Audits & `pgvector` Scale-Up (`Table 7`)
@@ -144,7 +144,8 @@ let q_chunk = chunks.scatter(subjectMentions.gather(q_subjs)(m -> m.subject_id)(
 let hop1_raw = zc.blend(s_vec)(0.75).blend(s_lex)(0.25).blend(q_chunk)(0.32);
 let hop1_ce = hop1_raw.take(10).union(s_vec.take(8)).take(14)
   .rerank(c -> [c.document().title, c.document().folder().name, c.document().updated_date, c.section_path, c.content])(q)(0.55)(0.65);
-let hop1 = hop1_ce.union(hop1_raw.take(24)); let seeds4 = hop1_ce.take(4);
+let hop1_tail = hop1_raw.take(24).except(hop1_ce).take(16);
+let hop1 = hop1_ce.blend(hop1_tail)(0.25); let seeds4 = hop1_ce.take(4);
 // 2. Hop-2 & Hop-3 bipartite SubjectMention gather/reweight/scatter + residual gating
 let subjs1 = subjects.scatter(subjectMentions.gather(seeds4)(m -> m.chunk_id)(1.0)
   .reweight(m -> ...))(m -> m.subject_id)(1.0).take(48);
@@ -156,8 +157,8 @@ let hop2 = hop2_sat.gate(zc.blend(hop2_sat.nearest_residual(c -> c.chunk_vector)
 let lat = seeds4.document().outgoing_doc_links().filter(l -> l.weight >= 0.5).target_doc().chunks()
   .fts_residual(c -> [c.section_path, c.content])(q)(seeds4.take(2))
   .nearest_residual(c -> c.chunk_vector)(q)(seeds4.take(3)).take(6);
-let cand = hop1.blend(hop2)(0.65).blend(hop3)(0.50).blend(lat)(0.18).take(48)
-  .mmr(c -> c.chunk_vector)(c -> [c.section_path, c.content])(c -> c.document_id)(q).take(14);
+let cand = hop1.blend(hop2)(0.80).blend(hop3)(0.50).blend(lat)(0.18).blend(s_vec.take(14))(0.20)
+  .take(48).mmr(c -> c.chunk_vector)(c -> [c.section_path, c.content])(c -> c.document_id)(q).take(22);
 cand.rerank(c -> [c.document().title, c.document().folder().name, c.document().updated_date, c.section_path, c.content])(q)(0.50)(1.00)
   .diversify(c -> c.document_id)(0.12).take(K)
 ```
@@ -200,7 +201,7 @@ Ontology-RAG/
 ## Archival Artifacts & Companion Papers
 
 - **Ontology-RAG Paper (`arXiv:2612.05414`)**: [Abstract (`arxiv.org/abs/2612.05414`)](https://arxiv.org/abs/2612.05414) · [HTML (`arxiv.org/html/2612.05414`)](https://arxiv.org/html/2612.05414) · [DOI (`10.48550/arXiv.2612.05414`)](https://doi.org/10.48550/arXiv.2612.05414)
-- **Zenodo Reproducibility Dataset (`v1.2.0`)**: Concept DOI [`10.5281/zenodo.24768576`](https://doi.org/10.5281/zenodo.24768576) (resolves to latest release; `v1.1.0`: [`10.5281/zenodo.24773623`](https://doi.org/10.5281/zenodo.24773623); `v1.0.0`: [`10.5281/zenodo.24768577`](https://doi.org/10.5281/zenodo.24768577))
+- **Zenodo Reproducibility Dataset (`v1.3.0`)**: Concept DOI [`10.5281/zenodo.24768576`](https://doi.org/10.5281/zenodo.24768576) (resolves to latest release; `v1.1.0`: [`10.5281/zenodo.24773623`](https://doi.org/10.5281/zenodo.24773623); `v1.0.0`: [`10.5281/zenodo.24768577`](https://doi.org/10.5281/zenodo.24768577))
 - **Generic Constraints Projection (GCP) & Self-Type (`~this`) Theory**: [`arXiv:2607.19693`](https://doi.org/10.48550/arXiv.2607.19693)
 - **`VirtualSet` Executable Ontology Algebra**: [`arXiv:2607.18821`](https://doi.org/10.48550/arXiv.2607.18821)
 
@@ -223,10 +224,10 @@ Ontology-RAG/
 
 @dataset{zhang2026ontologyrag_artifact,
   author       = {Zhang, Qunhui},
-  title        = {{Ontology-RAG} Reproducibility Artifact (v1.2.0)},
+  title        = {{Ontology-RAG} Reproducibility Artifact (v1.3.0)},
   year         = {2026},
   publisher    = {Zenodo},
-  version      = {1.2.0},
+  version      = {1.3.0},
   doi          = {10.5281/zenodo.24768576},
   url          = {https://doi.org/10.5281/zenodo.24768576}
 }

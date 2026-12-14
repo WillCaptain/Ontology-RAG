@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 420" width="920" height="420" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">
   <rect width="920" height="420" rx="12" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.5"/>
   <text x="32" y="38" font-size="18" font-weight="700" fill="#0f172a">Multi-Hop Retrieval Accuracy vs. Offline Indexing LLM Cost (MuSiQue + 2Wiki + HotpotQA)</text>
-  <text x="32" y="60" font-size="13" fill="#475569">3-Benchmark Macro Recall@5 (%) across N = 3,000 Light Mode &amp; N = 1,000 Heavy Mode queries (v1.2.0 production engine)</text>
+  <text x="32" y="60" font-size="13" fill="#475569">3-Benchmark Macro Recall@5 (%) across N = 3,000 Light Mode &amp; N = 1,000 Heavy Mode queries (v1.3.0 production engine)</text>
 
   <!-- Grid lines (50% to 100%) -->
   <g stroke="#e2e8f0" stroke-width="1" stroke-dasharray="4,4">
@@ -50,10 +50,10 @@
   <rect x="250" y="265" width="445.2" height="24" rx="4" fill="#475569"/>
   <text x="703" y="282" font-size="12" font-weight="600" fill="#1e293b">87.1%</text>
 
-  <!-- 6. Ontology-RAG Light Mode: 86.82% -> width=(86.82-50)*12=441.8 -->
+  <!-- 6. Ontology-RAG Light Mode: 87.32% -> width=(87.32-50)*12=447.8 -->
   <text x="238" y="324" font-size="13" fill="#0369a1" text-anchor="end" font-weight="700">Ontology-RAG Light (0 LLM)</text>
-  <rect x="250" y="307" width="441.8" height="25" rx="4" fill="#0284c7"/>
-  <text x="700" y="324" font-size="12.5" font-weight="700" fill="#0369a1">86.82% ($0 Index &amp; $0 Query)</text>
+  <rect x="250" y="307" width="447.8" height="25" rx="4" fill="#0284c7"/>
+  <text x="706" y="324" font-size="12.5" font-weight="700" fill="#0369a1">87.32% ($0 Index &amp; $0 Query)</text>
 
   <!-- 7. Ontology-RAG Heavy Mode: 94.23% -> width=(94.23-50)*12=530.8 -->
   <text x="238" y="358" font-size="13" fill="#047857" text-anchor="end" font-weight="700">Ontology-RAG Heavy (0 Idx LLM)</text>

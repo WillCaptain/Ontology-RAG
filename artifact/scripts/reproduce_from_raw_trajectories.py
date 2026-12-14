@@ -211,13 +211,10 @@ def main() -> int:
     # 3. Re-score Heavy Mode (N = 1,000) + Global-tau Router from raw pred[] & pred_ans
     heavy_1000 = json.loads((RESULTS_DIR / "live_pure_heavy_1000.json").read_text(encoding="utf-8"))
     h_r5_ds, h_f1_ds, h_em_ds = {}, {}, {}
-    router_40_ds = {}
-    tau_40 = 0.7501  # Single global confidence threshold for 40% overall escalation budget
-    total_esc = 0
-    total_paired = 0
+    pooled_router = []
     for ds in ("musique", "2wiki", "hotpot"):
         rows = heavy_1000["per_query"][ds]
-        r5s, f1s, ems, rout_r5s = [], [], [], []
+        r5s, f1s, ems = [], [], []
         for row in rows:
             qi = int(row["idx"])
             gt_gold = gold_maps[ds][qi]
@@ -228,16 +225,25 @@ def main() -> int:
             ems.append(100.0 * em)
             f1s.append(100.0 * f1)
             l_entry = light_by_idx[ds][qi]
-            total_paired += 1
-            if l_entry["conf"] < tau_40:
-                total_esc += 1
-                rout_r5s.append(hr5)
-            else:
-                rout_r5s.append(l_entry["r5"])
+            pooled_router.append({
+                "ds": ds,
+                "idx": qi,
+                "conf": l_entry["conf"],
+                "li_r5": l_entry["r5"],
+                "hv_r5": hr5,
+            })
         h_r5_ds[ds] = sum(r5s) / len(r5s)
         h_f1_ds[ds] = sum(f1s) / len(f1s)
         h_em_ds[ds] = sum(ems) / len(ems)
-        router_40_ds[ds] = sum(rout_r5s) / len(rout_r5s)
+
+    pooled_sorted = sorted(pooled_router, key=lambda x: (x["conf"], x["ds"], x["idx"]))
+    total_paired = len(pooled_sorted)
+    total_esc = int(round(total_paired * 0.40))
+    esc_keys = {(x["ds"], x["idx"]) for x in pooled_sorted[:total_esc]}
+    router_40_ds = {}
+    for ds in ("musique", "2wiki", "hotpot"):
+        sub = [x for x in pooled_router if x["ds"] == ds]
+        router_40_ds[ds] = sum((x["hv_r5"] if (x["ds"], x["idx"]) in esc_keys else x["li_r5"]) for x in sub) / len(sub)
 
     macro_heavy_r5 = sum(h_r5_ds.values()) / 3.0
     macro_heavy_f1 = sum(h_f1_ds.values()) / 3.0

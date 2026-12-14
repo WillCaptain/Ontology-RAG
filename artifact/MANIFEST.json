@@ -7,11 +7,11 @@
   "files": {
     "ONTOLOGY_RAG_TECHNICAL_REPORT.md": {
       "bytes": 2299,
-      "sha256": "48d02f97b6d7ab6d1ef1f15d608978ea6b4319425f3e2ab779257abb44674928"
+      "sha256": "8846a1c506a158959404ac8396cfa732e731b13cc6c33d609262dc6e7d0f453b"
     },
     "README.md": {
       "bytes": 2299,
-      "sha256": "48d02f97b6d7ab6d1ef1f15d608978ea6b4319425f3e2ab779257abb44674928"
+      "sha256": "8846a1c506a158959404ac8396cfa732e731b13cc6c33d609262dc6e7d0f453b"
     },
     "SUBJECT_HEAVY_DESIGN.md": {
       "bytes": 5147,
@@ -62,8 +62,8 @@
       "sha256": "874640145b2d4c4d95c10a83ea409f976af95714f610b951107f0b89aac0e966"
     },
     "results/live_ccfa_e2_multihop_2255.json": {
-      "bytes": 11590,
-      "sha256": "351bdf8929a468158aa0530813d468389b58546a3867970904cb459f4581d454"
+      "bytes": 11347,
+      "sha256": "52a7a1f0eeeedbdca2df6b842681132fe753725eb2551f2918a651d559ab977f"
     },
     "results/live_ccfa_e2_multihop_heavy_300.json": {
       "bytes": 3797,
@@ -86,8 +86,8 @@
       "sha256": "1cc907d3690502724e10bdd9469c6b6320ed37f0baa7461ec6d090362d6d8695"
     },
     "results/live_ccfa_full_light_latency.json": {
-      "bytes": 81,
-      "sha256": "dd7c823dbb306b60cc1790ac5a6fe97883ef4d1b48d8347b7adba80b20c2f79e"
+      "bytes": 82,
+      "sha256": "e6426bbc0ac2daca68ce440406d4e8fe101554dcaa22a0c982d96d7cbada6a93"
     },
     "results/live_ccfa_gcp_rag_accuracy_ablation.json": {
       "bytes": 2917,
@@ -114,8 +114,8 @@
       "sha256": "558a326b44c268e1fe202af3c39303fc6ce181608054e0d29397318139091008"
     },
     "results/live_ccfa_upgrade_master.json": {
-      "bytes": 32936,
-      "sha256": "d4db00526bf06fc82e4cace12cf4279623ec29bd70e10b5e96ff7b42f72aaecc"
+      "bytes": 32832,
+      "sha256": "f9d94b50cace0c3b902eef34e534ea1ff01c6eaa6acd00e26786d917b33eb5f3"
     },
     "results/live_opt_a_2wiki_1000.json": {
       "bytes": 368564,
@@ -146,20 +146,20 @@
       "sha256": "449dc2df6c5df6622e38ccbdf7d8527b281e52823ae03aa96060a418487d5498"
     },
     "results/live_pure_entitir_master_summary.json": {
-      "bytes": 21721,
-      "sha256": "0dfddde7d13d2fdfbb4f52ccb4928282608013f6d22f0ce37c83a1d0348d6fc4"
+      "bytes": 21884,
+      "sha256": "58352a9ab8e46b6ce2d12911a3df19764a0a3ed6b114efd1b0346b0151511495"
     },
     "results/live_pure_heavy_1000.json": {
       "bytes": 762203,
       "sha256": "8ec4308d7d83961f500d134b87849cd33b1e1b980b267027a2d8707786def9b0"
     },
     "results/live_pure_light_3000.json": {
-      "bytes": 1514487,
-      "sha256": "729f82c44ea598151721220fef24d5cf6fabb59ef2c9034a86d6e474abbcb0fd"
+      "bytes": 1518550,
+      "sha256": "f4eb711d3d14401a260c8d632149373701b50c7e60699c8070eb398256a6d34b"
     },
     "results/live_pure_light_multihop_300.json": {
-      "bytes": 713891,
-      "sha256": "09107409e3b055f9d0c522b9bfbf2ca4c157a828bb71a88d9476c55614d72c91"
+      "bytes": 435942,
+      "sha256": "1ac74210838e0b562ff9aa5b213be50ef9b8dcb0627fe0a1e94158dc1b4fa8e3"
     },
     "results/live_pure_mh300_ablations.json": {
       "bytes": 2106,
@@ -174,16 +174,16 @@
       "sha256": "994ccd99d4b04377a1df4a12edb29046da3d3d29b7f80f00f922b4d6cacf251d"
     },
     "results/live_pure_reader_qa_light_mode_3000.json": {
-      "bytes": 392195,
-      "sha256": "16b1849dda683d8f41057ea08835c21534ecf0b873373d0688b5b733f033a080"
+      "bytes": 392133,
+      "sha256": "d704357086230cd694f0ce602e20a24c9c902f7ced2a36c03aa7cfb647e8d966"
     },
     "results/live_pure_reader_qa_light_no_rerank_3000.json": {
       "bytes": 391348,
       "sha256": "4e38067f8e1210b680bd9d97225aaebf113202253540a686bbd08e27587d499b"
     },
     "results/live_v3_multihop_trajectories.json.gz": {
-      "bytes": 1847579,
-      "sha256": "e2c0de75640591bd4340a49bd615ee46ce6079b4c6ba6816eb2f734ce7330b60"
+      "bytes": 1789983,
+      "sha256": "2ca63d66746b97b0f648d3b2d8ba99d56d7cefbfe6fbc1a95efee5a792b4ce23"
     },
     "results/tkde_systems_compile_and_sql_audit.json": {
       "bytes": 4538,
@@ -219,11 +219,11 @@
     },
     "scripts/render_metrics_tex.py": {
       "bytes": 71113,
-      "sha256": "ce3866b8372af71d9cf247e2d3b0c867b4603d4aa454ae80b8735a528d2926f2"
+      "sha256": "18d751d3a4449ad73384aad7bb508ef4513fe5c81da7b7c7f92db70151ad77e0"
     },
     "scripts/reproduce_from_raw_trajectories.py": {
-      "bytes": 17701,
-      "sha256": "373a38695ae3fd4577876c3b71fa436ed641612f63696953fb8e4e006003fcd9"
+      "bytes": 18003,
+      "sha256": "73df904f981854b2f2a0a6587e69d0867221e6bc458182e3abc44d789de3c4fd"
     },
     "scripts/reproduce_zero_llm_graphs.py": {
       "bytes": 6912,
@@ -273,5 +273,6 @@
       "bytes": 4209485,
       "sha256": "cb1ef5bc706de0b617f592f4ed551e71f118ab374318399779ba55d8faeb88d7"
     }
-  }
+  },
+  "release": "v1.3.0"
 }
