@@ -1,14 +1,14 @@
 \section{Generic Light Mode, Heavy Mode, and Confidence Routing on Entitir}
 \label{sec:method}
 
-Ontology-RAG exposes \textbf{only two generic retrieval modes}---\textbf{Light Mode} and \textbf{Heavy Mode}---both implemented purely in Entitir's \texttt{Outline} + \texttt{VirtualSet} runtime over the 12-definition \texttt{OntologyWorld} of Section~\ref{sec:model}, with zero dataset-specific code paths, zero per-benchmark weight tuning, and zero Python/NumPy side-scorers.
+Ontology-RAG exposes \textbf{two retrieval modes}---\textbf{Light Mode} and \textbf{Heavy Mode}---both expressed in \texttt{Outline}'s \texttt{VirtualSet} algebra over the 12-definition \texttt{OntologyWorld} of Section~\ref{sec:model} without dataset-specific query branches.
 
-\subsection{Generic Light Mode: One Declarative \texttt{VirtualSet} Expression Across All Worlds}
+\subsection{Light Mode: Shared Declarative \texttt{VirtualSet} Expression}
 \label{sec:light}
 
-Light Mode (\texttt{mode="light"}) invokes \textbf{zero} LLMs at indexing time and \textbf{zero} LLMs at query time. Every world executes the \emph{exact same} declarative \texttt{Outline} \texttt{VirtualSet} expression (Listing~\ref{lst:light-seed}), parameterized solely by the query string \texttt{q} and output budget $K$. Each algebraic stage inside Listing~\ref{lst:light-seed} addresses a specific failure mode of multi-hop retrieval:
+Light Mode invokes \textbf{zero} LLMs at indexing time and \textbf{zero} LLMs at query time. All four benchmarks execute the same declarative \texttt{Outline} \texttt{VirtualSet} expression (Listing~\ref{lst:light-seed}), parameterized only by the query string \texttt{q} and output budget $K$. Each algebraic stage addresses a specific failure mode of multi-hop retrieval:
 
-\begin{lstlisting}[float=*t,basicstyle=\ttfamily\fontsize{6.6}{7.4}\selectfont,caption={The single generic \texttt{Outline} \texttt{VirtualSet} expression executed by Light Mode across every Entitir \texttt{OntologyWorld} (abridged; complete verbatim expression in \appref; zero dataset-specific branches, zero LLM calls).},label={lst:light-seed}]
+\begin{lstlisting}[float=*t,basicstyle=\ttfamily\fontsize{6.6}{7.4}\selectfont,caption={The shared \texttt{Outline} \texttt{VirtualSet} expression executed by Light Mode across all four benchmark worlds (abridged; complete expression in \appref; zero dataset-specific branches, zero LLM calls).},label={lst:light-seed}]
 let ql = q.to_lower(); let zc = chunks.take(0);
 let s_vec = chunks.nearest(c -> c.chunk_vector)(q);
 let s_lex = chunks.fts(c -> [c.section_path, c.content])(q);
@@ -42,10 +42,10 @@ cand.rerank(c -> [c.document().title, c.document().folder().name,
 \end{lstlisting}
 
 \subsubsection{Hybrid Hop-1 Seeding and Pass-1 \texttt{rerank} Verification}
-Light Mode initializes three complementary retrieval streams over \texttt{OntologyWorld}: dense cosine similarity \texttt{s\_vec} (\texttt{VectorRank}, $\max(0, \cos(\mathbf{q}, \mathbf{v}_c))$), disjunctive IDF-weighted Okapi BM25~\cite{robertson2009bm25} \texttt{s\_lex} (\texttt{FtsRank}, $k_1 = 1.5, b = 0.75$ over \texttt{[section\_path, content]}), and query-matched \texttt{SubjectMention} incidence \texttt{q\_chunk}, weighted by a four-tier mention-frequency specificity factor $\mathrm{spec}(m) \in \{1.05, 0.88, 0.72, 0.52\}$ computed natively from \texttt{m.subject().mentions().count()}. Score-preserving linear combination \texttt{blend} ($s(x) = s_{\mathrm{self}}(x) + w\,s_{\mathrm{other}}(x)$) merges these streams into \texttt{hop1\_raw}, and Pass-1 \texttt{rerank} verifies the top-14 union with \texttt{s\_vec.take(8)} so the four multi-hop expansion anchors (\texttt{seeds4 = hop1\_ce.take(4)}) are clean Hop-1 evidence passages rather than surface-lexical false positives. All fixed operator weights and pool caps in Listing~\ref{lst:light-seed} were set once on a 150-query calibration slice ($3 \times 50$ leading Wikipedia queries) and frozen across the remaining 2,850 held-out Wikipedia queries and all 2,255 MultiHop-RAG news queries (Section~\ref{sec:eval}).
+Light Mode initializes three complementary retrieval streams over \texttt{OntologyWorld}: dense cosine similarity \texttt{s\_vec} ($\max(0, \cos(\mathbf{q}, \mathbf{v}_c))$), disjunctive IDF-weighted Okapi BM25~\cite{robertson2009bm25} \texttt{s\_lex} ($k_1 = 1.5, b = 0.75$ over \texttt{[section\_path, content]}), and query-matched \texttt{SubjectMention} incidence \texttt{q\_chunk}, weighted by a four-tier mention-frequency specificity factor $\mathrm{spec}(m) \in \{1.05, 0.88, 0.72, 0.52\}$ computed from \texttt{m.subject().mentions().count()}. Score-preserving linear combination \texttt{blend} ($s(x) = s_{\mathrm{self}}(x) + w\,s_{\mathrm{other}}(x)$) merges these streams into \texttt{hop1\_raw}, and Pass-1 \texttt{rerank} verifies the top-14 union with \texttt{s\_vec.take(8)} so the four multi-hop expansion anchors (\texttt{seeds4 = hop1\_ce.take(4)}) are verified Hop-1 evidence passages rather than surface-lexical false positives. Although all four benchmarks execute the exact same expression in Listing~\ref{lst:light-seed} without per-dataset branches, its scalar weights and candidate caps were finalized during development using a 150-query Wikipedia calibration slice ($3 \times 50$ leading queries) together with structural diagnostics on multi-chunk news pools; Section~\ref{sec:eval} therefore reports both full-split scores and the disjoint 2,850-query Wikipedia held-out slice, and notes sensitivity analysis and disjoint-dev calibration as immediate follow-up work.
 
 \subsubsection{Bipartite \texttt{gather}/\texttt{reweight}/\texttt{scatter} and Residual Gating}
-To traverse $\texttt{Chunk} \to \texttt{SubjectMention} \to \texttt{Subject} \to \texttt{SubjectMention} \to \texttt{Chunk}$ without $N+1$ queries or hub explosion, Entitir decomposes each relational hop into three composable \texttt{VirtualSet} operators (\texttt{SetOpSupport}):
+To traverse $\texttt{Chunk} \to \texttt{SubjectMention} \to \texttt{Subject} \to \texttt{SubjectMention} \to \texttt{Chunk}$ without $N+1$ queries or hub explosion, each relational hop decomposes into three composable \texttt{VirtualSet} operators:
 \begin{itemize}
   \item \texttt{edgeSet.gather(srcSet)(fkFn)($\mu$)}: resolves all incidence rows referencing \texttt{srcSet} in a single batched SQL \texttt{fk IN (...)} query, assigning each edge row source mass $s_0(x_i) / (1 + \mu i)$ when $\mu > 0$ (rank-decayed max-pooling for selective bridge extraction) or $s_0(x_i)$ when $\mu \le 0$.
   \item \texttt{reweight(m -> w(m))}: multiplies each incidence edge's score by a typed \texttt{Outline} lambda $w(m)$ that down-weights subjects already stated in \texttt{q} ($0.15\times$) while promoting unstated intermediate bridge subjects ($1.0\times$--$1.15\times$) whose target mention is canonical ($\texttt{m.salience} \ge 1.9$).
@@ -58,16 +58,16 @@ To traverse $\texttt{Chunk} \to \texttt{SubjectMention} \to \texttt{Subject} \to
   \end{cases}
   \label{eq:scatter}
   \end{equation}
-  emitting a lazy ID-stub \texttt{StreamSetValue} without hydrating non-top target rows.
+  emitting a lazy scored-ID stream without hydrating non-top target rows.
 \end{itemize}
 
-Because high-degree hub subjects still connect Hop-1 seeds to hundreds of topically related but question-irrelevant target chunks (\texttt{hop2\_sat}), Light Mode gates \texttt{hop2\_sat} against the \emph{uncovered} portion of $q$ using two native residual operators over seed set $S_0$:
+Because high-degree hub subjects still connect Hop-1 seeds to hundreds of topically related but question-irrelevant target chunks (\texttt{hop2\_sat}), Light Mode gates \texttt{hop2\_sat} against the \emph{uncovered} portion of $q$ using two residual operators over seed set $S_0$:
 \begin{align}
 Q_{\mathrm{rem}}(q, S_0) &\triangleq \mathrm{Tokens}(q) \setminus \Big(\mathcal{W}_{\mathrm{stop}} \cup \bigcup_{c_a \in S_0} \mathrm{Tokens}(\pi(c_a))\Big), \nonumber\\
 \mathbf{r}_i(q, c_i) &\triangleq \mathrm{normalize}\!\Big(\hat{\mathbf{q}} - \alpha_{\perp}\max(0, \langle \hat{\mathbf{q}}, \hat{\mathbf{v}}_{c_i}\rangle)\hat{\mathbf{v}}_{c_i}\Big),
 \label{eq:qrem}
 \end{align}
-where \texttt{fts\_residual} (\texttt{FtsRank.residualQuery}) scores BM25 strictly on uncovered predicate tokens $Q_{\mathrm{rem}}(q, S_0)$, \texttt{nearest\_residual} (\texttt{VectorRank.residualQueries}, $\alpha_{\perp} = 0.55$) ranks each candidate by $\max_{c_i \in S_0} \cos(\mathbf{v}_c, \mathbf{r}_i(q, c_i))$, and multiplicative \texttt{gate} computes:
+where \texttt{fts\_residual} scores BM25 strictly on uncovered predicate tokens $Q_{\mathrm{rem}}(q, S_0)$, \texttt{nearest\_residual} ($\alpha_{\perp} = 0.55$) ranks each candidate by $\max_{c_i \in S_0} \cos(\mathbf{v}_c, \mathbf{r}_i(q, c_i))$, and multiplicative \texttt{gate} computes:
 \begin{equation}
 s_{\mathrm{gate}}(c) = s_{\mathrm{sat}}(c)\big(0.20 + 0.85\,s_{\mathrm{orth}}(c) + 0.95\,s_{\mathrm{rbm}}(c)\big).
 \label{eq:gate}
@@ -77,7 +77,7 @@ Iterating this gated bipartite step once from top Hop-2 discoveries (\texttt{h2\
 \subsection{Provenance-Carrying \texttt{VirtualSet.rerank}, \texttt{mmr}, and \texttt{diversify}}
 \label{sec:prov-rerank}
 
-After merging candidates with dense guard \texttt{s\_vec.take(14)} ($0.20$) into \texttt{merged.take(48)}, \texttt{VirtualSet.mmr}~\cite{carbonell1998mmr} selects $M{=}22$ diverse candidates (reusing Pass-1 CE scores) by balancing ontology score $s_{\mathrm{onto}}(c)$, uncovered query IDF, vector redundancy, and per-document count (\texttt{SetOpSupport.mmr}):
+After merging candidates with dense guard \texttt{s\_vec.take(14)} ($0.20$) into \texttt{merged.take(48)}, \texttt{VirtualSet.mmr}~\cite{carbonell1998mmr} selects $M{=}22$ diverse candidates (reusing Pass-1 CE scores) by balancing ontology score $s_{\mathrm{onto}}(c)$, uncovered query IDF, vector redundancy, and per-document count:
 \begin{align}
 U_{\mathrm{mmr}}(c \mid S) ={} & s_{\mathrm{onto}}(c)
 + 0.24\,\frac{\sum_{t \in (\mathrm{Tok}(c) \cap Q_0) \setminus \mathrm{Tok}(S)} \mathrm{idf}(t)}{\sum_{t \in Q_0} \mathrm{idf}(t)} \nonumber\\
@@ -86,34 +86,30 @@ U_{\mathrm{mmr}}(c \mid S) ={} & s_{\mathrm{onto}}(c)
 \label{eq:diversity}
 \end{align}
 
-Applying a standard cross-encoder $f_{\mathrm{CE}}(q, c) = \sigma(z_{\mathrm{CE}}(q, c))$ directly to this multi-hop pool exposes a structural failure mode on sequential hidden-bridge queries: because pairwise cross-attention heavily rewards surface entity overlap with $q$, distractors sharing a query entity receive a large positive logit shift $\Delta_{\mathrm{ent}}$ while true Hop-2 passages addressing an unstated bridge entity receive none. The following analytical threshold formalizes this inversion condition and the exact restoration margin achieved by injecting bridge provenance:
+Applying a standard cross-encoder $f_{\mathrm{CE}}(q, c) = \sigma(z_{\mathrm{CE}}(q, c))$ directly to this multi-hop pool introduces a failure mode on sequential hidden-bridge queries: pairwise cross-attention rewards surface entity overlap with $q$, so single-hop distractors sharing a query entity can outrank true Hop-2 passages addressing an unstated bridge entity.
 
-\begin{lemma}[Cross-Encoder Hidden-Bridge Inversion Threshold]
-\label{prop:prov-rerank}
-Let $q$ be a hidden-bridge query whose Hop-2 gold passage $c^*_2$ links to Hop-1 gold passage $c^*_1$ solely via an unstated bridge subject $u^* \in \mathcal{U}(c^*_1) \cap \mathcal{U}_{\mathrm{PRIMARY}}(c^*_2)$ with $\mathrm{Entities}(q) \cap \mathrm{Entities}(c^*_2) = \emptyset$, while a non-gold Hop-1 distractor $c_{\mathrm{dist}} \notin G_q$ shares surface entity $e_0 \in \mathrm{Entities}(q) \cap \mathrm{Entities}(c_{\mathrm{dist}})$. Decompose the cross-encoder logit into entity-masked baseline relevance $z_{\mathrm{base}}(x, c) \triangleq z_{\mathrm{CE}}(x_{\setminus\mathrm{ent}}, c)$ and entity-match shift $\Delta_{\mathrm{ent}}(x, c) \triangleq z_{\mathrm{CE}}(x, c) - z_{\mathrm{CE}}(x_{\setminus\mathrm{ent}}, c)$. Whenever $\Delta_{\mathrm{ent}}(q, c^*_2) \le 0$ and $\Delta_{\mathrm{ent}}(q, c_{\mathrm{dist}}) > z_{\mathrm{base}}(q, c^*_2) - z_{\mathrm{base}}(q, c_{\mathrm{dist}})$, unconditioned reranking inverts the pair: $f_{\mathrm{CE}}(q, c_{\mathrm{dist}}) > f_{\mathrm{CE}}(q, c^*_2)$. Conversely, any provenance-augmented query $q_{\mathrm{prov}}$ restoring $\Delta_{\mathrm{ent}}(q_{\mathrm{prov}}, c^*_2) - \Delta_{\mathrm{ent}}(q_{\mathrm{prov}}, c_{\mathrm{dist}}) > z_{\mathrm{base}}(q_{\mathrm{prov}}, c_{\mathrm{dist}}) - z_{\mathrm{base}}(q_{\mathrm{prov}}, c^*_2)$ recovers $f_{\mathrm{CE}}(q_{\mathrm{prov}}, c^*_2) > f_{\mathrm{CE}}(q_{\mathrm{prov}}, c_{\mathrm{dist}})$.
-\end{lemma}
+\begin{observation}[Hidden-Bridge Cross-Encoder Inversion]
+\label{obs:prov-rerank}
+Let $q$ be a hidden-bridge query whose Hop-2 gold passage $c^*_2$ links to Hop-1 gold passage $c^*_1$ through an unstated bridge subject $u^* \in \mathcal{U}(c^*_1) \cap \mathcal{U}_{\mathrm{PRIMARY}}(c^*_2)$ with $\mathrm{Entities}(q) \cap \mathrm{Entities}(c^*_2) = \emptyset$, while a non-gold Hop-1 distractor $c_{\mathrm{dist}} \notin G_q$ shares surface entity $e_0 \in \mathrm{Entities}(q) \cap \mathrm{Entities}(c_{\mathrm{dist}})$. Writing the cross-encoder logit as $z_{\mathrm{CE}}(x, c) = z_{\mathrm{base}}(x, c) + \Delta_{\mathrm{ent}}(x, c)$---where $z_{\mathrm{base}}(x, c) \triangleq z_{\mathrm{CE}}(x_{\setminus\mathrm{ent}}, c)$ is entity-masked relevance and $\Delta_{\mathrm{ent}}(x, c)$ is the surface-entity match shift---monotonicity of $\sigma(\cdot)$ implies that unconditioned scoring inverts the pair ($f_{\mathrm{CE}}(q, c_{\mathrm{dist}}) > f_{\mathrm{CE}}(q, c^*_2)$) whenever $\Delta_{\mathrm{ent}}(q, c_{\mathrm{dist}}) - \Delta_{\mathrm{ent}}(q, c^*_2) > z_{\mathrm{base}}(q, c^*_2) - z_{\mathrm{base}}(q, c_{\mathrm{dist}})$. Augmenting $q$ with the bridging sentence $s^*(c^*_1, u^*)$ into $q_{\mathrm{prov}}$ exposes $u^* \in \mathrm{Entities}(q_{\mathrm{prov}}) \cap \mathrm{Entities}(c^*_2)$, raising $\Delta_{\mathrm{ent}}(q_{\mathrm{prov}}, c^*_2)$ so the pair order can be restored.
+\end{observation}
 
-\begin{proof}
-Immediate from $z_{\mathrm{CE}}(x, c) = z_{\mathrm{base}}(x, c) + \Delta_{\mathrm{ent}}(x, c)$ and the strict monotonicity of $\sigma(z) = (1 + e^{-z})^{-1}$: the stated margin yields $z_{\mathrm{CE}}(q, c_{\mathrm{dist}}) - z_{\mathrm{CE}}(q, c^*_2) > 0$, while reversing the margin under $q_{\mathrm{prov}}$ yields $z_{\mathrm{CE}}(q_{\mathrm{prov}}, c^*_2) > z_{\mathrm{CE}}(q_{\mathrm{prov}}, c_{\mathrm{dist}})$.
-\end{proof}
-
-Lemma~\ref{prop:prov-rerank} directly motivates conditioning Pass-2 cross-attention on the exact bridging sentence $s^*(c^*_1, u^*)$ so $u^* \in \mathrm{Entities}(q_{\mathrm{prov}}) \cap \mathrm{Entities}(c^*_2)$---a prediction verified causally by flipping a single sign ($w_{\mathrm{ce}} = -1.00 \to +1.00$) in Section~\ref{sec:eval}. Entitir implements this natively inside \texttt{StreamSetValue}: whenever \texttt{gather} and \texttt{scatter} traverse a \texttt{SubjectMention} edge out of source passage $c_a$ toward subject $u$, \texttt{SetOpSupport.refineEdgeSpecificProvenance} extracts the sentence in $c_a.\texttt{content}$ mentioning $u.\texttt{canonical\_name}$ and attaches $\pi(c_t) = \text{\texttt{"Title(}}c_a\text{\texttt{): <bridge sentence>"}}$ to target $c_t$ in \texttt{StreamSetValue.provenanceClues()} (propagated across \texttt{blend}, \texttt{gate}, \texttt{union}, and \texttt{mmr}). When Pass-2 \texttt{cand.rerank(tf)(q)($w_{\mathrm{onto}}$)($w_{\mathrm{ce}}$)} executes ($w_{\mathrm{onto}}=0.50, w_{\mathrm{ce}}=1.00$), Entitir's \texttt{TextReranker} (\texttt{BAAI/\allowbreak bge-reranker-v2-m3}) scores both $(q, c_t)$ and---whenever $\pi(c_t)$ is non-self---$q_{\mathrm{prov}}(c_t) = q \oplus \text{\texttt{" [Bridge context | "}} \oplus \pi(c_t) \oplus \text{\texttt{"]"}}$:
+Motivated by Observation~\ref{obs:prov-rerank}, the runtime propagates edge-level provenance alongside scored IDs: whenever \texttt{gather} and \texttt{scatter} traverse a \texttt{SubjectMention} edge from source passage $c_a$ through subject $u$, the engine extracts the sentence in $c_a.\texttt{content}$ mentioning $u.\texttt{canonical\_name}$ and attaches $\pi(c_t) = \text{\texttt{"Title(}}c_a\text{\texttt{): <bridge sentence>"}}$ to target $c_t$ across \texttt{blend}, \texttt{gate}, \texttt{union}, and \texttt{mmr}. During Pass-2 \texttt{cand.rerank(tf)(q)($w_{\mathrm{onto}}$)($w_{\mathrm{ce}}$)} ($w_{\mathrm{onto}}=0.50, w_{\mathrm{ce}}=1.00$), the cross-encoder (\texttt{BAAI/\allowbreak bge-reranker-v2-m3}) scores both $(q, c_t)$ and---whenever provenance conditioning is enabled ($\rho = 1$) and $\pi(c_t)$ originates from a distinct source passage---$q_{\mathrm{prov}}(c_t) = q \oplus \text{\texttt{" [Bridge context | "}} \oplus \pi(c_t) \oplus \text{\texttt{"]"}}$:
 {\footnotesize
 \begin{align}
-s_{\mathrm{rerank}}(q, c_t) &= w_{\mathrm{onto}}\,\frac{s_{\mathrm{onto}}(c_t)}{\max_{j} s_{\mathrm{onto}}(c_j)} + |w_{\mathrm{ce}}|\,g_{\mathrm{CE}}(q, c_t), \nonumber\\
-g_{\mathrm{CE}}(q, c_t) &=
+s_{\mathrm{rerank}}(q, c_t) &= w_{\mathrm{onto}}\,\frac{s_{\mathrm{onto}}(c_t)}{\max_{j} s_{\mathrm{onto}}(c_j)} + w_{\mathrm{ce}}\,g_{\mathrm{CE}}(q, c_t; \rho), \nonumber\\
+g_{\mathrm{CE}}(q, c_t; \rho) &=
 \begin{cases}
-\max\!\big(f_{\mathrm{CE}}(q, c_t),\,0.95 f_{\mathrm{CE}}(q_{\mathrm{prov}}, c_t)\big), & w_{\mathrm{ce}} \ge 0,\\
-f_{\mathrm{CE}}(q, c_t), & w_{\mathrm{ce}} < 0,
+\max\!\big(f_{\mathrm{CE}}(q, c_t),\,0.95 f_{\mathrm{CE}}(q_{\mathrm{prov}}, c_t)\big), & \rho = 1,\\
+f_{\mathrm{CE}}(q, c_t), & \rho = 0,
 \end{cases}
 \label{eq:prov-rerank}
 \end{align}}
-followed by per-document \texttt{.diversify(c -> c.document\_id)(0.12)} to guarantee multi-document coverage in the final top-$K$ list. Notice that passing $w_{\mathrm{ce}} = -1.00$ inside the identical \texttt{Outline} expression disables provenance conditioning while keeping every candidate, weight, and model fixed---providing an exact, single-parameter ablation of Lemma~\ref{prop:prov-rerank} inside Entitir (Section~\ref{sec:eval}).
+followed by per-document \texttt{.diversify(c -> c.document\_id)(0.12)} to maintain multi-document coverage in the final top-$K$ list. Toggling $\rho \in \{0, 1\}$ with identical upstream candidates, weights, and model parameters yields a controlled intervention test of provenance conditioning (Section~\ref{sec:eval}; in our runtime harness, $\rho{=}0$ is selected via a provenance-off switch while holding $w_{\mathrm{onto}}$ and $w_{\mathrm{ce}}$ constant).
 
-\subsection{Generic Heavy Mode: Free Multi-Round \texttt{VirtualSet} Traversal}
+\subsection{Heavy Mode: Multi-Round Typed \texttt{VirtualSet} Traversal}
 \label{sec:heavy}
 
-When deeper reasoning or $4$-hop entity resolution warrants an online LLM budget, Heavy Mode (\texttt{mode="heavy"}, Algorithm~\ref{alg:heavy}) executes \textbf{pure free agentic traversal} (\texttt{skipped\_light\_mode = true}) over the exact same \texttt{OntologyWorld}. Rather than pre-executing Light Mode or relying on dataset-specific prompt templates, \texttt{OntologyRagRetriever.retrieveHeavy} supplies the planner LLM (\texttt{deepseek-v4.1-flash-1017}, temperature $0.0$) with only: (i)~the live world's auto-introspected schema summary ($\mathcal{F}_O, \mathcal{E}_O$), and (ii)~Listing~\ref{lst:light-seed}'s generic Light expression as a syntactic \texttt{VirtualSet} reference.
+When deeper reasoning or 3--4-hop entity resolution warrants an online LLM budget, Heavy Mode (Algorithm~\ref{alg:heavy}) performs multi-round agentic traversal directly over the same \texttt{OntologyWorld} without pre-executing Light Mode or relying on dataset-specific prompt templates. The planner LLM (\texttt{deepseek-v4.1-flash-1017}, temperature $0.0$) receives only: (i)~the live world's auto-introspected schema summary ($\mathcal{F}_O, \mathcal{E}_O$), and (ii)~Listing~\ref{lst:light-seed}'s Light Mode expression as a syntactic \texttt{VirtualSet} reference.
 
 \begin{algorithm}[t]
 \caption{Generic Heavy Mode: Free Agentic \texttt{VirtualSet} Traversal}
@@ -140,12 +136,12 @@ When deeper reasoning or $4$-hop entity resolution warrants an online LLM budget
 \end{algorithmic}
 \end{algorithm}
 
-Across outer rounds $r = 1 \dots R_{\max}$, the planner freely composes \texttt{VirtualSet} expressions---reusing or adapting Listing~\ref{lst:light-seed} on Round~1, jumping via \texttt{subjects.fts(...)} or \texttt{subject\_mentions()} to \texttt{salience >= 1.9} passages, filtering \texttt{documents} by publisher/date, or invoking \texttt{nearest\_residual}/\texttt{rerank}. Before any SQL or vector scan runs, an inner static GCP loop ($k \le K_{\mathrm{gcp}}{=}5$, $<10$~ms/check, zero DB I/O) validates concrete \texttt{\textasciitilde this} receivers and lambda projections, feeding \texttt{ExpressionDiagnosis} (\texttt{members}, \texttt{signature}, \texttt{collections}) back to repair malformed chains without wasting outer rounds or returning silent \texttt{[]} results. Once traversal finishes, \texttt{retrieveHeavy} applies a terminal metadata-aware cross-encoder \texttt{rerank} + \texttt{diversify(c -> c.document\_id)(0.12)} pass over the discovered candidate pool $\mathcal{B}$ to produce the final top-$K$ ranking.
+Across outer rounds $r = 1 \dots R_{\max}$, the planner freely composes \texttt{VirtualSet} expressions---reusing or adapting Listing~\ref{lst:light-seed} on Round~1, jumping via \texttt{subjects.fts(...)} or \texttt{subject\_mentions()} to \texttt{salience >= 1.9} passages, filtering \texttt{documents} by publisher/date, or invoking \texttt{nearest\_residual}/\texttt{rerank}. Before any SQL or vector scan runs, an inner static GCP loop ($k \le K_{\mathrm{gcp}}{=}5$, $<10$~ms/check, zero DB I/O) validates concrete \texttt{\textasciitilde this} receivers and lambda projections, feeding concrete member and collection diagnostics back to repair malformed chains without wasting outer rounds or returning empty sets. Once traversal finishes, Heavy Mode applies a terminal metadata-aware cross-encoder \texttt{rerank} + \texttt{diversify(c -> c.document\_id)(0.12)} pass over the discovered candidate pool $\mathcal{B}$ to produce the final top-$K$ ranking.
 
 \subsection{Zero-Oracle Confidence Routing (\texttt{auto}) and Dual RRF (\texttt{dual})}
 \label{sec:fusion}
 
-Because Light Mode and Heavy Mode operate over the identical \texttt{OntologyWorld} and return uniform chunk payloads, \texttt{OntologyRagRetriever} natively supports cost-adaptive serving:
+Because Light Mode and Heavy Mode operate over the same \texttt{OntologyWorld} and return uniform chunk payloads, the retriever natively supports cost-adaptive serving:
 \begin{itemize}
   \item \textbf{Zero-Oracle Confidence Router (\texttt{mode="auto"}):} Executes Light Mode first (\textbf{0} LLM calls) and computes a deterministic confidence score $c_{\mathrm{conf}}(q, S_5) \in [0, 1]$ over non-stopword query tokens $Q_0$ from top-2 / top-5 lexical coverage ($\mathrm{cov}_2, \mathrm{cov}_5$), unique-document diversity $d_5 = \min(1, |\{\mathrm{doc}(c) : c \in S_5\}|/2)$, and a compositional length factor $h(|Q_0|) = \max(0.65, 1 - 0.03\max(0, |Q_0| - 8))$:
   \begin{align}

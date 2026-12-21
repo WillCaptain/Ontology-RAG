@@ -52,12 +52,9 @@
 \newcommand{\mainlstref}{Listing~\ref{lst:light-seed}}
 \newcommand{\mainrrfref}{Eq.~\eqref{eq:rrf}}
 
-\theoremstyle{plain}
-\newtheorem{proposition}{Proposition}
-\newtheorem{lemma}{Lemma}
-
 \theoremstyle{definition}
 \newtheorem{definition}{Definition}
+\newtheorem{observation}{Observation}
 \newtheorem{remark}{Remark}
 
 \definecolor{codebg}{RGB}{248,249,251}
@@ -117,7 +114,7 @@ E-mail: will\_zhang@sjtu.edu.cn}%
 
 \IEEEtitleabstractindextext{%
 \begin{abstract}
-Multi-hop retrieval-augmented generation confronts a sharp cost--accuracy dilemma: flat retrieval misses cross-document bridges, OpenIE Graph-RAG invokes tens of thousands of indexing LLM calls, parent-boosted containment trees monopolize single documents, and standard cross-encoders demote unstated second-hop passages. We present \textbf{Ontology-RAG}, a generic retrieval architecture built purely on Entitir's executable \texttt{OntologyWorld} and receiver-typed \texttt{Outline} \texttt{VirtualSet} algebra. With \textbf{zero offline LLM calls}, raw repositories compile into a normalized 12-definition subject--document ontology whose sentence-scoped \texttt{SubjectMention} incidences raise complete gold-chain connectivity to 88.1\%, 69.1\%, and 88.9\% on MuSiQue, 2WikiMultiHopQA, and HotpotQA. Over this single ontology, Ontology-RAG exposes two modes: \textbf{Light Mode} evaluates \emph{one fixed \texttt{VirtualSet} expression} across every corpus with zero query LLM calls via residual-gated bipartite propagation and lazy edge-sentence provenance in \texttt{VirtualSet.rerank}; \textbf{Heavy Mode} performs multi-round receiver-typed \texttt{VirtualSet} traversal with pre-execution Generic Constraints Projection (GCP) self-type (\texttt{\textasciitilde this}) inference and member-guided repair. Across 3,000 Wikipedia queries, Light Mode reaches \LightMacroRFive\% macro Recall@5 (+\GainLightEM~pp EM / +\GainLightFOne\ F1 in same-reader QA) and Heavy Mode reaches \HeavyMacroRFive\% Recall@5 (\HeavyMacroFOne\ F1, 1,000 queries); on 2,255 MultiHop-RAG news queries, unmodified Light Mode transfers zero-shot at \MHFullLightHitsFour\% \texttt{Hits@4}---surpassing both 1-LLM \texttt{Multi-Meta-RAG} (79.20\%) and ontology-free \texttt{Hybrid+Rerank+Div.} (\MHFullHrdHitsFour\%)---while Heavy Mode reaches \MHHeavyHitsFour\% \texttt{Hits@4} ($n{=}300$).
+Multi-hop retrieval-augmented generation (RAG) must bridge evidence across documents without incurring prohibitive offline LLM indexing costs. Flat chunk retrieval misses unstated intermediate entities, OpenIE-based Graph-RAG requires tens of thousands of LLM indexing calls, parent-boosted containment trees amplify sibling chunks from a single document, and standard cross-encoders demote second-hop passages that share no surface entity with the query. We present \textbf{Ontology-RAG}, a two-mode multi-hop retrieval architecture built on an executable subject--document ontology and receiver-typed \texttt{VirtualSet} query algebra. Without offline LLM calls, raw repositories compile into a normalized 12-definition ontology whose sentence-scoped \texttt{SubjectMention} incidences raise complete gold-chain connectivity on MuSiQue, 2WikiMultiHopQA, and HotpotQA to 88.1\%, 69.1\%, and 88.9\%. Over this single schema, \textbf{Light Mode} executes one shared \texttt{VirtualSet} expression with zero query LLM calls via residual-gated bipartite expansion and edge-sentence provenance conditioning inside cross-encoder reranking, while \textbf{Heavy Mode} performs multi-round agentic traversal checked prior to database execution by receiver-preserving self-type (\texttt{\textasciitilde this}) inference. Under a matched 109M bi-encoder and 568M cross-encoder across 3,000 Wikipedia queries, Light Mode reaches \LightMacroRFive\% macro Recall@5 (+\GainLightOverFlatRrRFive~pp over flat dense reranking, $p{=}0.0001$; \LnrMacroRFive\% without reranking at 109M alone) and improves controlled single-turn QA by +\GainLightEM~pp EM / +\GainLightFOne\ F1, while Heavy Mode reaches \HeavyMacroRFive\% Recall@5 (\HeavyMacroFOne\ F1, 1,000 queries) and outperforms a thinking-matched ontology-free search agent on paired multi-hop queries. On 2,255 MultiHop-RAG news queries, Light Mode reaches \MHFullLightHitsFour\% \texttt{Hits@4} (\MHHeavyHitsFour\% in Heavy Mode, $n{=}300$), while clarifying where ontology expansion helps hidden-bridge chains versus where direct hybrid reranking retains higher complete-article recall on explicit-clause queries.
 \end{abstract}
 
 \begin{IEEEkeywords}
