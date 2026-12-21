@@ -12,13 +12,13 @@ We evaluate Ontology-RAG across \textbf{four multi-hop RAG benchmarks}---\textbf
 \subsection{Benchmarks and Four Zero-LLM Entitir \texttt{OntologyWorld} Instances (793,490 Tuples)}
 Table~\ref{tab:worlds} summarizes the four zero-LLM 12-definition Entitir worlds (\textbf{793,490} total relational-vector tuples):
 \begin{enumerate}
-  \item \textbf{Official HippoRAG / HippoRAG~2 Wikipedia Suite ($3 \times 1{,}000 = 3{,}000$ Light queries; $1{,}000$ Heavy queries)~\cite{gutierrez2024hipporag,gutierrez2025hipporag2}:} Uses the official corpora, 1,000-query splits, \texttt{get\_gold\_docs} mapping, \texttt{Recall@2/5/10}, complete-chain \texttt{AllGold@5}, and normalized SQuAD \texttt{EM}/\texttt{F1} across \textbf{MuSiQue} ($1{,}000$ queries: 518 2-hop, 316 3-hop, 166 4-hop; 11,656 passages / 9,838 docs)~\cite{trivedi2022musique}, \textbf{2WikiMultiHopQA} ($1{,}000$ queries; 6,119 passages)~\cite{ho2020twowiki}, and \textbf{HotpotQA} ($1{,}000$ queries; 9,811 passages)~\cite{yang2018hotpotqa}. Heavy Mode evaluates the deterministic leading $1{,}000$ queries ($334{+}333{+}333$). Separating dense encoding from deterministic graph construction: 109M \texttt{bge-base-en-v1.5} embeds passages at \textbf{\BgePassPerSec~passages/s} over unbatched loopback HTTP on 8-vCPU CPU ($\sim$21--41~min CPU, or $<15$~s batched on one GPU), after which zero-LLM \texttt{Subject}/\texttt{SubjectMention} compilation finishes in \textbf{10--49~s} (\textbf{0 LLM tokens} vs.\ 12.2M--151.6M in OpenIE Graph-RAG) and lifts complete gold-chain connectivity from \textbf{15.0\% $\to$ 88.1\%} (MuSiQue), \textbf{44.0\% $\to$ 69.1\%} (2Wiki), and \textbf{60.2\% $\to$ 88.9\%} (HotpotQA).
+  \item \textbf{Official HippoRAG / HippoRAG~2 Wikipedia Suite ($3 \times 1{,}000 = 3{,}000$ Light queries; $1{,}000$ Heavy queries)~\cite{gutierrez2024hipporag,gutierrez2025hipporag2}:} Uses the official corpora, 1,000-query splits, \texttt{get\_gold\_docs} mapping, \texttt{Recall@2/5/10}, complete-chain \texttt{AllGold@5}, and normalized SQuAD \texttt{EM}/\texttt{F1} across \textbf{MuSiQue} ($1{,}000$ queries: 518 2-hop, 316 3-hop, 166 4-hop; 11,656 passages / 9,838 docs)~\cite{trivedi2022musique}, \textbf{2WikiMultiHopQA} ($1{,}000$ queries; 6,119 passages)~\cite{ho2020twowiki}, and \textbf{HotpotQA} ($1{,}000$ queries; 9,811 passages)~\cite{yang2018hotpotqa}. Heavy Mode evaluates the deterministic leading $1{,}000$ queries ($334{+}333{+}333$). Separating dense encoding from deterministic graph construction: 109M \texttt{bge-base-en-v1.5} embeds passages at \textbf{\BgePassPerSec~passages/s} over unbatched loopback HTTP on 8-vCPU CPU ($\sim$21--41~min on CPU), after which zero-LLM \texttt{Subject}/\texttt{SubjectMention} compilation finishes in \textbf{10--49~s} (\textbf{0 LLM tokens} vs.\ 12.2M--151.6M in OpenIE Graph-RAG) and lifts complete gold-chain connectivity from \textbf{15.0\% $\to$ 88.1\%} (MuSiQue), \textbf{44.0\% $\to$ 69.1\%} (2Wiki), and \textbf{60.2\% $\to$ 88.9\%} (HotpotQA).
   \item \textbf{Full MultiHop-RAG Cross-Domain News Benchmark ($N = 2{,}255$ answerable Light queries; $n = 300$ Heavy queries)~\cite{tang2024multihoprag}:} Spans 609 news articles (6,660 sentence-aligned $\sim$100-word chunks across 65 folders, $\bar{L}_{\mathrm{doc}}{=}10.94$) evaluated across \emph{all} $N{=}2{,}255$ answerable multi-hop queries (856 \emph{Comparison}, 816 \emph{Inference}, 583 \emph{Temporal}) under both chunk-overlap \texttt{Hits@4/10} (45-char gold-fact overlap; published reference rows retrieve 256-token LlamaIndex chunks) and verbatim exact-substring \texttt{StrictFact@4/10} + complete-article \texttt{AllDocs@10}, plus Heavy Mode on a stratified $n{=}300$ slice (\texttt{seed=42}).
 \end{enumerate}
 
 \begin{table}[t]
 \centering
-\caption{Zero-LLM 12-definition Entitir \texttt{OntologyWorld} instances (\textbf{793,490} total tuples; identical schema and unmodified Light expression across all worlds).}
+\caption{Zero-LLM 12-definition Entitir \texttt{OntologyWorld} instances (\textbf{793,490} total tuples; shared schema and Light Mode expression across all four worlds).}
 \label{tab:worlds}
 \renewcommand{\arraystretch}{0.92}
 \resizebox{\columnwidth}{!}{%
@@ -70,14 +70,14 @@ HippoRAG~2 (Llama-70B)~\cite{gutierrez2025hipporag2} & \textbf{7B} & 27.6K / 1 &
 IRCoT + HippoRAG~\cite{trivedi2023ircot,gutierrez2024hipporag} & \textbf{7B} & 27.6K / 3--8 & -- & 59.9 & 39.8 & -- & 93.0 & 74.9 & -- & 89.8 & 68.5 & -- & 80.9 & 61.1 (49.7) \\
 IRCoT + LinearRAG~\cite{zhuang2025linearrag} & MPNet & \textbf{0} / 3--5 & -- & 67.2 & 53.7$^{\diamond}$ & -- & 92.6 & 76.4$^{\diamond}$ & -- & 93.4 & 75.8$^{\diamond}$ & -- & 84.4 & 68.6$^{\diamond}$ (57.9) \\
 \midrule
-\multicolumn{15}{@{}l}{\emph{Pure-Entitir Zero-Query-LLM \texttt{VirtualSet} + Controlled Fixed-Top-5 Reader QA ($N{=}3{,}000$; \textbf{0} idx LLM, \textbf{0} qry LLM)}} \\
+\multicolumn{15}{@{}l}{\emph{Controlled Zero-Query-LLM \texttt{VirtualSet} + Fixed-Top-5 Reader QA ($N{=}3{,}000$; \textbf{0} idx LLM, \textbf{0} qry LLM)}} \\
 \texttt{Flat Dense} (\texttt{chunks.nearest}) & 109M & \textbf{0 / 0} & \FlatMuRTwo & \FlatMuRFive & \FlatMuFOne$^{\dagger}$ & \FlatTwRTwo & \FlatTwRFive & \FlatTwFOne$^{\dagger}$ & \FlatHpRTwo & \FlatHpRFive & \FlatHpFOne$^{\dagger}$ & \FlatMacroRTwo & \FlatMacroRFive & \FlatMacroFOne\ (\FlatMacroEM)$^{\dagger}$ \\
 \texttt{Hybrid} (\texttt{nearest} + \texttt{fts}) & 109M & \textbf{0 / 0} & \HybMuRTwo & \HybMuRFive & -- & \HybTwRTwo & \HybTwRFive & -- & \HybHpRTwo & \HybHpRFive & -- & \HybMacroRTwo & \HybMacroRFive & -- \\
 \texttt{Flat Dense + Rerank} & 109+568M & \textbf{0 / 0} & \FlatRrMuRTwo & \FlatRrMuRFive & -- & \FlatRrTwRTwo & \FlatRrTwRFive & -- & \FlatRrHpRTwo & \FlatRrHpRFive & -- & \FlatRrMacroRTwo & \FlatRrMacroRFive & -- \\
 \texttt{Light Mode w/o rerank} & 109M & \textbf{0 / 0} & \LnrMuRTwo & \LnrMuRFive & \LnrMuFOne$^{\dagger}$ & \LnrTwRTwo & \LnrTwRFive & \LnrTwFOne$^{\dagger}$ & \LnrHpRTwo & \LnrHpRFive & \LnrHpFOne$^{\dagger}$ & \LnrMacroRTwo & \LnrMacroRFive & \LnrMacroFOne\ (\LnrMacroEM)$^{\dagger}$ \\
 \textbf{Light Mode} (Listing~\ref{lst:light-seed}) & \textbf{109+568M} & \textbf{0 / 0} & \textbf{\LightMuRTwo} & \textbf{\LightMuRFive} & \textbf{\LightMuFOne}$^{\dagger}$ & \textbf{\LightTwRTwo} & \textbf{\LightTwRFive} & \textbf{\LightTwFOne}$^{\dagger}$ & \textbf{\LightHpRTwo} & \textbf{\LightHpRFive} & \textbf{\LightHpFOne}$^{\dagger}$ & \textbf{\LightMacroRTwo} & \textbf{\LightMacroRFive} & \textbf{\LightMacroFOne\ (\LightMacroEM)}$^{\dagger}$ \\
 \midrule
-\multicolumn{15}{@{}l}{\emph{Pure-Entitir Multi-Round Traversal, Same-LLM Flat-Agent Controls ($n{=}300^{\ddagger}$), \& Global-$\tau$ Routing ($1{,}000$ paired; \textbf{0} idx LLM)}} \\
+\multicolumn{15}{@{}l}{\emph{Controlled Multi-Round Traversal, Same-LLM Flat-Agent Controls ($n{=}300^{\ddagger}$), \& Global-$\tau$ Routing ($1{,}000$ paired; \textbf{0} idx LLM)}} \\
 \texttt{Light Mode} (paired $1{,}000$, 0\% esc.) & 109+568M & \textbf{0 / 0} & -- & \RoutZeroMuRFive & \RoutZeroMuFOne$^{\dagger}$ & -- & \RoutZeroTwRFive & \RoutZeroTwFOne$^{\dagger}$ & -- & \RoutZeroHpRFive & \RoutZeroHpFOne$^{\dagger}$ & -- & \RoutZeroRFive & \RoutZeroFOne\ (\RoutZeroEM)$^{\dagger}$ \\
 \texttt{Same-LLM Hyb+RR} (No Think)$^{\ddagger}$ & 109+568M & \textbf{0}/$\le 5$r & -- & \SameLLMFlatMuRFive & \SameLLMFlatMuFOne$^{\dagger}$ & -- & \SameLLMFlatTwRFive & \SameLLMFlatTwFOne$^{\dagger}$ & -- & \SameLLMFlatHpRFive & \SameLLMFlatHpFOne$^{\dagger}$ & -- & \SameLLMFlatMacroRFive & \SameLLMFlatMacroFOne\ (\SameLLMFlatMacroEM)$^{\dagger}$ \\
 \texttt{Same-LLM Hyb+RR} (Thinking)$^{\ddagger}$ & 109+568M & \textbf{0}/$\le 5$r & -- & \SameLLMThinkMuRFive & \SameLLMThinkMuFOne$^{\dagger}$ & -- & \SameLLMThinkTwRFive & \SameLLMThinkTwFOne$^{\dagger}$ & -- & \SameLLMThinkHpRFive & \SameLLMThinkHpFOne$^{\dagger}$ & -- & \SameLLMThinkMacroRFive & \SameLLMThinkMacroFOne\ (\SameLLMThinkMacroEM)$^{\dagger}$ \\
@@ -209,7 +209,7 @@ Multi-Meta-RAG (\texttt{voyage-02})~\cite{poliakov2024multimetarag} & $1$ & 79.2
 
 \begin{table*}[t]
 \centering
-\caption{Hop-depth breakdown across 2-hop, 3-hop, and 4-hop chains on \textbf{MuSiQue}: Pure-Entitir Zero-Query-LLM pipelines + Single-Turn Reader QA ($N=1{,}000$: 518 2-hop, 316 3-hop, 166 4-hop) vs.\ Heavy Mode ($N=334$).}
+\caption{Hop-depth breakdown across 2-hop, 3-hop, and 4-hop chains on \textbf{MuSiQue}: Zero-Query-LLM \texttt{VirtualSet} pipelines + Single-Turn Reader QA ($N=1{,}000$: 518 2-hop, 316 3-hop, 166 4-hop) vs.\ Heavy Mode ($N=334$).}
 \label{tab:musique-main}
 \renewcommand{\arraystretch}{0.83}
 \resizebox{\textwidth}{!}{%
@@ -217,7 +217,7 @@ Multi-Meta-RAG (\texttt{voyage-02})~\cite{poliakov2024multimetarag} & $1$ & 79.2
 \toprule
  & \multicolumn{2}{c}{\textbf{Overall}} & \multicolumn{4}{c}{\textbf{2-Hop} ($518$ / $180$)} & \multicolumn{4}{c}{\textbf{3-Hop} ($316$ / $97$)} & \multicolumn{4}{c}{\textbf{4-Hop} ($166$ / $57$)} \\
 \cmidrule(lr){2-3}\cmidrule(lr){4-7}\cmidrule(lr){8-11}\cmidrule(lr){12-15}
-Pure-Entitir Pipeline & R@5 & EM (F1) & R@5 & AG@5 & EM & F1 & R@5 & AG@5 & EM & F1 & R@5 & AG@5 & EM & F1 \\
+Retrieval Pipeline & R@5 & EM (F1) & R@5 & AG@5 & EM & F1 & R@5 & AG@5 & EM & F1 & R@5 & AG@5 & EM & F1 \\
 \midrule
 \texttt{Entitir Flat Dense} ($1{,}000$, 0 qry LLM) & \FlatMuRFive & \FlatMuEM\ (\FlatMuFOne) & \HopTwoFlatRFive & \HopTwoFlatAG & \HopTwoFlatEM & \HopTwoFlatFOne & \HopThreeFlatRFive & \HopThreeFlatAG & \HopThreeFlatEM & \HopThreeFlatFOne & \HopFourFlatRFive & \HopFourFlatAG & \HopFourFlatEM & \HopFourFlatFOne \\
 \texttt{Light Mode w/o rerank} ($1{,}000$, 0 qry LLM) & \LnrMuRFive & \LnrMuEM\ (\LnrMuFOne) & \HopTwoLnrRFive & \HopTwoLnrAG & \HopTwoLnrEM & \HopTwoLnrFOne & \HopThreeLnrRFive & \HopThreeLnrAG & \HopThreeLnrEM & \HopThreeLnrFOne & \HopFourLnrRFive & \HopFourLnrAG & \HopFourLnrEM & \HopFourLnrFOne \\

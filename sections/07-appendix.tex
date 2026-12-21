@@ -1,5 +1,5 @@
 \appendices
-\section{Pure-Entitir Physical Configuration, Extended Ablations, Scale Benchmarks, and Verbatim Prompts}
+\section{Physical Configuration, Extended Ablations, Scale Benchmarks, and Verbatim Prompts}
 \label{app:protocols}
 
 \subsection{Runtime Configuration, Storage Backends, and Evaluation Protocols}
@@ -23,7 +23,7 @@ Tables~\ref{tab:rq2-granular}--\ref{tab:subtype-breakdown} detail the 8-stage \t
 \renewcommand{\arraystretch}{0.94}
 \begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}Xcccccccc@{}}
 \toprule
-Pure-Entitir \texttt{VirtualSet} Stage & \textbf{MuSiQue R@5} & \textbf{2Wiki R@5} & \textbf{HotpotQA R@5} & \textbf{Macro R@2} & \textbf{Macro R@5} & \textbf{Macro R@10} & \textbf{Macro AG@5} & \textbf{Idx/Qry LLM} \\
+\texttt{VirtualSet} Stage & \textbf{MuSiQue R@5} & \textbf{2Wiki R@5} & \textbf{HotpotQA R@5} & \textbf{Macro R@2} & \textbf{Macro R@5} & \textbf{Macro R@10} & \textbf{Macro AG@5} & \textbf{Idx/Qry LLM} \\
 \midrule
 1. \texttt{Flat Dense} (\texttt{chunks.nearest}) & \FlatMuRFive & \FlatTwRFive & \FlatHpRFive & \FlatMacroRTwo & \FlatMacroRFive & \FlatMacroRTen & \FlatMacroAGFive & 0 / 0 \\
 2. \texttt{+ Lexical FTS} (\texttt{Entitir Hybrid}) & \HybMuRFive & \HybTwRFive & \HybHpRFive & \HybMacroRTwo & \HybMacroRFive & \HybMacroRTen & \HybMacroAGFive & 0 / 0 \\
@@ -50,14 +50,14 @@ Observation~2 ($n{=}300$ paired): \textbf{\texttt{Provenance}} ($\rho{=}1$) & \t
 \toprule
  & \multicolumn{3}{c}{\textbf{Overall}} & \multicolumn{3}{c}{\textbf{Inference}} & \multicolumn{3}{c}{\textbf{Comparison}} & \multicolumn{3}{c}{\textbf{Temporal}} \\
 \cmidrule(lr){2-4}\cmidrule(lr){5-7}\cmidrule(lr){8-10}\cmidrule(lr){11-13}
-Pure-Entitir \texttt{VirtualSet} Pipeline & Hits@4 & SF@4 & AD@10 & Hits@4 & SF@4 & AD@10 & Hits@4 & SF@4 & AD@10 & Hits@4 & SF@4 & AD@10 \\
+\texttt{VirtualSet} Pipeline & Hits@4 & SF@4 & AD@10 & Hits@4 & SF@4 & AD@10 & Hits@4 & SF@4 & AD@10 & Hits@4 & SF@4 & AD@10 \\
 \midrule
 \texttt{Entitir Flat Dense} (\texttt{chunks.nearest}, $N{=}2{,}255$) & \MHFullFlatHitsFour & \MHFullFlatSFfour & \MHFullFlatADten & \MHFullFlatInfHitsFour & \MHFullFlatInfSFfour & \MHFullFlatInfADten & \MHFullFlatCompHitsFour & \MHFullFlatCompSFfour & \MHFullFlatCompADten & \MHFullFlatTempHitsFour & \MHFullFlatTempSFfour & \MHFullFlatTempADten \\
 \texttt{Parent-Boosted Tree} ($\alpha{=}0.35$, Obs.~1, $N{=}2{,}255$) & \MHFullTreeHitsFour & \MHFullTreeSFfour & \MHFullTreeADten & \MHFullTreeInfHitsFour & \MHFullTreeInfSFfour & \MHFullTreeInfADten & \MHFullTreeCompHitsFour & \MHFullTreeCompSFfour & \MHFullTreeCompADten & \MHFullTreeTempHitsFour & \MHFullTreeTempSFfour & \MHFullTreeTempADten \\
 \texttt{Entitir Hybrid} (\texttt{nearest} + \texttt{fts}, $N{=}2{,}255$) & \MHFullHybHitsFour & \MHFullHybSFfour & \MHFullHybADten & \MHFullHybInfHitsFour & \MHFullHybInfSFfour & \MHFullHybInfADten & \MHFullHybCompHitsFour & \MHFullHybCompSFfour & \MHFullHybCompADten & \MHFullHybTempHitsFour & \MHFullHybTempSFfour & \MHFullHybTempADten \\
-\texttt{Entitir Hybrid+Rerank+Div.} (No Onto., $N{=}2{,}255$) & \MHFullHrdHitsFour & \MHFullHrdSFfour & \textbf{\MHFullHrdADten} & \MHFullHrdInfHitsFour & \MHFullHrdInfSFfour & \textbf{\MHFullHrdInfADten} & \textbf{\MHFullHrdCompHitsFour} & \textbf{\MHFullHrdCompSFfour} & \textbf{\MHFullHrdCompADten} & \MHFullHrdTempHitsFour & \MHFullHrdTempSFfour & \textbf{\MHFullHrdTempADten} \\
+\texttt{Entitir Hybrid+Rerank+Div.} (No Onto., $N{=}2{,}255$) & \MHFullHrdHitsFour & \MHFullHrdSFfour & \textbf{\MHFullHrdADten} & \MHFullHrdInfHitsFour & \MHFullHrdInfSFfour & \textbf{\MHFullHrdInfADten} & \MHFullHrdCompHitsFour & \MHFullHrdCompSFfour & \textbf{\MHFullHrdCompADten} & \MHFullHrdTempHitsFour & \MHFullHrdTempSFfour & \textbf{\MHFullHrdTempADten} \\
 \texttt{Ontology-RAG Light Mode w/o rerank} ($N{=}2{,}255$) & \MHFullLnrHitsFour & \MHFullLnrSFfour & \MHFullLnrADten & \MHFullLnrInfHitsFour & \MHFullLnrInfSFfour & \MHFullLnrInfADten & \MHFullLnrCompHitsFour & \MHFullLnrCompSFfour & \MHFullLnrCompADten & \MHFullLnrTempHitsFour & \MHFullLnrTempSFfour & \MHFullLnrTempADten \\
-\textbf{Ontology-RAG Light Mode} (\mainlstref, $N{=}2{,}255$) & \textbf{\MHFullLightHitsFour} & \textbf{\MHFullLightSFfour} & \MHFullLightADten & \textbf{\MHFullLightInfHitsFour} & \textbf{\MHFullLightInfSFfour} & \MHFullLightInfADten & \MHFullLightCompHitsFour & \MHFullLightCompSFfour & \MHFullLightCompADten & \textbf{\MHFullLightTempHitsFour} & \textbf{\MHFullLightTempSFfour} & \MHFullLightTempADten \\
+\textbf{Ontology-RAG Light Mode} (\mainlstref, $N{=}2{,}255$) & \textbf{\MHFullLightHitsFour} & \textbf{\MHFullLightSFfour} & \MHFullLightADten & \textbf{\MHFullLightInfHitsFour} & \textbf{\MHFullLightInfSFfour} & \MHFullLightInfADten & \textbf{\MHFullLightCompHitsFour} & \textbf{\MHFullLightCompSFfour} & \MHFullLightCompADten & \textbf{\MHFullLightTempHitsFour} & \textbf{\MHFullLightTempSFfour} & \MHFullLightTempADten \\
 \bottomrule
 \end{tabular}%
 }
@@ -74,7 +74,7 @@ Pure-Entitir \texttt{VirtualSet} Pipeline & Hits@4 & SF@4 & AD@10 & Hits@4 & SF@
 \toprule
  & \multicolumn{4}{c}{\textbf{2WikiMultiHopQA Subtypes} ($N=1{,}000$)} & \multicolumn{2}{c}{\textbf{HotpotQA Subtypes} ($N=1{,}000$)} \\
 \cmidrule(lr){2-5}\cmidrule(lr){6-7}
-Pure-Entitir Pipeline & Bridge-Comp. & Compositional & Inference & Comparison & Bridge & Comparison \\
+Retrieval Pipeline & Bridge-Comp. & Compositional & Inference & Comparison & Bridge & Comparison \\
 \midrule
 \texttt{Entitir Flat Dense} (109M, R@5) & \SubTwBCFlat & \SubTwCompFlat & \SubTwInfFlat & \SubTwCmpFlat & \SubTwHpBrFlat & \SubTwHpCmpFlat \\
 \texttt{Ontology-RAG Light Mode w/o rerank} (109M, R@5) & \SubTwBCLnr & \SubTwCompLnr & \SubTwInfLnr & \SubTwCmpLnr & \SubTwHpBrLnr & \SubTwHpCmpLnr \\

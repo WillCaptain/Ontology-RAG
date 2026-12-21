@@ -117,7 +117,7 @@ When deeper reasoning or 3--4-hop entity resolution warrants an online LLM budge
 \scriptsize
 \begin{algorithmic}[1]
 \Require Query $q$, Entitir \texttt{OntologyWorld} $O$, outer cap $R_{\max}{=}5$, static GCP cap $K_{\mathrm{gcp}}{=}5$, top-$K$
-\State $\Sigma \gets \textsc{IntrospectSchema}(O)$; $\;e_{\mathrm{ref}} \gets \textsc{BuildPureLightExpr}(q, K)$
+\State $\Sigma \gets \textsc{IntrospectSchema}(O)$; $\;e_{\mathrm{ref}} \gets \textsc{BuildLightExpr}(q, K)$
 \State Initialize observation log $\mathcal{H} \gets \emptyset$, discovered chunks $\mathcal{B} \gets []$, $\hat{a} \gets \text{\texttt{""}}$
 \For{$r = 1 \dots R_{\max}$}
   \State $(E_r, P_r, \hat{a}_r, \mathrm{done}) \gets \textsc{PlannerLLM}(q, \Sigma, e_{\mathrm{ref}}, \mathcal{H})$

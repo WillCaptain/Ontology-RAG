@@ -25,7 +25,7 @@ Official code, 12-definition executable schema, zero-LLM world snapshots (`793,4
 | `IRCoT + LinearRAG` (ICLR'26) | 110M MPNet | **0 calls (`0` tok)** | 3–5 calls | 67.2% | 92.6% | 93.4% | 84.4% | 68.6 (57.9%) |
 | **`Ontology-RAG Light w/o rerank` (Ours)** | **109M BGE only** | **0 calls (`0` tok)** | **0 calls** | **62.27%** | **94.65%** | **93.55%** | **83.49%** | **65.15 (55.60%)** |
 | `IRCoT + HippoRAG` (NeurIPS'24) | 7B Contriever/NV | 27,586 calls | 3–8 calls | 59.9% | 93.0% | 89.8% | 80.9% | 61.1 (49.7%) |
-| `NV-Embed-v2` (7B Dense SOTA) | 7B NV-Embed-v2 | 0 calls | 0 calls | 69.7% | 76.5% | 94.5% | 80.2% | 60.8 (51.7%) |
+| `NV-Embed-v2` (7B Dense) | 7B NV-Embed-v2 | 0 calls | 0 calls | 69.7% | 76.5% | 94.5% | 80.2% | 60.8 (51.7%) |
 | `LinearRAG` (Zero-LLM Graph, ICLR'26) | 110M MPNet | **0 calls (`0` tok)** | 0 calls | 58.7% | 89.2% | 90.8% | 79.6% | 61.5 (51.2%) |
 | `HippoRAG` (Llama-3.3-70B, NeurIPS'24) | 7B | 27,586 calls | 1 call | 53.2% | 90.4% | 77.3% | 73.6% | 56.8 (47.9%) |
 | `RAPTOR` (Hierarchical Tree, ICLR'24) | 7B | $O(\|P\|)$ calls | 0 calls | 61.0% | 66.0% | 90.2% | 72.4% | 50.8 (39.3%) |
@@ -84,8 +84,8 @@ ONTOLOGY_RAG_URL=http://127.0.0.1:8106 ONTOLOGY_RAG_BENCH_TOKEN=<token> \
 Multi-hop retrieval-augmented generation (RAG) confronts four coupled failure modes across existing systems:
 
 1. **OpenIE Graph-RAG Indexing Tax**: Systems such as HippoRAG, HippoRAG 2, GraphRAG, and LightRAG invoke tens of thousands of offline LLM calls (`27.6K` calls / `26M–152M` tokens) to extract triples before a single query can be answered.
-2. **Parent-Boosted Tree Monopolization (Proposition 1)**: Adding an ancestor document bonus $\alpha s_p$ to sibling chunks inside a $b$-chunk parent document causes top-$k$ sibling monopolization whenever $\alpha s_p > s_{(k)}^{-p} - s_{(k)}^{(p)}$, collapsing cross-document diversity (`AllDocs@10`: `24.75% -> 16.76% -> 13.84%` across all `2,255` MultiHop-RAG queries).
-3. **Cross-Encoder Hidden-Bridge Inversion (Lemma 1)**: Standard query-passage cross-encoders demote second-hop target passages whose bridge entity $e^*$ is unstated in the surface query $q$. Lazy edge-sentence provenance conditioning inside `VirtualSet.rerank` restores bridge relevance (`85.75% -> 87.97%` paired Recall@5, `+2.22 pp`, $p = 0.0016$; `+3.06 pp` on strictly held-out `idx 50..99`, and `83.49% -> 87.32%` across `N = 3,000` queries).
+2. **Parent-Boosted Sibling Monopolization (Observation 1)**: Adding an ancestor document bonus $\alpha s_p$ to sibling chunks inside a $b$-chunk parent document causes top-$k$ sibling monopolization whenever $\alpha s_p > s_{(k)}^{-p} - s_{(k)}^{(p)}$, collapsing cross-document diversity (`AllDocs@10`: `24.75% -> 16.76% -> 13.84%` across all `2,255` MultiHop-RAG queries).
+3. **Cross-Encoder Hidden-Bridge Inversion (Observation 2)**: Standard query-passage cross-encoders demote second-hop target passages whose bridge entity $e^*$ is unstated in the surface query $q$. Edge-sentence provenance conditioning inside `VirtualSet.rerank` restores bridge relevance (`85.75% -> 87.97%` paired Recall@5, `+2.22 pp`, $p = 0.0016$; `+3.06 pp` on strictly held-out `idx 50..99`, and `83.49% -> 87.32%` across `N = 3,000` queries).
 4. **Silent Dynamic Empty Projections in Agentic Graph Queries**: In untyped / dynamically evaluated query DSLs, hallucinated lambda projections (e.g., `x.text`) evaluate missing properties to empty strings and silently return `[]` (`60.4%` silent empties, `0.0%` Recall@5 at $k=0$). Pre-execution **Generic Constraints Projection (GCP)** self-type (`~this`) `ExpressionDiagnosis` converges to **`99.5%` (`201/202`, mean `1.59` rounds vs. `87.6%` untyped, $p = 0.0001$)** on cold-start syntax repair, and under strict pre-DB gating lifts compiled multi-hop chains from `5.6%` to **`52.4%`** and Recall@5 from `0.0%` to **`61.7%`** ($p = 0.0001$).
 
 ---
