@@ -13,7 +13,7 @@ A multi-hop query $q$ with gold evidence $G_q = \{c^*_1, \dots, c^*_H\}$ belongs
 \end{enumerate}
 \end{definition}
 
-Definition~\ref{def:paradigms} exposes why single-mechanism retrievers break across workloads: upfront query decomposition (\texttt{QD+RR}) handles explicit multi-clause queries when an online LLM is available, yet cannot guess unstated bridge entities $e_{h-1} \notin \mathrm{Tokens}(q)$ in sequential chains; conversely, flat vector search lacks both cross-document entity bridges and per-document diversity control. A genuinely generic ontology retriever must handle \emph{both} regimes through a single schema and a single declarative query expression without corpus-specific switches.
+Definition~\ref{def:paradigms} exposes why single-mechanism retrievers break across workloads: upfront query decomposition (\texttt{QD+RR}) handles explicit multi-clause queries when an online LLM is available, yet cannot guess unstated bridge entities $e_{h-1} \notin \mathrm{Tokens}(q)$ in sequential chains; conversely, flat vector search lacks both cross-document entity bridges and per-document diversity control. An ontology-backed retriever should therefore provide a unified schema and composable operator algebra capable of serving both regimes---combining direct hybrid/rerank paths for explicit-clause queries with residual-gated entity bridges for sequential chains---without requiring separate storage engines.
 
 \subsection{Why Linear Parent-Boosted Hierarchies Fail: Tree Monopolization}
 Unlike collapsed-tree abstraction methods such as RAPTOR~\cite{sarthi2024raptor} (which require $O(|P|)$ offline LLM summarization calls), a common zero-LLM baseline organizes chunks into a strict containment tree (\texttt{Folder} $\to$ \texttt{Document} $\to$ \texttt{Chunk}) without lateral cross-document edges, scoring each chunk $c \in \mathcal{C}(d)$ via convex parent propagation:
@@ -64,7 +64,7 @@ Concept / Enum & Fields & Declared scalar \& vector attributes ($F$) & Declared 
 \end{table*}
 
 \subsubsection{Zero-LLM Deterministic World Compilation}
-Given raw documents or passages, our deterministic world builder populates all seven entity tables, full-text indexes, composite B-tree foreign-key indexes, and 768d \texttt{BAAI/\allowbreak bge-base-en-v1.5} (109M)~\cite{xiao2023bge} vector columns with \textbf{zero LLM calls} and zero query leakage:
+Given raw documents or passages, our deterministic world builder populates all seven entity tables, full-text indexes, composite B-tree foreign-key indexes, and 768d \texttt{BAAI/\allowbreak bge-base-en-v1.5} (109M)~\cite{xiao2023bge} vector columns with \textbf{zero LLM calls} and strictly corpus-intrinsic indexing (using only raw documents without query access):
 \begin{enumerate}
   \item \textbf{\texttt{Folder} hierarchy and extractive \texttt{Document.summary}:} On directory- or publisher-structured corpora (e.g., MultiHop-RAG's 65 publisher/category folders), \texttt{Folder} mirrors native categories and \texttt{Document.summary} concatenates \texttt{[Title | folder\_path | updated\_date | author | tags]} with the lead 360 characters; on flat passage collections without directory metadata (MuSiQue, 2WikiMultiHopQA, HotpotQA), passages mount under a single \texttt{ROOT} folder (\texttt{/wiki}) while \texttt{Chunk.section\_path} stores passage-title metadata.
   \item \textbf{Header-contextualized \texttt{Chunk.embed\_text}:} Multi-chunk articles prepend \texttt{[Title | Folder | Date]} and a 160-character tail of \texttt{prev\_chunk} to \texttt{Chunk.embed\_text} (single-passage encyclopedic items format \texttt{"Title: body"}), while \texttt{Chunk.content} preserves verbatim text for exact span extraction.
@@ -95,8 +95,8 @@ Given raw documents or passages, our deterministic world builder populates all s
   \node[onto, minimum width=4.9cm] (spine) at (5.0, 1.22) {\textbf{12-Definition Entitir \texttt{OntologyWorld}}\\\texttt{Folder} $\leftrightarrow$ \texttt{Document} $\leftrightarrow$ \texttt{Chunk}\\\texttt{Subject} $\leftarrow$ \texttt{SubjectMention} + Vectors};
   \node[onto, minimum width=4.2cm] (gcp) at (11.6, 1.22) {\textbf{GCP \texttt{Outline} + \texttt{\textasciitilde this} Runtime}\\Lazy SQL \& Scored-ID Streams\\SQL Pushdown + Batched FK Hydration};
 
-  \node[light, minimum width=5.6cm] (lmode) at (1.8, -0.22) {\textbf{Generic Light Mode (0 Query LLM)}\\One Fixed \texttt{Outline} \texttt{VirtualSet} Expression\\\texttt{gather}/\texttt{scatter} + Residuals + Provenance \texttt{rerank}};
-  \node[heavy, minimum width=5.8cm] (hmode) at (9.8, -0.22) {\textbf{Generic Heavy Mode ($\le 5$ Rounds)}\\Free Agentic \texttt{VirtualSet} Traversal\\GCP Member-Guided Type Repair + Grounded QA};
+  \node[light, minimum width=5.6cm] (lmode) at (1.8, -0.22) {\textbf{Light Mode (0 Query LLM)}\\Shared \texttt{Outline} \texttt{VirtualSet} Expression\\\texttt{gather}/\texttt{scatter} + Residuals + Provenance \texttt{rerank}};
+  \node[heavy, minimum width=5.8cm] (hmode) at (9.8, -0.22) {\textbf{Heavy Mode ($\le 5$ Rounds)}\\Multi-Round Typed \texttt{VirtualSet} Traversal\\GCP Member-Guided Type Repair + Grounded QA};
 
   \node[onto, minimum width=8.8cm] (fuse) at (5.8, -1.46) {\textbf{Zero-Oracle Confidence Router (\texttt{mode="auto"}) \& Dual RRF Fusion (\texttt{mode="dual"})}\\Unified Execution Across Explicit Multi-Clause and Sequential Hidden-Bridge Workloads};
 
@@ -108,7 +108,7 @@ Given raw documents or passages, our deterministic world builder populates all s
   \draw[arr] (hmode.south) -- ++(0,-0.16) -| ([xshift=2.0cm]fuse.north);
 \end{tikzpicture}%
 }
-\caption{Overview of Ontology-RAG built purely on Entitir's executable \texttt{OntologyWorld} and \texttt{Outline} \texttt{VirtualSet} runtime. Both \textbf{Light Mode} (one fixed \texttt{VirtualSet} expression across all corpora, 0 LLM calls) and \textbf{Heavy Mode} (free multi-round agentic \texttt{VirtualSet} synthesis with GCP self-type diagnostics) execute directly over the identical 12-definition ontology.}
+\caption{Overview of Ontology-RAG built on Entitir's executable \texttt{OntologyWorld} and \texttt{Outline} \texttt{VirtualSet} runtime. Both \textbf{Light Mode} (shared \texttt{VirtualSet} expression across all four corpora, 0 LLM calls) and \textbf{Heavy Mode} (multi-round typed agentic traversal with GCP self-type checks) execute directly over the same 12-definition ontology.}
 \label{fig:arch}
 \end{figure*}
 

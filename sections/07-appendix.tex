@@ -16,7 +16,7 @@ Tables~\ref{tab:rq2-granular}--\ref{tab:subtype-breakdown} detail the 8-stage \t
 
 \begin{table*}[t]
 \centering
-\caption{Granular 8-stage \texttt{VirtualSet} operator progression across all $3 \times 1{,}000 = 3{,}000$ Wikipedia queries, plus paired $n=300$ ($100{\times}3$) Observation~2 provenance-conditioning ablation ($\rho{=}0 \to 1$).}
+\caption{Granular 8-stage \texttt{VirtualSet} operator progression across all $3 \times 1{,}000 = 3{,}000$ Wikipedia queries, plus paired $n=300$ ($100{\times}3$) Observation~2 provenance-conditioning ablation ($\rho{=}0 \to 1$). Stages~1--7 and the $n{=}300$ pair share the initial \texttt{.take(32)->.take(14)} pool (where full Light Mode scored $86.48\%$, $+2.99$~pp over Stage~7); Stage~8 reflects the widened \mainlstref\ expression ($87.32\%$, $+0.84$~pp additional).}
 \label{tab:rq2-granular}
 \scriptsize
 \setlength{\tabcolsep}{3.0pt}
@@ -78,7 +78,7 @@ Retrieval Pipeline & Bridge-Comp. & Compositional & Inference & Comparison & Bri
 \midrule
 \texttt{Entitir Flat Dense} (109M, R@5) & \SubTwBCFlat & \SubTwCompFlat & \SubTwInfFlat & \SubTwCmpFlat & \SubTwHpBrFlat & \SubTwHpCmpFlat \\
 \texttt{Ontology-RAG Light Mode w/o rerank} (109M, R@5) & \SubTwBCLnr & \SubTwCompLnr & \SubTwInfLnr & \SubTwCmpLnr & \SubTwHpBrLnr & \SubTwHpCmpLnr \\
-\textbf{Ontology-RAG Light Mode} (Generic \texttt{VirtualSet}, R@5) & \textbf{\SubTwBCLight} & \textbf{\SubTwCompLight} & \textbf{\SubTwInfLight} & \textbf{\SubTwCmpLight} & \textbf{\SubTwHpBrLight} & \textbf{\SubTwHpCmpLight} \\
+\textbf{Ontology-RAG Light Mode} (Shared \texttt{VirtualSet}, R@5) & \textbf{\SubTwBCLight} & \textbf{\SubTwCompLight} & \textbf{\SubTwInfLight} & \textbf{\SubTwCmpLight} & \textbf{\SubTwHpBrLight} & \textbf{\SubTwHpCmpLight} \\
 \textbf{Ontology-RAG Light Mode} (Single-Turn Reader F1) & \textbf{\SubTwBCLightF} & \textbf{\SubTwCompLightF} & \textbf{\SubTwInfLightF} & \textbf{\SubTwCmpLightF} & \textbf{\SubTwHpBrLightF} & \textbf{\SubTwHpCmpLightF} \\
 \bottomrule
 \end{tabularx}

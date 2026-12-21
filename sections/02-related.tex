@@ -31,8 +31,8 @@ Cost-Reduced Graph-RAG (KET-RAG~\cite{huang2025ketrag}, NodeRAG~\cite{xu2025node
 Relation-Free Graph-RAG (LinearRAG~\cite{zhuang2025linearrag}) & \textbf{0} & \textbf{0} & No & Bipartite & No & 2-hop & Indirect \\
 IRCoT + KG~\cite{trivedi2023ircot,gutierrez2024hipporag} & $O(|P|)$ & $3$--$8$ & No & OpenIE & No & Multi & No \\
 \midrule
-\textbf{Ontology-RAG Light Mode (Generic \texttt{VirtualSet} Expression)} & \textbf{0} & \textbf{0} & \textbf{Provenance \texttt{rerank}} & \textbf{Typed} & \textbf{GCP \texttt{\textasciitilde this}} & \textbf{2--3 hop} & \textbf{\texttt{mmr}+\texttt{diversify}} \\
-\textbf{Ontology-RAG Heavy Mode (Generic Agentic \texttt{VirtualSet} Walk)} & \textbf{0} & \textbf{$\le 5$ rds} & \textbf{Optional \texttt{rerank}} & \textbf{Typed} & \textbf{GCP \texttt{\textasciitilde this} ($\le 5$ diag)} & \textbf{2--4+ hop} & \textbf{\texttt{mmr}/\texttt{diversify}} \\
+\textbf{Ontology-RAG Light Mode (Shared \texttt{VirtualSet} Expression)} & \textbf{0} & \textbf{0} & \textbf{Provenance \texttt{rerank}} & \textbf{Typed} & \textbf{GCP \texttt{\textasciitilde this}} & \textbf{2--3 hop} & \textbf{\texttt{mmr}+\texttt{diversify}} \\
+\textbf{Ontology-RAG Heavy Mode (Agentic \texttt{VirtualSet} Traversal)} & \textbf{0} & \textbf{$\le 5$ rds} & \textbf{Optional \texttt{rerank}} & \textbf{Typed} & \textbf{GCP \texttt{\textasciitilde this} ($\le 5$ diag)} & \textbf{2--4+ hop} & \textbf{\texttt{mmr}/\texttt{diversify}} \\
 \bottomrule
 \end{tabularx}
 \end{table*}

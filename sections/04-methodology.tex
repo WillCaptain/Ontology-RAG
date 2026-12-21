@@ -1,4 +1,4 @@
-\section{Generic Light Mode, Heavy Mode, and Confidence Routing on Entitir}
+\section{Light Mode, Heavy Mode, and Confidence Routing on Entitir}
 \label{sec:method}
 
 Ontology-RAG exposes \textbf{two retrieval modes}---\textbf{Light Mode} and \textbf{Heavy Mode}---both expressed in \texttt{Outline}'s \texttt{VirtualSet} algebra over the 12-definition \texttt{OntologyWorld} of Section~\ref{sec:model} without dataset-specific query branches.
@@ -112,7 +112,7 @@ followed by per-document \texttt{.diversify(c -> c.document\_id)(0.12)} to maint
 When deeper reasoning or 3--4-hop entity resolution warrants an online LLM budget, Heavy Mode (Algorithm~\ref{alg:heavy}) performs multi-round agentic traversal directly over the same \texttt{OntologyWorld} without pre-executing Light Mode or relying on dataset-specific prompt templates. The planner LLM (\texttt{deepseek-v4.1-flash-1017}, temperature $0.0$) receives only: (i)~the live world's auto-introspected schema summary ($\mathcal{F}_O, \mathcal{E}_O$), and (ii)~Listing~\ref{lst:light-seed}'s Light Mode expression as a syntactic \texttt{VirtualSet} reference.
 
 \begin{algorithm}[t]
-\caption{Generic Heavy Mode: Free Agentic \texttt{VirtualSet} Traversal}
+\caption{Heavy Mode: Multi-Round Typed \texttt{VirtualSet} Traversal}
 \label{alg:heavy}
 \scriptsize
 \begin{algorithmic}[1]
