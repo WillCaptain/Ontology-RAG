@@ -230,8 +230,27 @@ def main() -> int:
         f"100K pgvector p50={e4['pgvector_vs_sqlite_scale']['100000']['pg_hnsw_nearest_p50_ms']:.2f}ms)"
     )
 
-    # 6. Verify sections/00-metrics.tex macros match master & CCF-A summaries
+    # 6. Verify sections/00-metrics.tex macros match master, CCF-A & v1.4.0 Qwen3-8B summaries
     macros = parse_tex_macros(PAPER_DIR / "sections" / "00-metrics.tex")
+    q3_master = json.loads((RESULTS_DIR / "live_qwen3_master_summary.json").read_text(encoding="utf-8"))
+    assert q3_master.get("all_complete") is True, "live_qwen3_master_summary.json is not marked all_complete=true!"
+    q3_flat = json.loads((RESULTS_DIR / "live_qwen3_flat_3000.json").read_text(encoding="utf-8"))
+    q3_light = json.loads((RESULTS_DIR / "live_qwen3_light_3000.json").read_text(encoding="utf-8"))
+    q3_heavy = json.loads((RESULTS_DIR / "live_qwen3_heavy_1000.json").read_text(encoding="utf-8"))
+    q3_wb = json.loads((RESULTS_DIR / "live_qwen3_musique_world_b_1000.json").read_text(encoding="utf-8"))
+    for ds, exp_hn in (("musique", 334), ("2wiki", 333), ("hotpot", 333)):
+        assert len(q3_flat["per_query"][ds]) == 1000 and len(q3_light["per_query"][ds]) == 1000
+        assert len(q3_heavy["per_query"][ds]) == exp_hn
+        assert not [r["idx"] for r in q3_heavy["per_query"][ds] if not r.get("pred")]
+    assert len(q3_wb["per_query_light"]) == 1000 and len(q3_wb["per_query_qa"]) == 1000
+    assert_close(float(macros["QFlatMacroRFive"]), q3_master["flat_dense_3000"]["macro"]["recall_5"], "Macro QFlatMacroRFive")
+    assert_close(float(macros["QLightMacroRFive"]), q3_master["light_3000"]["macro"]["recall_5"], "Macro QLightMacroRFive")
+    assert_close(float(macros["QHeldLightMacroRFive"]), q3_master["light_3000"]["macro"]["held_out_recall_5"], "Macro QHeldLightMacroRFive")
+    assert_close(float(macros["QLightMacroFOne"]), q3_master["reader_qa_3000"]["light_mode"]["macro"]["f1"], "Macro QLightMacroFOne")
+    assert_close(float(macros["QWorldBMuRFive"]), q3_master["musique_world_b_1000"]["light"]["recall_5"], "Macro QWorldBMuRFive")
+    assert_close(float(macros["QHeavyMacroRFive"]), q3_master["heavy_1000"]["macro"]["recall_5"], "Macro QHeavyMacroRFive")
+    assert_close(float(macros["QHeavyMacroFOne"]), q3_master["heavy_1000"]["macro"]["f1"], "Macro QHeavyMacroFOne")
+    assert_close(float(macros["QRoutFortyMacroRFive"]), q3_master["global_router"]["macro"]["40"]["r5_heavy"], "Macro QRoutFortyMacroRFive")
     assert_close(float(macros["LightMacroRFive"]), master["light_3000_macro"]["recall_5"], "Macro LightMacroRFive")
     assert_close(float(macros["LnrMacroRFive"]), master["light_no_rerank_3000_macro"]["recall_5"], "Macro LnrMacroRFive")
     assert_close(float(macros["FlatMacroRFive"]), master["flat_dense_3000_macro"]["recall_5"], "Macro FlatMacroRFive")
@@ -255,7 +274,7 @@ def main() -> int:
     assert_close(float(macros["ProvDeltaRFive"]), p2_prov_m["macro"]["recall_5"] - p2_300["unconditioned_macro"]["recall_5"], "Macro ProvDeltaRFive (paired n=300)")
     assert_close(float(macros["RoutHundTok"].rstrip("K")), float(macros["HeavyMacroTok"].rstrip("K")), "Router 100% vs Heavy token parity")
     assert_close(float(macros["PgHundKMedMs"]), e4["pgvector_vs_sqlite_scale"]["100000"]["pg_hnsw_nearest_p50_ms"], "Macro PgHundKMedMs", tol=0.2)
-    print(f"[6/7] LaTeX Metric Macros ({len(macros)} macros in sections/00-metrics.tex): VERIFIED")
+    print(f"[6/7] LaTeX Metric Macros ({len(macros)} macros in sections/00-metrics.tex; Qwen3-8B Light={q3_master['light_3000']['macro']['recall_5']:.2f}%, Heavy={q3_master['heavy_1000']['macro']['recall_5']:.2f}%): VERIFIED")
 
     # 7. Verify IEEE TKDE initial-submission 14-page gate on main.pdf (supports PDF 1.5+ Flate ObjStm)
     main_pdf = PAPER_DIR / "main.pdf"

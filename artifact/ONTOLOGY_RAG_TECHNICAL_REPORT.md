@@ -1,4 +1,4 @@
-# Ontology-RAG Pure-Entitir Reproducibility Artifact (`v1.3.0`)
+# Ontology-RAG Pure-Entitir Reproducibility Artifact (`v1.4.0`)
 
 Self-contained benchmark reproducibility archive accompanying *Ontology-RAG: Zero-LLM-Index Subject--Document Ontologies and Receiver-Typed `VirtualSet` Traversal for Multi-Hop Reasoning* ([`https://github.com/WillCaptain/Ontology-RAG`](https://github.com/WillCaptain/Ontology-RAG), Zenodo DOI [`10.5281/zenodo.24768576`](https://doi.org/10.5281/zenodo.24768576)).
 

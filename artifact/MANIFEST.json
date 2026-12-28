@@ -1,17 +1,17 @@
 {
-  "artifact_version": "1.2.0",
+  "artifact_version": "1.4.0",
   "paper": "Ontology-RAG: Zero-LLM-Index Subject-Document Ontologies and Receiver-Typed VirtualSet Traversal for Multi-Hop Reasoning",
   "pure_entitir_verified": true,
   "provisional": false,
-  "file_count": 67,
+  "file_count": 74,
   "files": {
     "ONTOLOGY_RAG_TECHNICAL_REPORT.md": {
       "bytes": 2299,
-      "sha256": "8846a1c506a158959404ac8396cfa732e731b13cc6c33d609262dc6e7d0f453b"
+      "sha256": "c01e4d3d5ef10fe9b697ae932b12047106eebc9e9d158373b98cb26d5c9cf846"
     },
     "README.md": {
       "bytes": 2299,
-      "sha256": "8846a1c506a158959404ac8396cfa732e731b13cc6c33d609262dc6e7d0f453b"
+      "sha256": "c01e4d3d5ef10fe9b697ae932b12047106eebc9e9d158373b98cb26d5c9cf846"
     },
     "SUBJECT_HEAVY_DESIGN.md": {
       "bytes": 5147,
@@ -181,6 +181,34 @@
       "bytes": 391348,
       "sha256": "4e38067f8e1210b680bd9d97225aaebf113202253540a686bbd08e27587d499b"
     },
+    "results/live_qwen3_flat_3000.json": {
+      "bytes": 669797,
+      "sha256": "7b6e0f4242d5bbd67d69bb9a4c06b97e2c6cf2f8d2ba21ce220e2dba0f98cfa1"
+    },
+    "results/live_qwen3_heavy_1000.json": {
+      "bytes": 422170,
+      "sha256": "8a8ccc76a8b3864798ffea1e80969d67a7a21bcf7c9430fc1e347f98a8ca7e8d"
+    },
+    "results/live_qwen3_light_3000.json": {
+      "bytes": 669310,
+      "sha256": "0826d79316ce39ac1c3501d39a65915b9f3e7c2df350a57e9882f38fb8f94cf0"
+    },
+    "results/live_qwen3_master_summary.json": {
+      "bytes": 10720,
+      "sha256": "070755621ad3bc8c97a2fe7fa0501c9fe07eea93729f05e99a2e27d02f712565"
+    },
+    "results/live_qwen3_musique_world_b_1000.json": {
+      "bytes": 332947,
+      "sha256": "9b61e54f3d0adacd57f4c5e91e399709a0fc83dea955c6f31e25008c6e82c473"
+    },
+    "results/live_qwen3_reader_qa_flat_3000.json": {
+      "bytes": 287919,
+      "sha256": "6b73687b30ec711e01a0e571163b0384268e183085ec432b3f45983fd5eaea14"
+    },
+    "results/live_qwen3_reader_qa_light_3000.json": {
+      "bytes": 289587,
+      "sha256": "2fba9f6a478b4257ce4c223ddaf7984430d9725345c8eb622e4bd2ee79340dcc"
+    },
     "results/live_v3_multihop_trajectories.json.gz": {
       "bytes": 1789983,
       "sha256": "2ca63d66746b97b0f648d3b2d8ba99d56d7cefbfe6fbc1a95efee5a792b4ce23"
@@ -218,12 +246,12 @@
       "sha256": "5f98c77f06944696edf885ef951ef33f2adca9f49f192b02c11444f3c228b1d8"
     },
     "scripts/render_metrics_tex.py": {
-      "bytes": 71113,
-      "sha256": "18d751d3a4449ad73384aad7bb508ef4513fe5c81da7b7c7f92db70151ad77e0"
+      "bytes": 86374,
+      "sha256": "d0f3cef3dc06a982122fd822055e739064b5590eeb0d4137033515a027b03b2f"
     },
     "scripts/reproduce_from_raw_trajectories.py": {
-      "bytes": 18003,
-      "sha256": "73df904f981854b2f2a0a6587e69d0867221e6bc458182e3abc44d789de3c4fd"
+      "bytes": 21794,
+      "sha256": "f40c8df5621b4609b476371b2de06a370c23dd9b97f8cfa5cd34c3ac93e2b4db"
     },
     "scripts/reproduce_zero_llm_graphs.py": {
       "bytes": 6912,
@@ -250,12 +278,12 @@
       "sha256": "856593ed420f29dc8a4883d64fe23f9768ea3a18b087681141048ce64a9e62e5"
     },
     "scripts/run_standalone_light_demo.py": {
-      "sha256": "dd5c67d869e144062836d775bbab6c305981090e65860275efa3a45a4e0e439f",
-      "bytes": 23936
+      "bytes": 23936,
+      "sha256": "dd5c67d869e144062836d775bbab6c305981090e65860275efa3a45a4e0e439f"
     },
     "scripts/verify_paper_tables.py": {
-      "bytes": 18750,
-      "sha256": "2908a967aa71731dd0f5a0664f4933da40c3bc65f383aaeae508c2e6edc928bc"
+      "bytes": 20958,
+      "sha256": "548e29069283f6c54d0584150cddc0bb53b84c8a1a39fcc41274ef753d35af26"
     },
     "worlds/2wikimultihopqa_world_graph.tar.gz": {
       "bytes": 1247490,

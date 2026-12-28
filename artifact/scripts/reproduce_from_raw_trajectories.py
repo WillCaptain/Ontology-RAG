@@ -172,7 +172,7 @@ def main() -> int:
     assert_close(macro_light_r5, float(macros["LightMacroRFive"]), "Light Mode N=3,000 Macro R@5")
     assert_close(macro_held_r5, float(macros["HeldLightMacroRFive"]), "Light Mode N=2,850 Held-Out Macro R@5")
     print(
-        f"[1/6] Light Mode Raw pred[] Re-Scoring (N=3,000 / 2,850 held-out): "
+        f"[1/7] Light Mode Raw pred[] Re-Scoring (N=3,000 / 2,850 held-out): "
         f"MuSiQue={ds_r5['musique']:.2f}%, 2Wiki={ds_r5['2wiki']:.2f}%, Hotpot={ds_r5['hotpot']:.2f}% "
         f"-> Macro R@5={macro_light_r5:.2f}% (Held-Out={macro_held_r5:.2f}%, R@2={macro_light_r2:.2f}%)"
     )
@@ -202,7 +202,7 @@ def main() -> int:
     assert_close(qa_scores["Flat Dense"][0], float(macros["FlatMacroEM"]), "Reader QA Flat Dense Macro EM")
     assert_close(qa_scores["Light Mode"][0], float(macros["LightMacroEM"]), "Reader QA Light Mode Macro EM")
     print(
-        f"[2/6] Controlled Reader QA Raw String Re-Scoring (9,000 evals): "
+        f"[2/7] Controlled Reader QA Raw String Re-Scoring (9,000 evals): "
         f"Flat={qa_scores['Flat Dense'][1]:.2f} F1 ({qa_scores['Flat Dense'][0]:.2f}% EM) -> "
         f"Light={qa_scores['Light Mode'][1]:.2f} F1 ({qa_scores['Light Mode'][0]:.2f}% EM; "
         f"+{qa_scores['Light Mode'][1]-qa_scores['Flat Dense'][1]:.2f} F1)"
@@ -259,7 +259,7 @@ def main() -> int:
     macro_th_r5 = sum(th_r5_ds) / 3.0
     assert_close(macro_th_r5, float(macros["SameLLMThinkMacroRFive"]), "Thinking-Enabled Same-LLM Macro R@5")
     print(
-        f"[3/6] Heavy Mode, Thinking-Enabled Flat-Agent & Global-tau Router Re-Scoring: "
+        f"[3/7] Heavy Mode, Thinking-Enabled Flat-Agent & Global-tau Router Re-Scoring: "
         f"Heavy Macro R@5={macro_heavy_r5:.2f}% ({macro_heavy_f1:.2f} F1, {macro_heavy_em:.2f}% EM); "
         f"Thinking Flat-Agent (n=300) Macro R@5={macro_th_r5:.2f}%; "
         f"Global Router (esc={100.0*total_esc/total_paired:.1f}%) Macro R@5={macro_rout40_r5:.2f}%"
@@ -296,7 +296,7 @@ def main() -> int:
     assert_close(re_mh_heavy["all_docs_10"], float(macros["MHHeavyADten"]), "MultiHop-RAG n=300 Heavy AllDocs@10 (raw re-score)")
     assert_close(re_mh_heavy["map_10"], float(macros["MHHeavyMAP"]), "MultiHop-RAG n=300 Heavy MAP@10 (raw re-score)")
     print(
-        f"[4/6] MultiHop-RAG Raw-Tuple Re-Scoring & Prop. 1 (N=2,255 Light + n=300 Heavy): "
+        f"[4/7] MultiHop-RAG Raw-Tuple Re-Scoring & Prop. 1 (N=2,255 Light + n=300 Heavy): "
         f"Light Hits@4={re_mh_light['hits_4']:.2f}%, StrictFact@4={re_mh_light['strict_fact_4']:.2f}%, "
         f"AllDocs@10={re_mh_light['all_docs_10']:.2f}% (vs Hybrid+Rerank+Div {v_hrd['hits_4']:.2f}%/{v_hrd['all_docs_10']:.2f}% AD@10; "
         f"Prop.1 Tree AD@10: {v_flat['all_docs_10']:.2f}%->{v_tree35['all_docs_10']:.2f}%->{v_tree50['all_docs_10']:.2f}%; "
@@ -312,7 +312,7 @@ def main() -> int:
     pg_row = pg_100k["pgvector_vs_sqlite_scale"]["100000"]
     assert_close(pg_row["pg_hnsw_nearest_p50_ms"], 209.85, "100K pgvector HNSW p50 ms", tol=0.2)
     print(
-        f"[5/6] Cold-Start GCP (~this) & 100K pgvector Audits: "
+        f"[5/7] Cold-Start GCP (~this) & 100K pgvector Audits: "
         f"Syntax Repair={gcp_rep['with_gcp_repair_notes_ok']}/{gcp_rep['paired_repair_trials']} ({gcp_rep['with_gcp_repair_notes_pct']:.2f}% vs {gcp_rep['without_repair_notes_pct']:.2f}% untyped); "
         f"Strict Pre-DB R@5={gcp_rag['macro_summary']['without_gcp']['recall_5']:.2f}%->{gcp_rag['macro_summary']['with_gcp']['recall_5']:.2f}%; "
         f"100K pgvector p50={pg_row['pg_hnsw_nearest_p50_ms']:.2f}ms (vs SQLite {pg_row['sqlite_scan_nearest_p50_ms']:.2f}ms)"
@@ -344,11 +344,54 @@ def main() -> int:
                     mention_count += 1
     assert len(subj_catalog) >= 400 and mention_count >= 1000
     print(
-        f"[6/6] Live Zero-LLM 12-Class Subject Extractor Smoke Test (200 raw passages, 0 LLM calls): "
+        f"[6/7] Live Zero-LLM 12-Class Subject Extractor Smoke Test (200 raw passages, 0 LLM calls): "
         f"extracted {len(subj_catalog)} canonical Subjects & {mention_count} sentence-scoped SubjectMentions"
     )
+
+    # 7. From-Scratch Re-Scoring of v1.4.0 Primary Qwen/Qwen3-Embedding-8B @ 1024d Suite
+    q3_fl = json.loads((RESULTS_DIR / "live_qwen3_flat_3000.json").read_text(encoding="utf-8"))
+    q3_li = json.loads((RESULTS_DIR / "live_qwen3_light_3000.json").read_text(encoding="utf-8"))
+    q3_qa_fl = json.loads((RESULTS_DIR / "live_qwen3_reader_qa_flat_3000.json").read_text(encoding="utf-8"))
+    q3_qa_li = json.loads((RESULTS_DIR / "live_qwen3_reader_qa_light_3000.json").read_text(encoding="utf-8"))
+    q3_hv = json.loads((RESULTS_DIR / "live_qwen3_heavy_1000.json").read_text(encoding="utf-8"))
+    q3_wb = json.loads((RESULTS_DIR / "live_qwen3_musique_world_b_1000.json").read_text(encoding="utf-8"))
+
+    q3_fl_r5, q3_li_r5, q3_held_r5, q3_hv_r5, q3_hv_f1 = {}, {}, {}, {}, {}
+    q3_qa_fl_f1, q3_qa_li_f1 = {}, {}
+    for ds in ("musique", "2wiki", "hotpot"):
+        fl_vals = [100.0 * recall_at_k([int(x) for x in r["pred"]], gold_maps[ds][int(r["idx"])], 5) for r in q3_fl["per_query"][ds]]
+        li_vals = [100.0 * recall_at_k([int(x) for x in r["pred"]], gold_maps[ds][int(r["idx"])], 5) for r in q3_li["per_query"][ds]]
+        held_vals = [100.0 * recall_at_k([int(x) for x in r["pred"]], gold_maps[ds][int(r["idx"])], 5) for r in q3_li["per_query"][ds] if int(r["idx"]) >= 50]
+        q3_fl_r5[ds] = sum(fl_vals) / len(fl_vals)
+        q3_li_r5[ds] = sum(li_vals) / len(li_vals)
+        q3_held_r5[ds] = sum(held_vals) / len(held_vals)
+        q3_qa_fl_f1[ds] = sum(100.0 * best_em_f1(str(r["ans"]), bench_qs[ds][int(r["idx"])])[1] for r in q3_qa_fl["per_query"][ds]) / 1000.0
+        q3_qa_li_f1[ds] = sum(100.0 * best_em_f1(str(r["ans"]), bench_qs[ds][int(r["idx"])])[1] for r in q3_qa_li["per_query"][ds]) / 1000.0
+        hv_rows = q3_hv["per_query"][ds]
+        q3_hv_r5[ds] = sum(100.0 * recall_at_k([int(x) for x in r["pred"]], gold_maps[ds][int(r["idx"])], 5) for r in hv_rows) / len(hv_rows)
+        q3_hv_f1[ds] = sum(100.0 * best_em_f1(str(r["pred_ans"]), bench_qs[ds][int(r["idx"])])[1] for r in hv_rows) / len(hv_rows)
+
+    wb_r5 = sum(100.0 * recall_at_k([int(x) for x in r["pred"]], gold_maps["musique"][int(r["idx"])], 5) for r in q3_wb["per_query_light"]) / 1000.0
+    wb_f1 = sum(100.0 * best_em_f1(str(r["ans"]), bench_qs["musique"][int(r["idx"])])[1] for r in q3_wb["per_query_qa"]) / 1000.0
+
+    assert_close(sum(q3_fl_r5.values()) / 3.0, float(macros["QFlatMacroRFive"]), "Qwen3 Flat Dense Macro R@5")
+    assert_close(sum(q3_li_r5.values()) / 3.0, float(macros["QLightMacroRFive"]), "Qwen3 Light Mode Macro R@5")
+    assert_close(sum(q3_held_r5.values()) / 3.0, float(macros["QHeldLightMacroRFive"]), "Qwen3 Light Held-Out Macro R@5")
+    assert_close(sum(q3_qa_fl_f1.values()) / 3.0, float(macros["QFlatMacroFOne"]), "Qwen3 Flat Reader QA Macro F1")
+    assert_close(sum(q3_qa_li_f1.values()) / 3.0, float(macros["QLightMacroFOne"]), "Qwen3 Light Reader QA Macro F1")
+    assert_close(wb_r5, float(macros["QWorldBMuRFive"]), "Qwen3 MuSiQue World B R@5")
+    assert_close(wb_f1, float(macros["QWorldBMuFOne"]), "Qwen3 MuSiQue World B F1")
+    assert_close(sum(q3_hv_r5.values()) / 3.0, float(macros["QHeavyMacroRFive"]), "Qwen3 Heavy Mode Macro R@5")
+    assert_close(sum(q3_hv_f1.values()) / 3.0, float(macros["QHeavyMacroFOne"]), "Qwen3 Heavy Mode Macro F1", tol=0.08)
+    print(
+        f"[7/7] Primary v1.4.0 Qwen3-Embedding-8B @ 1024d Raw Re-Scoring (10,000+ evals): "
+        f"Flat={sum(q3_fl_r5.values())/3:.2f}% ({sum(q3_qa_fl_f1.values())/3:.2f} F1) -> "
+        f"Light={sum(q3_li_r5.values())/3:.2f}% ({sum(q3_qa_li_f1.values())/3:.2f} F1; Held-Out={sum(q3_held_r5.values())/3:.2f}%) -> "
+        f"Heavy={sum(q3_hv_r5.values())/3:.2f}% ({sum(q3_hv_f1.values())/3:.2f} F1); "
+        f"MuSiQue World B={wb_r5:.2f}% ({wb_f1:.2f} F1)"
+    )
     print("=" * 80)
-    print(f"ALL 6/6 RAW-TRAJECTORY & ZERO-LLM EXTRACTION REPRODUCTION GATES PASSED ({time.time() - t0:.2f}s).")
+    print(f"ALL 7/7 RAW-TRAJECTORY & ZERO-LLM EXTRACTION REPRODUCTION GATES PASSED ({time.time() - t0:.2f}s).")
     return 0
 
 

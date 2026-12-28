@@ -5,7 +5,7 @@
 \subsection{Runtime Configuration, Storage Backends, and Evaluation Protocols}
 All four benchmark worlds (\textbf{793,490} tuples across MuSiQue, 2WikiMultiHopQA, HotpotQA, and MultiHop-RAG) run inside Entitir's \texttt{OntologyWorld} over the 12-definition schema. The storage layer supports both SQLite (FTS5, B-tree FK indexes, and batched 400-ID \texttt{IN (...)} hydration on our 8-vCPU Xeon Platinum 8369B server) and PostgreSQL (\texttt{pgvector} \texttt{<=>} HNSW vector pushdown; our synthetic 100K-chunk scale benchmark in Table~7 Panel~C isolates HNSW \texttt{nearest} scaling without a GIN \texttt{to\_tsvector} index, leaving end-to-end GIN-indexed multi-hop \texttt{SubjectMention} join scaling at million-chunk scale to future work).
 
-Dense embeddings run via local loopback HTTP (\texttt{BAAI/bge-base-en-v1.5}, 109M, 768d, \textbf{\BgePassPerSec~passages/s} unbatched CPU HTTP), and \texttt{VirtualSet.rerank} uses \texttt{BAAI/bge-reranker-v2-m3} (568M, ONNX int8). Heavy Mode ($B \le 5$ rounds, \texttt{thinking: enabled}), the Controlled Same-LLM Flat-Agent baselines (evaluated under both \texttt{thinking: disabled} and \texttt{thinking: enabled}), and Controlled Single-Turn Fixed-Top-5 Reader QA (\texttt{thinking: disabled}) all use \texttt{deepseek-v4.1-flash-1017} (a hosted OpenAI-compatible reasoning LLM with 128K context window and explicit \texttt{thinking} toggle, decoded at temperature $0.0$):
+Dense embeddings run via a pluggable OpenAI-compatible \texttt{/v1/embeddings} client configured with \texttt{Qwen/Qwen3-Embedding-8B} (1024d Matryoshka, query-instruction prefix, 4,096-entry query-embedding LRU cache) for our primary SOTA runs, and local loopback HTTP \texttt{BAAI/bge-base-en-v1.5} (109M, 768d, \textbf{\BgePassPerSec~passages/s} unbatched CPU HTTP) for self-contained CPU portability and controlled diagnostic ablations. \texttt{VirtualSet.rerank} uses \texttt{BAAI/bge-reranker-v2-m3} (568M, ONNX int8). Primary Heavy Mode and Reader QA runs use \texttt{deepseek-v4.1-flash-1214} at temperature $0.0$; archived matched-backbone CPU controls (Table~\ref{tab:cpu-portability}) use \texttt{deepseek-v4.1-flash-1017} across non-thinking and thinking-enabled ontology-free Flat-Agent baselines:
 \begin{itemize}
   \item \textbf{MuSiQue, 2WikiMultiHopQA, and HotpotQA ($N = 3{,}000$ Light; $2{,}850$ held-out; $1{,}000$ Heavy):} Uses the official \texttt{OSU-NLP-Group/HippoRAG} \texttt{get\_gold\_docs} mapping, \texttt{Recall@2/5/10}, \texttt{AllGold@5}, and normalized SQuAD/HippoRAG EM/F1 with two-sided 10,000-resample paired bootstrap $p$-values. Scalar weights and pool caps in \mainlstref\ were finalized during development using the leading $50$ queries per Wikipedia dataset ($150$ total) together with multi-chunk news pool diagnostics, leaving $2{,}850$ disjoint Wikipedia queries held out.
   \item \textbf{MultiHop-RAG ($N = 2{,}255$ full set + $n = 300$ slice):} Evaluates both chunk-overlap \texttt{Hits@4/10} and 100\% verbatim substring containment (\texttt{StrictFact@4/10}) within the gold article title, plus \texttt{AllDocs@10}, \texttt{AllFacts@10}, \texttt{MAP@10}, and \texttt{AvgUniqDocs@4}.
@@ -66,7 +66,30 @@ Observation~2 ($n{=}300$ paired): \textbf{\texttt{Provenance}} ($\rho{=}1$) & \t
 
 \begin{table*}[t]
 \centering
-\caption{Reasoning-subtype Recall@5 (\%) and Light Mode single-turn Reader F1 across 2WikiMultiHopQA ($N=1{,}000$) and HotpotQA ($N=1{,}000$) executed purely inside Entitir \texttt{OntologyWorld}.}
+\caption{Compact 109M CPU-Only Portability (\texttt{bge-base-en-v1.5}, 768d) and Controlled Same-LLM Flat-Agent Ablation ($n{=}300$ paired: non-thinking vs.\ thinking-enabled ontology-free \texttt{Hybrid+Rerank} against paired Heavy Mode).}
+\label{tab:cpu-portability}
+\scriptsize
+\setlength{\tabcolsep}{3.5pt}
+\renewcommand{\arraystretch}{0.90}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}Xcccccc@{}}
+\toprule
+109M CPU Diagnostic / Controlled Ablation Mode & Idx / Qry LLM & MuSiQue R@5 & 2Wiki R@5 & HotpotQA R@5 & \textbf{Macro R@5} & \textbf{QA F1 (EM)} \\
+\midrule
+\texttt{Flat Dense + 568M Rerank} (109M CPU, $N{=}3{,}000$) & 0 / 0 & \FlatRrMuRFive & \FlatRrTwRFive & \FlatRrHpRFive & \FlatRrMacroRFive & -- \\
+\texttt{Light Mode w/o rerank} (109M CPU only, $N{=}3{,}000$) & 0 / 0 & \LnrMuRFive & \LnrTwRFive & \LnrHpRFive & \LnrMacroRFive & \LnrMacroFOne\ (\LnrMacroEM) \\
+\textbf{Light Mode} (109M CPU portability, $N{=}3{,}000$; \HeldLightMacroRFive\% held-out) & \textbf{0 / 0} & \LightMuRFive & \LightTwRFive & \LightHpRFive & \textbf{\LightMacroRFive} & \textbf{\LightMacroFOne\ (\LightMacroEM)} \\
+\textbf{Heavy Mode} (109M CPU portability, $N{=}1{,}000$) & \textbf{0} / $\le 5$r & \HeavyMuRFive & \HeavyTwRFive & \HeavyHpRFive & \textbf{\HeavyMacroRFive} & \textbf{\HeavyMacroFOne\ (\HeavyMacroEM)} \\
+\midrule
+\texttt{Same-LLM Iter.\ Hybrid+Rerank} (No Think, No Onto., $n{=}300$) & 0 / $\le 5$r & \SameLLMFlatMuRFive & \SameLLMFlatTwRFive & \SameLLMFlatHpRFive & \SameLLMFlatMacroRFive & \SameLLMFlatMacroFOne\ (\SameLLMFlatMacroEM) \\
+\texttt{Same-LLM Iter.\ Hybrid+Rerank} (Thinking, No Onto., $n{=}300$) & 0 / $\le 5$r & \SameLLMThinkMuRFive & \SameLLMThinkTwRFive & \SameLLMThinkHpRFive & \SameLLMThinkMacroRFive & \SameLLMThinkMacroFOne\ (\SameLLMThinkMacroEM) \\
+\textbf{Heavy Mode} (paired $n{=}300$; \HeavyPairedThreeHMacroAGFive\% vs.\ \SameLLMThinkMacroAGFive\% AG@5, $p{=}\PvalHeavyVsSameLLMThinkRFive$) & \textbf{0} / $\le 5$r & \textbf{\HeavyPairedThreeHMuRFive} & \textbf{\HeavyPairedThreeHTwRFive} & \textbf{\HeavyPairedThreeHHpRFive} & \textbf{\HeavyPairedThreeHMacroRFive} & \textbf{\HeavyPairedThreeHMacroFOne\ (\HeavyPairedThreeHMacroEM)} \\
+\bottomrule
+\end{tabularx}
+\end{table*}
+
+\begin{table*}[t]
+\centering
+\caption{Reasoning-subtype Recall@5 (\%) and Light Mode single-turn Reader F1 across 2WikiMultiHopQA ($N=1{,}000$) and HotpotQA ($N=1{,}000$) on \texttt{Qwen3-Embedding-8B} @ 1024d.}
 \label{tab:subtype-breakdown}
 \scriptsize
 \setlength{\tabcolsep}{4.0pt}
@@ -76,10 +99,9 @@ Observation~2 ($n{=}300$ paired): \textbf{\texttt{Provenance}} ($\rho{=}1$) & \t
 \cmidrule(lr){2-5}\cmidrule(lr){6-7}
 Retrieval Pipeline & Bridge-Comp. & Compositional & Inference & Comparison & Bridge & Comparison \\
 \midrule
-\texttt{Entitir Flat Dense} (109M, R@5) & \SubTwBCFlat & \SubTwCompFlat & \SubTwInfFlat & \SubTwCmpFlat & \SubTwHpBrFlat & \SubTwHpCmpFlat \\
-\texttt{Ontology-RAG Light Mode w/o rerank} (109M, R@5) & \SubTwBCLnr & \SubTwCompLnr & \SubTwInfLnr & \SubTwCmpLnr & \SubTwHpBrLnr & \SubTwHpCmpLnr \\
-\textbf{Ontology-RAG Light Mode} (Shared \texttt{VirtualSet}, R@5) & \textbf{\SubTwBCLight} & \textbf{\SubTwCompLight} & \textbf{\SubTwInfLight} & \textbf{\SubTwCmpLight} & \textbf{\SubTwHpBrLight} & \textbf{\SubTwHpCmpLight} \\
-\textbf{Ontology-RAG Light Mode} (Single-Turn Reader F1) & \textbf{\SubTwBCLightF} & \textbf{\SubTwCompLightF} & \textbf{\SubTwInfLightF} & \textbf{\SubTwCmpLightF} & \textbf{\SubTwHpBrLightF} & \textbf{\SubTwHpCmpLightF} \\
+\texttt{Flat Dense} (\texttt{Qwen3-8B} @ 1024d, R@5) & \QSubTwBCFlat & \QSubTwCompFlat & \QSubTwInfFlat & \QSubTwCmpFlat & \QSubTwHpBrFlat & \QSubTwHpCmpFlat \\
+\textbf{Ontology-RAG Light Mode} (Shared \texttt{VirtualSet}, R@5) & \textbf{\QSubTwBCLight} & \textbf{\QSubTwCompLight} & \textbf{\QSubTwInfLight} & \textbf{\QSubTwCmpLight} & \textbf{\QSubTwHpBrLight} & \textbf{\QSubTwHpCmpLight} \\
+\textbf{Ontology-RAG Light Mode} (Single-Turn Reader F1) & \textbf{\QSubTwBCLightF} & \textbf{\QSubTwCompLightF} & \textbf{\QSubTwInfLightF} & \textbf{\QSubTwCmpLightF} & \textbf{\QSubTwHpBrLightF} & \textbf{\QSubTwHpCmpLightF} \\
 \bottomrule
 \end{tabularx}
 \end{table*}
@@ -88,7 +110,7 @@ Retrieval Pipeline & Bridge-Comp. & Compositional & Inference & Comparison & Bri
 
 \begin{table}[t]
 \centering
-\caption{Confidence Router Pareto frontier ($N{=}1{,}000$: 334 MuSiQue + 333 2Wiki + 333 HotpotQA) under a \textbf{single global threshold $\tau$} (\texttt{auto} vs.\ \texttt{dual} RRF, \mainrrfref).}
+\caption{Confidence Router Pareto frontier ($N{=}1{,}000$: 334 MuSiQue + 333 2Wiki + 333 HotpotQA, \texttt{Qwen3-8B} @ 1024d) under a \textbf{single global threshold $\tau$} (\texttt{auto} vs.\ \texttt{dual} RRF, \mainrrfref).}
 \label{tab:router-grid}
 \scriptsize
 \setlength{\tabcolsep}{2.8pt}
@@ -97,15 +119,15 @@ Retrieval Pipeline & Bridge-Comp. & Compositional & Inference & Comparison & Bri
 \toprule
 Budget & Global $\tau$ & \texttt{auto} R@5 & \texttt{dual} RRF & Routed F1 & Routed EM & Avg Tok/q \\
 \midrule
-0\% (Light) & $0.00$ & \RoutZeroRFive & \RoutZeroDual & \RoutZeroFOne & \RoutZeroEM & \RoutZeroTok \\
-20\% & \RoutTauTwenty & \RoutTwentyRFive & \RoutTwentyDual & \RoutTwentyFOne & \RoutTwentyEM & \RoutTwentyTok \\
-40\% & \textbf{\RoutTauForty} & \textbf{\RoutFortyMacroRFive} & \textbf{\RoutFortyDualMacroRFive} & \textbf{\RoutFortyMacroFOne} & \textbf{\RoutFortyMacroEM} & \RoutFortyMacroTok \\
-60\% & \RoutTauSixty & \RoutSixtyRFive & \RoutSixtyDual & \RoutSixtyFOne & \RoutSixtyEM & \RoutSixtyTok \\
-100\% (Heavy) & $1.01$ & \RoutHundRFive & \RoutHundDual & \RoutHundFOne & \RoutHundEM & \RoutHundTok \\
+0\% (Light) & $0.00$ & \QRoutZeroRFive & \QRoutZeroDual & \QRoutZeroFOne & \QRoutZeroEM & \QRoutZeroTok \\
+20\% & \QRoutTauTwenty & \QRoutTwentyRFive & \QRoutTwentyDual & \QRoutTwentyFOne & \QRoutTwentyEM & \QRoutTwentyTok \\
+40\% & \textbf{\QRoutTauForty} & \textbf{\QRoutFortyMacroRFive} & \textbf{\QRoutFortyDualMacroRFive} & \textbf{\QRoutFortyMacroFOne} & \textbf{\QRoutFortyMacroEM} & \QRoutFortyMacroTok \\
+60\% & \QRoutTauSixty & \QRoutSixtyRFive & \QRoutSixtyDual & \QRoutSixtyFOne & \QRoutSixtyEM & \QRoutSixtyTok \\
+100\% (Heavy) & $1.01$ & \QRoutHundRFive & \QRoutHundDual & \QRoutHundFOne & \QRoutHundEM & \QRoutHundTok \\
 \bottomrule
 \end{tabular}%
 }
-\vspace{2pt}\par\noindent\parbox{\columnwidth}{\raggedright\footnotesize Forced 40\% per-dataset quantiles score \RoutQuantFortyRFive\% R@5 vs.\ \textbf{\RoutFortyMacroRFive\%} under global $\tau{=}\RoutTauForty$. All macro columns average the three dataset scores equally.}
+\vspace{2pt}\par\noindent\parbox{\columnwidth}{\raggedright\footnotesize Forced 40\% per-dataset quantiles score \QRoutQuantFortyRFive\% R@5 vs.\ \textbf{\QRoutFortyMacroRFive\%} under global $\tau{=}\QRoutTauForty$. All macro columns average the three dataset scores equally.}
 \end{table}
 
 \begin{lstlisting}[float=t,caption={Representative Heavy Mode \texttt{VirtualSet} trajectory (2-hop Subject bridge traversal).},label={lst:trace-subject}]

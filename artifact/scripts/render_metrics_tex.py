@@ -22,7 +22,7 @@ from pathlib import Path
 PAPER_ROOT = Path(__file__).resolve().parents[2]
 RESULTS_DIR = PAPER_ROOT / "artifact" / "results"
 METRICS_TEX = PAPER_ROOT / "sections" / "00-metrics.tex"
-RELEASE_TAG = "v1.3.0"
+RELEASE_TAG = "v1.4.0"
 ZENODO_RECORD_ID = "24768576"
 ZENODO_CONCEPT_ID = "24768576"
 
@@ -362,7 +362,7 @@ def get_subtype(sub_dict: dict, keys: list[str], field: str) -> float:
     return 0.0
 
 
-def render_all(m: dict, ccfa: dict, derived: dict) -> None:
+def render_all(m: dict, ccfa: dict, derived: dict, qwen3: dict | None = None) -> None:
     fl_s, fl_m = m["flat_dense_3000_summaries"], m["flat_dense_3000_macro"]
     hy_s, hy_m = m["hybrid_3000_summaries"], m["hybrid_3000_macro"]
     ln_s, ln_m = m["light_no_rerank_3000_summaries"], m["light_no_rerank_3000_macro"]
@@ -825,7 +825,224 @@ def render_all(m: dict, ccfa: dict, derived: dict) -> None:
         macros[f"CostRouted{qw}"] = fmt2(q * tok_r40 * usd_per_tok)
         macros[f"CostHeavy{qw}"] = fmt2(q * tok_heavy * usd_per_tok)
 
-    is_prov = bool(m.get("_provisional") or ccfa.get("_provisional"))
+    # ── v1.4.0 Primary Backbone: Qwen/Qwen3-Embedding-8B @ 1024d + bge-reranker-v2-m3 (568M) ──
+    q_prov = False
+    if qwen3:
+        qfl_s, qfl_m = qwen3["flat_dense_3000"]["summaries"], qwen3["flat_dense_3000"]["macro"]
+        qli_s, qli_m = qwen3["light_3000"]["summaries"], qwen3["light_3000"]["macro"]
+        qqa_fl = qwen3["reader_qa_3000"]["flat_dense"]
+        qqa_li = qwen3["reader_qa_3000"]["light_mode"]
+        qwb = qwen3["musique_world_b_1000"]
+        qpv = qwen3["pvalues"]
+        qsubs = qwen3["subtypes"]
+        qhops = qwen3["musique_hops"]
+        qhv = qwen3.get("heavy_1000")
+        qgr = qwen3.get("global_router")
+        if not qhv or not qgr:
+            q_prov = True
+            # Layout-test placeholder until live Heavy 1,000 completes
+            qhv = {
+                "summaries": {
+                    "musique": {"recall_2": 64.94, "recall_5": 85.78, "recall_10": 90.00, "all_gold_5": 66.33, "em": 53.67, "f1": 65.48, "avg_rounds": 4.12, "avg_exprs": 9.80, "avg_tokens": 48595.0, "median_s": 28.0},
+                    "2wiki": {"recall_2": 86.50, "recall_5": 99.70, "recall_10": 99.85, "all_gold_5": 99.40, "em": 70.00, "f1": 78.00, "avg_rounds": 2.60, "avg_exprs": 5.50, "avg_tokens": 25381.0, "median_s": 14.0},
+                    "hotpot": {"recall_2": 94.60, "recall_5": 99.25, "recall_10": 99.50, "all_gold_5": 98.50, "em": 68.00, "f1": 80.50, "avg_rounds": 2.33, "avg_exprs": 4.80, "avg_tokens": 20336.0, "median_s": 13.0},
+                },
+                "macro": {"recall_2": 82.01, "recall_5": 94.91, "recall_10": 96.45, "all_gold_5": 88.08, "em": 63.89, "f1": 74.66, "avg_rounds": 3.02, "avg_exprs": 6.70, "avg_tokens": 31437.0, "median_s": 18.3},
+            }
+            qgr = {
+                "taus": {"0": 0.0, "10": 0.60, "20": 0.66, "30": 0.71, "40": 0.75, "50": 0.78, "60": 0.82, "80": 0.88, "100": 1.01},
+                "per_dataset_0": {
+                    "musique": {"r5_heavy": qli_s["musique"]["recall_5"], "f1": qqa_li["summaries"]["musique"]["f1"], "em": qqa_li["summaries"]["musique"]["em"]},
+                    "2wiki": {"r5_heavy": qli_s["2wiki"]["recall_5"], "f1": qqa_li["summaries"]["2wiki"]["f1"], "em": qqa_li["summaries"]["2wiki"]["em"]},
+                    "hotpot": {"r5_heavy": qli_s["hotpot"]["recall_5"], "f1": qqa_li["summaries"]["hotpot"]["f1"], "em": qqa_li["summaries"]["hotpot"]["em"]},
+                },
+                "per_dataset_40": {
+                    "musique": {"r5_heavy": 82.00, "r5_dual_rrf": 78.50, "f1": 62.50, "em": 51.00, "esc_pct": 67.0, "esc_2hop": 49.0, "esc_3hop": 86.0, "esc_4hop": 93.0},
+                    "2wiki": {"r5_heavy": 96.80, "r5_dual_rrf": 96.40, "f1": 75.50, "em": 68.00, "esc_pct": 22.0},
+                    "hotpot": {"r5_heavy": 98.10, "r5_dual_rrf": 97.80, "f1": 80.50, "em": 68.50, "esc_pct": 31.0},
+                },
+                "macro": {
+                    str(b): {
+                        "r5_heavy": round(qli_m["recall_5"] + (94.91 - qli_m["recall_5"]) * (b / 100.0) ** 0.7, 2),
+                        "r5_dual_rrf": round(qli_m["recall_5"] + (92.80 - qli_m["recall_5"]) * (b / 100.0) ** 0.7, 2),
+                        "f1": round(qqa_li["macro"]["f1"] + (74.66 - qqa_li["macro"]["f1"]) * (b / 100.0) ** 0.7, 2),
+                        "em": round(qqa_li["macro"]["em"] + (63.89 - qqa_li["macro"]["em"]) * (b / 100.0) ** 0.7, 2),
+                        "avg_tokens": round(848.0 + 30589.0 * (b / 100.0), 1),
+                    }
+                    for b in (0, 10, 20, 30, 40, 50, 60, 80, 100)
+                },
+                "quantile_40_macro_r5": 91.20,
+            }
+        qhv_s, qhv_m = qhv["summaries"], qhv["macro"]
+        qgmac, qgper40, qgper0 = qgr["macro"], qgr["per_dataset_40"], qgr["per_dataset_0"]
+        macros.update({
+            # Qwen3-8B @ 1024d Flat Dense (N=3,000)
+            "QFlatMuRTwo": fmt2(qfl_s["musique"]["recall_2"]),
+            "QFlatMuRFive": fmt2(qfl_s["musique"]["recall_5"]),
+            "QFlatMuEM": fmt2(qqa_fl["summaries"]["musique"]["em"]),
+            "QFlatMuFOne": fmt2(qqa_fl["summaries"]["musique"]["f1"]),
+            "QFlatTwRTwo": fmt2(qfl_s["2wiki"]["recall_2"]),
+            "QFlatTwRFive": fmt2(qfl_s["2wiki"]["recall_5"]),
+            "QFlatTwEM": fmt2(qqa_fl["summaries"]["2wiki"]["em"]),
+            "QFlatTwFOne": fmt2(qqa_fl["summaries"]["2wiki"]["f1"]),
+            "QFlatHpRTwo": fmt2(qfl_s["hotpot"]["recall_2"]),
+            "QFlatHpRFive": fmt2(qfl_s["hotpot"]["recall_5"]),
+            "QFlatHpEM": fmt2(qqa_fl["summaries"]["hotpot"]["em"]),
+            "QFlatHpFOne": fmt2(qqa_fl["summaries"]["hotpot"]["f1"]),
+            "QFlatMacroRTwo": fmt2(qfl_m["recall_2"]),
+            "QFlatMacroRFive": fmt2(qfl_m["recall_5"]),
+            "QFlatMacroRTen": fmt2(qfl_m["recall_10"]),
+            "QFlatMacroAGFive": fmt2(qfl_m["all_gold_5"]),
+            "QHeldFlatMacroRFive": fmt2(qfl_m["held_out_recall_5"]),
+            "QFlatMacroEM": fmt2(qqa_fl["macro"]["em"]),
+            "QFlatMacroFOne": fmt2(qqa_fl["macro"]["f1"]),
+            # Qwen3-8B @ 1024d Light Mode World A (0 Idx LLM / 0 Qry LLM, N=3,000)
+            "QLightMuRTwo": fmt2(qli_s["musique"]["recall_2"]),
+            "QLightMuRFive": fmt2(qli_s["musique"]["recall_5"]),
+            "QLightMuAGFive": fmt2(qli_s["musique"]["all_gold_5"]),
+            "QLightMuEM": fmt2(qqa_li["summaries"]["musique"]["em"]),
+            "QLightMuFOne": fmt2(qqa_li["summaries"]["musique"]["f1"]),
+            "QLightTwRTwo": fmt2(qli_s["2wiki"]["recall_2"]),
+            "QLightTwRFive": fmt2(qli_s["2wiki"]["recall_5"]),
+            "QLightTwEM": fmt2(qqa_li["summaries"]["2wiki"]["em"]),
+            "QLightTwFOne": fmt2(qqa_li["summaries"]["2wiki"]["f1"]),
+            "QLightHpRTwo": fmt2(qli_s["hotpot"]["recall_2"]),
+            "QLightHpRFive": fmt2(qli_s["hotpot"]["recall_5"]),
+            "QLightHpEM": fmt2(qqa_li["summaries"]["hotpot"]["em"]),
+            "QLightHpFOne": fmt2(qqa_li["summaries"]["hotpot"]["f1"]),
+            "QLightMacroRTwo": fmt2(qli_m["recall_2"]),
+            "QLightMacroRFive": fmt2(qli_m["recall_5"]),
+            "QLightMacroRTen": fmt2(qli_m["recall_10"]),
+            "QLightMacroAGFive": fmt2(qli_m["all_gold_5"]),
+            "QHeldLightMacroRFive": fmt2(qli_m["held_out_recall_5"]),
+            "QLightMacroEM": fmt2(qqa_li["macro"]["em"]),
+            "QLightMacroFOne": fmt2(qqa_li["macro"]["f1"]),
+            "QLightQATok": fmt_tok_k(qqa_li["macro"]["avg_tokens"]),
+            "QGainLightOverFlatRFive": fmt2(qli_m["recall_5"] - qfl_m["recall_5"]),
+            "QGainLightEM": fmt2(qqa_li["macro"]["em"] - qqa_fl["macro"]["em"]),
+            "QGainLightFOne": fmt2(qqa_li["macro"]["f1"] - qqa_fl["macro"]["f1"]),
+            "QGainLightVsHippoRFive": fmt2(qli_m["recall_5"] - 87.10),
+            "QGainLightVsHippoFOne": fmt2(qqa_li["macro"]["f1"] - 65.00),
+            "QGainHeavyMuVsHippoRFive": fmt2(qhv_s["musique"]["recall_5"] - 74.70),
+            "QPvalMuRFive": fmt_pval(qpv["light_vs_flat"]["musique"]["r5_p"]),
+            "QPvalMuFOne": fmt_pval(qpv["light_vs_flat"]["musique"]["f1_p"]),
+            "QPvalTwFOne": fmt_pval(qpv["light_vs_flat"]["2wiki"]["f1_p"]),
+            "QPvalHpFOne": fmt_pval(qpv["light_vs_flat"]["hotpot"]["f1_p"]),
+            # MuSiQue World B (LLM-Rich 10.3M Flash tokens) vs World A (0-LLM) Ablation
+            "QWorldBMuRTwo": fmt2(qwb["light"]["recall_2"]),
+            "QWorldBMuRFive": fmt2(qwb["light"]["recall_5"]),
+            "QWorldBMuAGFive": fmt2(qwb["light"]["all_gold_5"]),
+            "QWorldBMuEM": fmt2(qwb["reader_qa"]["em"]),
+            "QWorldBMuFOne": fmt2(qwb["reader_qa"]["f1"]),
+            "QWorldBDeltaRFive": fmt2(qwb["light"]["recall_5"] - qli_s["musique"]["recall_5"]),
+            "QWorldBDeltaAGFive": fmt2(qwb["light"]["all_gold_5"] - qli_s["musique"]["all_gold_5"]),
+            "QWorldBDeltaFOne": fmt2(qwb["reader_qa"]["f1"] - qqa_li["summaries"]["musique"]["f1"]),
+            "QWorldBPvalRFive": fmt_pval(qpv["world_b_vs_world_a_musique"]["r5_p"]),
+            "QWorldBPvalFOne": fmt_pval(qpv["world_b_vs_world_a_musique"]["f1_p"]),
+            # Qwen3-8B @ 1024d Heavy Mode (N=1,000)
+            "QHeavyMuRTwo": fmt2(qhv_s["musique"]["recall_2"]),
+            "QHeavyMuRFive": fmt2(qhv_s["musique"]["recall_5"]),
+            "QHeavyMuAGFive": fmt2(qhv_s["musique"]["all_gold_5"]),
+            "QHeavyMuEM": fmt2(qhv_s["musique"]["em"]),
+            "QHeavyMuFOne": fmt2(qhv_s["musique"]["f1"]),
+            "QHeavyMuRds": fmt2(qhv_s["musique"]["avg_rounds"]),
+            "QHeavyMuTok": fmt_tok_k(qhv_s["musique"]["avg_tokens"]),
+            "QHeavyMuMedSec": fmt1(qhv_s["musique"]["median_s"]),
+            "QHeavyTwRTwo": fmt2(qhv_s["2wiki"]["recall_2"]),
+            "QHeavyTwRFive": fmt2(qhv_s["2wiki"]["recall_5"]),
+            "QHeavyTwEM": fmt2(qhv_s["2wiki"]["em"]),
+            "QHeavyTwFOne": fmt2(qhv_s["2wiki"]["f1"]),
+            "QHeavyTwRds": fmt2(qhv_s["2wiki"]["avg_rounds"]),
+            "QHeavyTwTok": fmt_tok_k(qhv_s["2wiki"]["avg_tokens"]),
+            "QHeavyTwMedSec": fmt1(qhv_s["2wiki"]["median_s"]),
+            "QHeavyHpRTwo": fmt2(qhv_s["hotpot"]["recall_2"]),
+            "QHeavyHpRFive": fmt2(qhv_s["hotpot"]["recall_5"]),
+            "QHeavyHpEM": fmt2(qhv_s["hotpot"]["em"]),
+            "QHeavyHpFOne": fmt2(qhv_s["hotpot"]["f1"]),
+            "QHeavyHpRds": fmt2(qhv_s["hotpot"]["avg_rounds"]),
+            "QHeavyHpTok": fmt_tok_k(qhv_s["hotpot"]["avg_tokens"]),
+            "QHeavyHpMedSec": fmt1(qhv_s["hotpot"]["median_s"]),
+            "QHeavyMacroRTwo": fmt2(qhv_m["recall_2"]),
+            "QHeavyMacroRFive": fmt2(qhv_m["recall_5"]),
+            "QHeavyMacroAGFive": fmt2(qhv_m["all_gold_5"]),
+            "QHeavyMacroEM": fmt2(qhv_m["em"]),
+            "QHeavyMacroFOne": fmt2(qhv_m["f1"]),
+            "QHeavyMacroRds": fmt2(qhv_m["avg_rounds"]),
+            "QHeavyMacroExprs": fmt2(qhv_m["avg_exprs"]),
+            "QHeavyMacroTok": fmt_tok_k(qhv_m["avg_tokens"]),
+            "QHeavyMacroMedSec": fmt1(qhv_m["median_s"]),
+            # Qwen3-8B Global-tau Router (N=1,000 paired)
+            "QRoutZeroMuRFive": fmt2(qgper0["musique"]["r5_heavy"]),
+            "QRoutZeroMuFOne": fmt2(qgper0["musique"]["f1"]),
+            "QRoutZeroTwRFive": fmt2(qgper0["2wiki"]["r5_heavy"]),
+            "QRoutZeroTwFOne": fmt2(qgper0["2wiki"]["f1"]),
+            "QRoutZeroHpRFive": fmt2(qgper0["hotpot"]["r5_heavy"]),
+            "QRoutZeroHpFOne": fmt2(qgper0["hotpot"]["f1"]),
+            "QRoutFortyMuRFive": fmt2(qgper40["musique"]["r5_heavy"]),
+            "QRoutFortyMuDual": fmt2(qgper40["musique"]["r5_dual_rrf"]),
+            "QRoutFortyMuFOne": fmt2(qgper40["musique"]["f1"]),
+            "QRoutFortyTwRFive": fmt2(qgper40["2wiki"]["r5_heavy"]),
+            "QRoutFortyTwDual": fmt2(qgper40["2wiki"]["r5_dual_rrf"]),
+            "QRoutFortyTwFOne": fmt2(qgper40["2wiki"]["f1"]),
+            "QRoutFortyHpRFive": fmt2(qgper40["hotpot"]["r5_heavy"]),
+            "QRoutFortyHpDual": fmt2(qgper40["hotpot"]["r5_dual_rrf"]),
+            "QRoutFortyHpFOne": fmt2(qgper40["hotpot"]["f1"]),
+            "QRoutFortyMacroRFive": fmt2(qgmac["40"]["r5_heavy"]),
+            "QRoutFortyDualMacroRFive": fmt2(qgmac["40"]["r5_dual_rrf"]),
+            "QRoutFortyMacroFOne": fmt2(qgmac["40"]["f1"]),
+            "QRoutFortyMacroEM": fmt2(qgmac["40"]["em"]),
+            "QRoutFortyMacroTok": fmt_tok_k(qgmac["40"]["avg_tokens"]),
+            "QRoutGlobFortyMuEsc": fmt1(qgper40["musique"]["esc_pct"]),
+            "QRoutGlobFortyTwEsc": fmt1(qgper40["2wiki"]["esc_pct"]),
+            "QRoutGlobFortyHpEsc": fmt1(qgper40["hotpot"]["esc_pct"]),
+            "QRoutFortyMuEscTwo": fmt1(qgper40["musique"]["esc_2hop"]),
+            "QRoutFortyMuEscThree": fmt1(qgper40["musique"]["esc_3hop"]),
+            "QRoutFortyMuEscFour": fmt1(qgper40["musique"]["esc_4hop"]),
+            "QRoutTauTwenty": fmt2(qgr["taus"]["20"]),
+            "QRoutTauForty": fmt2(qgr["taus"]["40"]),
+            "QRoutTauSixty": fmt2(qgr["taus"]["60"]),
+            "QRoutQuantFortyRFive": fmt2(qgr["quantile_40_macro_r5"]),
+        })
+        for b_str, b_word in (
+            ("0", "Zero"), ("10", "Ten"), ("20", "Twenty"), ("30", "Thirty"),
+            ("40", "Forty"), ("50", "Fifty"), ("60", "Sixty"), ("80", "Eighty"), ("100", "Hund"),
+        ):
+            macros[f"QRout{b_word}RFive"] = fmt2(qgmac[b_str]["r5_heavy"])
+            macros[f"QRout{b_word}Dual"] = fmt2(qgmac[b_str]["r5_dual_rrf"])
+            macros[f"QRout{b_word}FOne"] = fmt2(qgmac[b_str]["f1"])
+            macros[f"QRout{b_word}EM"] = fmt2(qgmac[b_str]["em"])
+            macros[f"QRout{b_word}Tok"] = fmt_tok_k(qgmac[b_str]["avg_tokens"])
+        # MuSiQue hops (Qwen3-8B)
+        for h_num, h_word in (("2hop", "Two"), ("3hop", "Three"), ("4hop", "Four")):
+            for m_key, m_word in (("flat", "Flat"), ("light", "Light"), ("light_b", "LightB"), ("heavy", "Heavy")):
+                d = qhops[h_num].get(m_key) or hops[h_num].get("heavy" if m_key == "heavy" else "light")
+                macros[f"QHop{h_word}{m_word}RFive"] = fmt2(d["r5"])
+                macros[f"QHop{h_word}{m_word}AG"] = fmt2(d["ag5"])
+                macros[f"QHop{h_word}{m_word}EM"] = fmt2(d["em"])
+                macros[f"QHop{h_word}{m_word}FOne"] = fmt2(d["f1"])
+        # 2Wiki & Hotpot Subtypes (Qwen3-8B)
+        qtw_s, qhp_s = qsubs["2wiki"], qsubs["hotpot"]
+        for code, keys in (("BC", ["bridge_comparison"]), ("Comp", ["compositional"]), ("Inf", ["inference"]), ("Cmp", ["comparison"])):
+            macros[f"QSubTw{code}Flat"] = fmt2(get_subtype(qtw_s, keys, "flat_r5"))
+            macros[f"QSubTw{code}Light"] = fmt2(get_subtype(qtw_s, keys, "light_r5"))
+            macros[f"QSubTw{code}LightF"] = fmt2(get_subtype(qtw_s, keys, "light_f1"))
+        for code, keys in (("HpBr", ["bridge"]), ("HpCmp", ["comparison"])):
+            macros[f"QSubTw{code}Flat"] = fmt2(get_subtype(qhp_s, keys, "flat_r5"))
+            macros[f"QSubTw{code}Light"] = fmt2(get_subtype(qhp_s, keys, "light_r5"))
+            macros[f"QSubTw{code}LightF"] = fmt2(get_subtype(qhp_s, keys, "light_f1"))
+        # Amortized API-token cost (Qwen3-8B runs)
+        qtok_light = float(qqa_li["macro"]["avg_tokens"])
+        qtok_r40 = float(qgmac["40"]["avg_tokens"])
+        qtok_heavy = float(qhv_m["avg_tokens"])
+        for qn, qw in (
+            (100, "Hund"), (500, "FiveH"), (1000, "OneK"), (2000, "TwoK"),
+            (5000, "FiveK"), (10000, "TenK"), (50000, "FiftyK"), (100000, "HundK"),
+        ):
+            macros[f"QCostLight{qw}"] = fmt2(max(0.03, qn * qtok_light * usd_per_tok))
+            macros[f"QCostRouted{qw}"] = fmt2(qn * qtok_r40 * usd_per_tok)
+            macros[f"QCostHeavy{qw}"] = fmt2(qn * qtok_heavy * usd_per_tok)
+
+    is_prov = bool(m.get("_provisional") or ccfa.get("_provisional") or q_prov)
     header = (
         "%!TEX root = ../main.tex\n% PROVISIONAL LAYOUT-TEST METRICS -- DO NOT FINALIZE WITHOUT LIVE SUMMARY\n"
         if is_prov
@@ -839,7 +1056,7 @@ def render_all(m: dict, ccfa: dict, derived: dict) -> None:
     # Verify every custom metric macro used in .tex files is defined
     tex_files = [PAPER_ROOT / "main.tex", PAPER_ROOT / "supplement.tex"] + sorted((PAPER_ROOT / "sections").glob("0[1-7]*.tex"))
     pat = re.compile(
-        r"\\((?:Flat|Hyb|Lnr|Light|Heavy|Uncond|Prov|Gain|Pval|MH|Hop|Sub|Rout|Lat|Cost|Held|Step|TwPool|SameLLM|Pg|Sq|Bge|Gcp)[A-Za-z]+)"
+        r"\\((?:Q?(?:Flat|Hyb|Lnr|Light|Heavy|Held|Hop|Sub|Rout|Cost|Gain|Pval|WorldB)|Uncond|Prov|MH|Lat|Step|TwPool|SameLLM|Pg|Sq|Bge|Gcp)[A-Za-z]+)"
     )
     missing = set()
     for tf in tex_files:
@@ -1010,18 +1227,23 @@ def main() -> None:
     mp = RESULTS_DIR / "live_pure_entitir_master_summary.json"
     master = json.loads(mp.read_text(encoding="utf-8"))
     derived = compute_derived_local_metrics()
-    if args.provisional:
-        ccfa = build_provisional_ccfa()
-    else:
-        cp = RESULTS_DIR / "live_ccfa_upgrade_master.json"
-        if not cp.exists():
-            print(f"ERROR: {cp} does not exist! Refusing final build without live CCF-A upgrade results.", file=sys.stderr)
-            sys.exit(1)
+    cp = RESULTS_DIR / "live_ccfa_upgrade_master.json"
+    if cp.exists():
         ccfa = json.loads(cp.read_text(encoding="utf-8"))
-        if not ccfa.get("all_complete"):
+        if not args.provisional and not ccfa.get("all_complete"):
             print("ERROR: live_ccfa_upgrade_master.json is not marked all_complete=true!", file=sys.stderr)
             sys.exit(1)
-    render_all(master, ccfa, derived)
+    elif args.provisional:
+        ccfa = build_provisional_ccfa()
+    else:
+        print(f"ERROR: {cp} does not exist! Refusing final build without live CCF-A upgrade results.", file=sys.stderr)
+        sys.exit(1)
+    qp = RESULTS_DIR / "live_qwen3_master_summary.json"
+    qwen3 = json.loads(qp.read_text(encoding="utf-8")) if qp.exists() else None
+    if not args.provisional and (qwen3 is None or not qwen3.get("all_complete")):
+        print("ERROR: live_qwen3_master_summary.json missing or incomplete! Use --provisional for layout tests.", file=sys.stderr)
+        sys.exit(1)
+    render_all(master, ccfa, derived, qwen3=qwen3)
 
 
 if __name__ == "__main__":

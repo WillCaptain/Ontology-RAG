@@ -6,33 +6,34 @@
 [![HF Dataset](https://img.shields.io/badge/%F0%9F%A4%97%20Dataset-will--zhang%2FOntology--RAG-ffd21e.svg)](https://huggingface.co/datasets/will-zhang/Ontology-RAG)
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24768576.svg)](https://doi.org/10.5281/zenodo.24768576)
 [![Paper PDF](https://img.shields.io/badge/Paper-PDF_(14p)-dc2626.svg)](main.pdf)
-[![Supplement PDF](https://img.shields.io/badge/Supplement-PDF_(3p)-0284c7.svg)](supplement.pdf)
-[![Artifact Verified](https://img.shields.io/badge/Artifact-67%2F67_SHA--256_Verified-059669.svg)](artifact/MANIFEST.json)
+[![Supplement PDF](https://img.shields.io/badge/Supplement-PDF_(4p)-0284c7.svg)](supplement.pdf)
+[![Artifact Verified](https://img.shields.io/badge/Artifact-74%2F74_SHA--256_Verified-059669.svg)](artifact/MANIFEST.json)
 [![License](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
 
-> **Paper:** [arXiv:2612.05414](https://arxiv.org/abs/2612.05414) · [Interactive HTML](https://arxiv.org/html/2612.05414) · [HF Paper Page](https://huggingface.co/papers/2612.05414) · [14-page IEEE TKDE PDF](main.pdf) · [3-page Supplement](supplement.pdf) · **Data:** [HF Dataset](https://huggingface.co/datasets/will-zhang/Ontology-RAG) · [Zenodo Concept DOI](https://doi.org/10.5281/zenodo.24768576)
+> **Paper:** [arXiv:2612.05414](https://arxiv.org/abs/2612.05414) · [Interactive HTML](https://arxiv.org/html/2612.05414) · [HF Paper Page](https://huggingface.co/papers/2612.05414) · [14-page IEEE TKDE PDF](main.pdf) · [4-page Supplement](supplement.pdf) · **Data:** [HF Dataset](https://huggingface.co/datasets/will-zhang/Ontology-RAG) · [Zenodo Concept DOI](https://doi.org/10.5281/zenodo.24768576)
 
-Official code, 12-definition executable schema, zero-LLM world snapshots (`793,490` tuples), live production trajectory logs (`N = 5,255` Light Mode + `N = 1,300` Heavy Mode + `9,600` Reader QA evaluations via `ones/ontology-rag` `ontology_rag_bench_retrieve`), standalone open-weights runner, and zero-dependency cryptographic reproduction suite (`./reproduce.sh`) for **Ontology-RAG** (`v1.3.0`).
+Official code, 12-definition executable schema, zero-LLM world snapshots (`793,490` tuples), live production trajectory logs (`Qwen/Qwen3-Embedding-8B @ 1024d` primary suite: `N = 3,000` Flat + `N = 3,000` Light Mode + `N = 6,000` Reader QA + `N = 1,000` MuSiQue World B ablation + `N = 1,000` production Heavy Mode, plus complete `109M` CPU portability & MultiHop-RAG `N = 2,255` diagnostic logs), standalone open-weights runner, and zero-dependency cryptographic reproduction suite (`./reproduce.sh`) for **Ontology-RAG** (`v1.4.0`).
 
-### At-a-Glance Multi-Hop RAG Leaderboard (`MuSiQue`, `2WikiMultiHopQA`, `HotpotQA` — `N = 3,000` Queries)
+### At-a-Glance Multi-Hop RAG Leaderboard (`MuSiQue`, `2WikiMultiHopQA`, `HotpotQA` — `v1.4.0` Clean SOTA Comparison)
 
-| System / Mode | Encoder / Reranker | Offline Indexing LLM | Query LLM Calls | MuSiQue R@5 | 2Wiki R@5 | HotpotQA R@5 | **3-Bench Macro R@5** | QA F1 (EM) |
+| System / Mode | Backbone | Offline Indexing LLM | Query LLM Calls | MuSiQue R@5 | 2Wiki R@5 | HotpotQA R@5 | **3-Bench Macro R@5** | QA F1 (EM) |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| **`Ontology-RAG Heavy Mode` (Ours, Alg. 1)** | **109M + 568M** | **0 calls (`0` tok)** | $\le 5$ rds | **83.58%** | **99.85%** | **99.25%** | **94.23%** | **72.02 (60.91%)** |
-| **`Ontology-RAG Auto Router` (Ours, $\tau=0.75$)** | **109M + 568M** | **0 calls (`0` tok)** | **0.4x budget** | **80.49%** | **96.47%** | **97.90%** | **91.62%** | **71.46 (61.11%)** |
-| **`Ontology-RAG Light Mode` (Ours, Listing 1)** | **109M + 568M** | **0 calls (`0` tok)** | **0 calls** | **70.13%** | **95.47%** | **96.35%** | **87.32%** (`87.32%` held-out) | **68.59 (58.80%)** |
+| **`Ontology-RAG Heavy Mode` (Ours, Alg. 1)** | **Qwen3-8B (1024d) + 568M** | **0 calls (`0` tok)** | $\le 5$ rds | **85.93%** | **99.77%** | **99.25%** | **94.98%** | **74.06 (62.11%)** |
+| **`Ontology-RAG Auto Router` (Ours, $\tau=0.74$)** | **Qwen3-8B (1024d) + 568M** | **0 calls (`0` tok)** | **0.4x budget** | **82.64%** | **96.62%** | **98.35%** | **92.54%** | **71.88 (61.41%)** |
+| **`Ontology-RAG Light Mode` (Ours, Listing 1)** | **Qwen3-8B (1024d) + 568M** | **0 calls (`0` tok)** | **0 calls** | **71.55%** | **95.50%** | **96.90%** | **87.98%** (`87.93%` held-out) | **69.45 (59.57%)** |
 | `HippoRAG 2` (Llama-3.3-70B, ICML'25) | 7B NV-Embed-v2 | 27,586 calls | 1 call | 74.7% | 90.4% | 96.3% | 87.1% | 65.0 (55.0%) |
 | `IRCoT + LinearRAG` (ICLR'26) | 110M MPNet | **0 calls (`0` tok)** | 3–5 calls | 67.2% | 92.6% | 93.4% | 84.4% | 68.6 (57.9%) |
-| **`Ontology-RAG Light w/o rerank` (Ours)** | **109M BGE only** | **0 calls (`0` tok)** | **0 calls** | **62.27%** | **94.65%** | **93.55%** | **83.49%** | **65.15 (55.60%)** |
 | `IRCoT + HippoRAG` (NeurIPS'24) | 7B Contriever/NV | 27,586 calls | 3–8 calls | 59.9% | 93.0% | 89.8% | 80.9% | 61.1 (49.7%) |
 | `NV-Embed-v2` (7B Dense) | 7B NV-Embed-v2 | 0 calls | 0 calls | 69.7% | 76.5% | 94.5% | 80.2% | 60.8 (51.7%) |
 | `LinearRAG` (Zero-LLM Graph, ICLR'26) | 110M MPNet | **0 calls (`0` tok)** | 0 calls | 58.7% | 89.2% | 90.8% | 79.6% | 61.5 (51.2%) |
+| `Flat Dense` (`chunks.nearest`, Matched Control) | Qwen3-8B (1024d) | 0 calls | 0 calls | 61.08% | 72.95% | 88.25% | 74.09% | 58.99 (50.07%) |
 | `HippoRAG` (Llama-3.3-70B, NeurIPS'24) | 7B | 27,586 calls | 1 call | 53.2% | 90.4% | 77.3% | 73.6% | 56.8 (47.9%) |
 | `RAPTOR` (Hierarchical Tree, ICLR'24) | 7B | $O(\|P\|)$ calls | 0 calls | 61.0% | 66.0% | 90.2% | 72.4% | 50.8 (39.3%) |
 | `LightRAG` / `GraphRAG` | API | 152M tokens | 1+ calls | — | — | — | — | 55.2 (44.6%) |
 
-- **MultiHop-RAG News Benchmark (`N = 2,255` Answerable Queries):** Executing the same shared Listing 1 expression (`0` Index LLM, `0` Query LLM) reaches **`82.66%` `Hits@4` (`92.24%` `Hits@10`, `57.83%` `AD@10`, `46.16` `MAP@10`)**, while ontology-free `Entitir Hybrid + Rerank + Div.` scores `80.71%` `Hits@4` and retains higher `AD@10` (`66.34%`) and `MAP@10` (`48.62`) on explicit-clause news queries (archived with a narrower pre-rerank pool and without header metadata; see Section V-D of [main.pdf](main.pdf)). On the stratified `n = 300` slice, **Heavy Mode** reaches **`93.00%` `Hits@4` (`96.33%` `Hits@10`, `100.00%` `DocHits@10`, `69.00%` `AD@10`, `61.21` `MAP@10`)**.
-- **Controlled Protocol Note:** Published baselines above are cited verbatim from prior papers with different encoders/readers and no 568M cross-encoder. Under our matched 109M + 568M backbone (`N = 3,000`), Light Mode gains **`+13.90 pp` macro R@5** over `Flat Dense + Rerank` (`73.42%` → `87.32%`, $p = 0.0001$) and **`+15.60` F1 / `+13.97 pp` EM** over `Flat Dense` (`52.99` F1 / `44.83%` EM) with the same fixed-top-5 `deepseek-v4.1-flash-1017` reader (`temp=0.0`).
+- **Zero-LLM vs. LLM-Rich Indexing Ablation (`MuSiQue N = 1,000`, `Qwen3-8B @ 1024d`):** Compiling an optional LLM-enriched ontology (World B: `10.3M` Flash tokens generating 72 semantic topic folders, document summaries, and `113.9K` cross-document links) scores `72.07%` R@5 / `55.01` F1 (`44.80%` EM) vs. `71.55%` R@5 / `54.09` F1 (`43.80%` EM) for our zero-LLM spine (World A; paired bootstrap $p = 0.2192$ R@5, $p = 0.3171$ F1) — proving zero-LLM indexing captures **99.3%** of retrieval accuracy at `$0` offline LLM cost.
+- **CPU-Only Portability & MultiHop-RAG (`N = 2,255` News Queries):** Swapping only the pluggable `/v1/embeddings` endpoint to local 109M CPU `BAAI/bge-base-en-v1.5` (768d) retains **`87.32%` Light Mode / `94.23%` Heavy Mode** Macro R@5 (`+13.90 pp` over `Flat Dense + Rerank`), and executes unmodified on MultiHop-RAG (`N = 2,255`) at **`82.66%` `Hits@4` (`92.24%` `Hits@10`)** in Light Mode and **`93.00%` `Hits@4` (`100.00%` `DocHits@10`)** in Heavy Mode ($n = 300$).
+- **Controlled Protocol Note:** Published baselines above are cited verbatim from prior papers with different encoders/readers and no 568M cross-encoder. Under our matched `Qwen3-8B @ 1024d` backbone (`N = 3,000`), zero-LLM Light Mode gains **`+13.89 pp` macro R@5** (`74.09% -> 87.98%`, $p = 0.0001$) and **`+10.46` F1 / `+9.50 pp` EM** (`58.99 -> 69.45` F1) over `Flat Dense` with the identical fixed-top-5 `deepseek-v4.1-flash-1214` reader (`temp=0.0`).
 
 <p align="center">
   <img src="assets/pareto-frontier.svg" alt="Ontology-RAG Multi-Hop Recall@5 vs Offline Indexing Cost" width="100%"/>
@@ -56,7 +57,7 @@ cd Ontology-RAG
 
 `./reproduce.sh` executes three independent verification & from-scratch reproduction suites:
 
-1. **`python3 artifact/scripts/verify_paper_tables.py`** — Mechanically verifies `67/67` SHA-256 file digests in `artifact/MANIFEST.json`, 12-definition Spine parity (`spine_v3_subject_definitions.json`), 4 zero-LLM world tuple counts (`793,490` tuples), `571` auto-generated LaTeX macros (`sections/00-metrics.tex`), cross-references, and `main.pdf` (`14` pages) / `supplement.pdf` (`3` pages) gates.
+1. **`python3 artifact/scripts/verify_paper_tables.py`** — Mechanically verifies `74/74` SHA-256 file digests in `artifact/MANIFEST.json`, 12-definition Spine parity (`spine_v3_subject_definitions.json`), 4 zero-LLM world tuple counts (`793,490` tuples), `827` auto-generated LaTeX macros (`sections/00-metrics.tex`), cross-references, and `main.pdf` (`14` pages) / `supplement.pdf` (`4` pages) gates.
 2. **`python3 artifact/scripts/reproduce_zero_llm_graphs.py`** — Deterministically rebuilds the MuSiQue zero-LLM document/passage/IDF-wikilink ontology graph (`9,838` docs, `11,656` passages, `8,583` links) bit-for-bit from raw `artifact/benchmarks/*.json.gz` (`0` LLM calls, `0` APIs) and verifies MultiHop-RAG world alignment (`609` articles, `6,660` chunks, `2,255` queries).
 3. **`python3 artifact/scripts/reproduce_from_raw_trajectories.py`** — Ignores cached summary floats and **recomputes all headline metrics from scratch** directly from raw ground-truth `artifact/benchmarks/*.json.gz` + per-query `pred[]` / chunk-tuple lists and raw `ans` strings across **all `6,555` core queries** (`3,000` Wikipedia Light + `2,850` held-out, `9,000` Reader QA, `1,000` Wikipedia Heavy + `300` Thinking-Enabled Same-LLM Flat-Agent + Global-$\tau$ Router, `2,255` MultiHop-RAG Light + `300` MultiHop-RAG Heavy from `live_v3_multihop_trajectories.json.gz`, `202` GCP `ExpressionDiagnosis` repair trials + `450` strict pre-DB chains, `100K` `pgvector` HNSW, and live zero-LLM 12-class `Subject` + `SubjectMention` extraction).
 
@@ -201,7 +202,7 @@ Ontology-RAG/
 ## Archival Artifacts & Companion Papers
 
 - **Ontology-RAG Paper (`arXiv:2612.05414`)**: [Abstract (`arxiv.org/abs/2612.05414`)](https://arxiv.org/abs/2612.05414) · [HTML (`arxiv.org/html/2612.05414`)](https://arxiv.org/html/2612.05414) · [DOI (`10.48550/arXiv.2612.05414`)](https://doi.org/10.48550/arXiv.2612.05414)
-- **Zenodo Reproducibility Dataset (`v1.3.0`)**: Concept DOI [`10.5281/zenodo.24768576`](https://doi.org/10.5281/zenodo.24768576) (resolves to latest release; `v1.1.0`: [`10.5281/zenodo.24773623`](https://doi.org/10.5281/zenodo.24773623); `v1.0.0`: [`10.5281/zenodo.24768577`](https://doi.org/10.5281/zenodo.24768577))
+- **Zenodo Reproducibility Dataset (`v1.4.0`)**: Concept DOI [`10.5281/zenodo.24768576`](https://doi.org/10.5281/zenodo.24768576) (resolves to latest release; `v1.1.0`: [`10.5281/zenodo.24773623`](https://doi.org/10.5281/zenodo.24773623); `v1.0.0`: [`10.5281/zenodo.24768577`](https://doi.org/10.5281/zenodo.24768577))
 - **Generic Constraints Projection (GCP) & Self-Type (`~this`) Theory**: [`arXiv:2607.19693`](https://doi.org/10.48550/arXiv.2607.19693)
 - **`VirtualSet` Executable Ontology Algebra**: [`arXiv:2607.18821`](https://doi.org/10.48550/arXiv.2607.18821)
 
@@ -224,10 +225,10 @@ Ontology-RAG/
 
 @dataset{zhang2026ontologyrag_artifact,
   author       = {Zhang, Qunhui},
-  title        = {{Ontology-RAG} Reproducibility Artifact (v1.3.0)},
+  title        = {{Ontology-RAG} Reproducibility Artifact (v1.4.0)},
   year         = {2026},
   publisher    = {Zenodo},
-  version      = {1.3.0},
+  version      = {1.4.0},
   doi          = {10.5281/zenodo.24768576},
   url          = {https://doi.org/10.5281/zenodo.24768576}
 }

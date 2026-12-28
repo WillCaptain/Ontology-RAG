@@ -1,62 +1,61 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 420" width="920" height="420" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">
-  <rect width="920" height="420" rx="12" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.5"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 940 430" width="940" height="430" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">
+  <rect width="940" height="430" rx="12" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.5"/>
   <text x="32" y="38" font-size="18" font-weight="700" fill="#0f172a">Multi-Hop Retrieval Accuracy vs. Offline Indexing LLM Cost (MuSiQue + 2Wiki + HotpotQA)</text>
-  <text x="32" y="60" font-size="13" fill="#475569">3-Benchmark Macro Recall@5 (%) across N = 3,000 Light Mode &amp; N = 1,000 Heavy Mode queries (v1.3.0 production engine)</text>
+  <text x="32" y="60" font-size="13" fill="#475569">3-Benchmark Macro Recall@5 (%) — Ontology-RAG v1.4.0 (Qwen3-Embedding-8B @ 1024d, 0 Index LLM) vs. Published SOTA</text>
 
   <!-- Grid lines (50% to 100%) -->
   <g stroke="#e2e8f0" stroke-width="1" stroke-dasharray="4,4">
-    <line x1="250" y1="95" x2="860" y2="95"/>
-    <line x1="250" y1="149" x2="860" y2="149"/>
-    <line x1="250" y1="203" x2="860" y2="203"/>
-    <line x1="250" y1="257" x2="860" y2="257"/>
-    <line x1="250" y1="311" x2="860" y2="311"/>
-    <line x1="250" y1="365" x2="860" y2="365" stroke-dasharray="none" stroke="#cbd5e1"/>
+    <line x1="250" y1="92" x2="880" y2="92"/>
+    <line x1="250" y1="146" x2="880" y2="146"/>
+    <line x1="250" y1="200" x2="880" y2="200"/>
+    <line x1="250" y1="254" x2="880" y2="254"/>
+    <line x1="250" y1="308" x2="880" y2="308"/>
+    <line x1="250" y1="374" x2="880" y2="374" stroke-dasharray="none" stroke="#cbd5e1"/>
   </g>
 
   <!-- X-axis ticks (50% -> x=250, 100% -> x=850; 12px per 1%) -->
   <g font-size="11.5" fill="#64748b" text-anchor="middle">
-    <text x="250" y="385">50%</text>
-    <text x="370" y="385">60%</text>
-    <text x="490" y="385">70%</text>
-    <text x="610" y="385">80%</text>
-    <text x="730" y="385">90%</text>
-    <text x="850" y="385">100%</text>
-    <text x="550" y="406" font-weight="600" fill="#334155">3-Benchmark Macro Recall@5 (%)</text>
+    <text x="250" y="394">50%</text>
+    <text x="370" y="394">60%</text>
+    <text x="490" y="394">70%</text>
+    <text x="610" y="394">80%</text>
+    <text x="730" y="394">90%</text>
+    <text x="850" y="394">100%</text>
+    <text x="550" y="415" font-weight="600" fill="#334155">3-Benchmark Macro Recall@5 (%)</text>
   </g>
 
-  <!-- Bars -->
-  <!-- 1. Flat Dense + 568M Rerank: 73.42% -> width=(73.42-50)*12=281.0 -->
-  <text x="238" y="114" font-size="12.5" fill="#334155" text-anchor="end" font-weight="500">Flat Dense + 568M Rerank (0 LLM)</text>
-  <rect x="250" y="97" width="281.0" height="24" rx="4" fill="#94a3b8"/>
-  <text x="539" y="114" font-size="12" font-weight="600" fill="#475569">73.42%</text>
+  <!-- 1. Flat Dense (Qwen3-8B @ 1024d) -->
+  <text x="238" y="112" font-size="12.5" fill="#334155" text-anchor="end" font-weight="500">Flat Dense (Qwen3-8B, 0 LLM)</text>
+  <rect x="250" y="95" width="289.1" height="24" rx="4" fill="#94a3b8"/>
+  <text x="547.1" y="112" font-size="12" font-weight="600" fill="#475569">74.09%</text>
 
-  <!-- 2. LinearRAG (ICLR'26): 79.6% -> width=(79.6-50)*12=355.2 -->
-  <text x="238" y="156" font-size="12.5" fill="#334155" text-anchor="end" font-weight="500">LinearRAG (ICLR'26, 0 LLM)</text>
-  <rect x="250" y="139" width="355.2" height="24" rx="4" fill="#94a3b8"/>
-  <text x="613" y="156" font-size="12" font-weight="600" fill="#475569">79.6%</text>
+  <!-- 2. LinearRAG (ICLR'26) -->
+  <text x="238" y="152" font-size="12.5" fill="#334155" text-anchor="end" font-weight="500">LinearRAG (ICLR'26, 0 LLM)</text>
+  <rect x="250" y="135" width="355.2" height="24" rx="4" fill="#94a3b8"/>
+  <text x="613.2" y="152" font-size="12" font-weight="600" fill="#475569">79.6%</text>
 
-  <!-- 3. NV-Embed-v2 (7B Dense): 80.2% -> width=(80.2-50)*12=362.4 -->
-  <text x="238" y="198" font-size="12.5" fill="#334155" text-anchor="end" font-weight="500">NV-Embed-v2 (7B Dense, 0 LLM)</text>
-  <rect x="250" y="181" width="362.4" height="24" rx="4" fill="#64748b"/>
-  <text x="620" y="198" font-size="12" font-weight="600" fill="#334155">80.2%</text>
+  <!-- 3. NV-Embed-v2 (7B Dense) -->
+  <text x="238" y="192" font-size="12.5" fill="#334155" text-anchor="end" font-weight="500">NV-Embed-v2 (7B Dense, 0 LLM)</text>
+  <rect x="250" y="175" width="362.4" height="24" rx="4" fill="#64748b"/>
+  <text x="620.4" y="192" font-size="12" font-weight="600" fill="#334155">80.2%</text>
 
-  <!-- 4. IRCoT + LinearRAG: 84.4% -> width=(84.4-50)*12=412.8 -->
-  <text x="238" y="240" font-size="12.5" fill="#334155" text-anchor="end" font-weight="500">IRCoT + LinearRAG (3-5 Qry LLM)</text>
-  <rect x="250" y="223" width="412.8" height="24" rx="4" fill="#64748b"/>
-  <text x="671" y="240" font-size="12" font-weight="600" fill="#1e293b">84.4%</text>
+  <!-- 4. IRCoT + LinearRAG -->
+  <text x="238" y="232" font-size="12.5" fill="#334155" text-anchor="end" font-weight="500">IRCoT + LinearRAG (3-5 Qry LLM)</text>
+  <rect x="250" y="215" width="412.8" height="24" rx="4" fill="#64748b"/>
+  <text x="670.8" y="232" font-size="12" font-weight="600" fill="#1e293b">84.4%</text>
 
-  <!-- 5. HippoRAG 2 (70B+7B): 87.1% -> width=(87.1-50)*12=445.2 -->
-  <text x="238" y="282" font-size="12.5" fill="#334155" text-anchor="end" font-weight="500">HippoRAG 2 (70B+7B, 27.6K Idx)</text>
-  <rect x="250" y="265" width="445.2" height="24" rx="4" fill="#475569"/>
-  <text x="703" y="282" font-size="12" font-weight="600" fill="#1e293b">87.1%</text>
+  <!-- 5. HippoRAG 2 (70B+7B) -->
+  <text x="238" y="272" font-size="12.5" fill="#334155" text-anchor="end" font-weight="500">HippoRAG 2 (70B+7B, 27.6K Idx)</text>
+  <rect x="250" y="255" width="445.2" height="24" rx="4" fill="#475569"/>
+  <text x="703.2" y="272" font-size="12" font-weight="600" fill="#1e293b">87.1%</text>
 
-  <!-- 6. Ontology-RAG Light Mode: 87.32% -> width=(87.32-50)*12=447.8 -->
-  <text x="238" y="324" font-size="13" fill="#0369a1" text-anchor="end" font-weight="700">Ontology-RAG Light (0 LLM)</text>
-  <rect x="250" y="307" width="447.8" height="25" rx="4" fill="#0284c7"/>
-  <text x="706" y="324" font-size="12.5" font-weight="700" fill="#0369a1">87.32% ($0 Index &amp; $0 Query)</text>
+  <!-- 6. Ontology-RAG Light Mode (Qwen3-8B, 0 LLM) -->
+  <text x="238" y="314" font-size="13" fill="#0369a1" text-anchor="end" font-weight="700">Ontology-RAG Light (0 LLM)</text>
+  <rect x="250" y="297" width="455.8" height="25" rx="4" fill="#0284c7"/>
+  <text x="713.8" y="314" font-size="12.5" font-weight="700" fill="#0369a1">87.98% (69.45 F1, $0 LLM)</text>
 
-  <!-- 7. Ontology-RAG Heavy Mode: 94.23% -> width=(94.23-50)*12=530.8 -->
-  <text x="238" y="358" font-size="13" fill="#047857" text-anchor="end" font-weight="700">Ontology-RAG Heavy (0 Idx LLM)</text>
-  <rect x="250" y="340" width="530.8" height="25" rx="4" fill="#059669"/>
-  <text x="789" y="357" font-size="12.5" font-weight="700" fill="#047857">94.23%</text>
+  <!-- 7. Ontology-RAG Heavy Mode (Qwen3-8B, 0 Idx LLM) -->
+  <text x="238" y="356" font-size="13" fill="#047857" text-anchor="end" font-weight="700">Ontology-RAG Heavy (0 Idx LLM)</text>
+  <rect x="250" y="339" width="539.8" height="25" rx="4" fill="#059669"/>
+  <text x="797.8" y="356" font-size="12.5" font-weight="700" fill="#047857">94.98% (74.06 F1)</text>
 </svg>

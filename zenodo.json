@@ -1,8 +1,8 @@
 {
-  "title": "Ontology-RAG Reproducibility Artifact (v1.3.0): Zero-LLM Subject-Document Ontologies, Production VirtualSet Traversal, Causal GCP-for-RAG Ablation, and 100K pgvector Benchmarks",
+  "title": "Ontology-RAG Reproducibility Artifact (v1.4.0): Zero-LLM Subject-Document Ontologies, Qwen3-Embedding-8B Benchmarks, Production VirtualSet Traversal, GCP Audits, and 100K pgvector",
   "upload_type": "dataset",
-  "publication_date": "2026-12-15",
-  "version": "1.3.0",
+  "publication_date": "2026-12-29",
+  "version": "1.4.0",
   "license": "Apache-2.0",
   "related_identifiers": [
     {
@@ -34,5 +34,5 @@
     "Provenance Reranking",
     "pgvector"
   ],
-  "description": "Complete reproducibility artifact (v1.3.0) accompanying 'Ontology-RAG: Zero-LLM-Index Subject-Document Ontologies and Receiver-Typed VirtualSet Traversal for Multi-Hop Reasoning'. All 6,555 core benchmark queries (N=5,255 Light Mode + N=1,300 Heavy Mode) were executed through the live ontology-rag service (0 errors, 0 fallbacks). Under a matched 109M bi-encoder + 568M cross-encoder backbone, zero-LLM Light Mode reaches 87.32% 3-benchmark Macro R@5 (+13.90 pp over Flat Dense + Rerank; 83.49% without reranking at 109M alone; 70.13% MuSiQue, 95.47% 2Wiki, 96.35% HotpotQA; 87.32% on the disjoint 2,850 held-out split), 68.59 F1 / 58.80% EM in controlled Fixed-Top-5 Reader QA, and 82.66% Hits@4 / 92.24% Hits@10 across all N=2,255 MultiHop-RAG queries (with ontology-free Hybrid+Rerank+Diversify retaining higher AD@10 at 66.34% and MAP@10 at 48.62). Includes the 12-definition Subject-Document Ontology schema, zero-LLM world snapshots across all 4 benchmarks (793,490 tuples), raw per-query trajectory logs, 8-stage VirtualSet ablations, MultiHop-RAG controls, non-thinking and thinking-enabled Same-LLM Iterative Hybrid+Rerank controls (n=300), controlled Fixed-Top-5 Reader QA outputs, schema-blind cold-start GCP stress audits, synthetic 100K-chunk PostgreSQL+pgvector HNSW nearest benchmarks, 571 auto-generated LaTeX metric macros, benchmark harness scripts, and zero-dependency reproduce.sh / verify_paper_tables.py cryptographic verifiers (67/67 SHA-256 verified)."
+  "description": "Complete reproducibility artifact (v1.4.0) accompanying 'Ontology-RAG: Zero-LLM-Index Subject-Document Ontologies and Receiver-Typed VirtualSet Traversal for Multi-Hop Reasoning'. Primary Qwen/Qwen3-Embedding-8B (1024d MRL) + bge-reranker-v2-m3 benchmarks across MuSiQue, 2WikiMultiHopQA, and HotpotQA (0 offline indexing LLM): zero-LLM Light Mode achieves 87.98% 3-benchmark Macro R@5 (87.93% on the disjoint 2,850 held-out split; 71.55% MuSiQue, 95.50% 2Wiki, 96.90% HotpotQA) and 69.45 F1 / 59.57% EM in controlled Fixed-Top-5 Reader QA (+13.89 pp R@5 and +10.46 F1 over matched Flat Dense, p=0.0001); Global-tau Auto Router (40% budget, tau=0.74) achieves 92.54% R@5 / 71.88 F1; production Heavy Mode (N=1,000) achieves 94.98% Macro R@5 and 74.06 F1 / 62.11% EM (85.93% MuSiQue, 99.77% 2Wiki, 99.25% HotpotQA). Also includes paired MuSiQue World A (0-LLM) vs. World B (10.3M-token LLM-rich, 72.07% R@5 / 55.01 F1, p=0.2192), complete 109M CPU portability & diagnostic ablation logs (87.32% Light / 94.23% Heavy, MultiHop-RAG N=2,255, Same-LLM thinking controls, GCP static repair, 100K pgvector), 793,490-tuple zero-LLM world snapshots, and zero-dependency ./reproduce.sh cryptographic verification."
 }
