@@ -1,0 +1,171 @@
+{
+  "experiment": "Exp C1: Faithful Matched-Backbone LinearRAG (ICLR'26) across N=3,000 Wikipedia Queries",
+  "backbone": {
+    "embedder": "BAAI/bge-base-en-v1.5 (109M, exact stored tkde_bench vectors)",
+    "reranker": "BAAI/bge-reranker-v2-m3-int8 (568M)",
+    "ner": "spacy en_core_web_sm"
+  },
+  "macro_linear_109m": {
+    "recall_2": 51.43,
+    "recall_5": 67.59,
+    "recall_10": 76.51,
+    "all_gold_5": 43.53,
+    "heldout_r5": 67.72
+  },
+  "macro_linear_rerank": {
+    "recall_2": 63.28,
+    "recall_5": 75.94,
+    "recall_10": 79.31,
+    "all_gold_5": 54.67,
+    "heldout_r5": 78.11
+  },
+  "index_stats": {
+    "musique": {
+      "passages": 11656,
+      "entities": 66451,
+      "sentences": 38235,
+      "linearrag_total_vectors": 116342,
+      "ontology_rag_total_vectors": 11656,
+      "vector_ratio": 9.98,
+      "median_ppr_query_ms": 254.2
+    },
+    "2wiki": {
+      "passages": 6119,
+      "entities": 39695,
+      "sentences": 20685,
+      "linearrag_total_vectors": 66499,
+      "ontology_rag_total_vectors": 6119,
+      "vector_ratio": 10.87,
+      "median_ppr_query_ms": 138.6
+    },
+    "hotpot": {
+      "passages": 9811,
+      "entities": 65877,
+      "sentences": 37157,
+      "linearrag_total_vectors": 112845,
+      "ontology_rag_total_vectors": 9811,
+      "vector_ratio": 11.5,
+      "median_ppr_query_ms": 272.4
+    }
+  },
+  "summaries_linear_109m": {
+    "musique": {
+      "count": 1000,
+      "recall_2": 38.31,
+      "recall_5": 53.13,
+      "recall_10": 62.24,
+      "all_gold_5": 25.2,
+      "heldout_r5": 53.5
+    },
+    "2wiki": {
+      "count": 1000,
+      "recall_2": 57.03,
+      "recall_5": 72.35,
+      "recall_10": 79.65,
+      "all_gold_5": 45.5,
+      "heldout_r5": 72.45
+    },
+    "hotpot": {
+      "count": 1000,
+      "recall_2": 58.95,
+      "recall_5": 77.3,
+      "recall_10": 87.65,
+      "all_gold_5": 59.9,
+      "heldout_r5": 77.21
+    }
+  },
+  "summaries_linear_rerank": {
+    "musique": {
+      "count": 100,
+      "recall_2": 43.58,
+      "recall_5": 57.33,
+      "recall_10": 62.67,
+      "all_gold_5": 25.0,
+      "heldout_r5": 61.83
+    },
+    "2wiki": {
+      "count": 100,
+      "recall_2": 65.25,
+      "recall_5": 76.5,
+      "recall_10": 79.75,
+      "all_gold_5": 49.0,
+      "heldout_r5": 78.5
+    },
+    "hotpot": {
+      "count": 100,
+      "recall_2": 81.0,
+      "recall_5": 94.0,
+      "recall_10": 95.5,
+      "all_gold_5": 90.0,
+      "heldout_r5": 94.0
+    }
+  },
+  "paired_bootstrap": {
+    "light_v13_vs_linearrag_rerank_300": {
+      "n_total": 300,
+      "linearrag_rerank_macro_r5": 75.94,
+      "light_v13_macro_r5": 86.39,
+      "delta_r5_pp": 10.44,
+      "p_r5": 0.0001,
+      "heldout_n": 150,
+      "heldout_linearrag_rerank_r5": 78.11,
+      "heldout_light_v13_r5": 85.44,
+      "heldout_delta_r5_pp": 7.33,
+      "heldout_p_r5": 0.0004,
+      "delta_ag5_pp": 16.33,
+      "p_ag5": 0.0001,
+      "per_ds": {
+        "musique": {
+          "n": 100,
+          "linearrag_rerank_r5": 57.33,
+          "light_v13_r5": 65.42,
+          "delta_pp": 8.08,
+          "p_r5": 0.0038
+        },
+        "2wiki": {
+          "n": 100,
+          "linearrag_rerank_r5": 76.5,
+          "light_v13_r5": 96.25,
+          "delta_pp": 19.75,
+          "p_r5": 0.0001
+        },
+        "hotpot": {
+          "n": 100,
+          "linearrag_rerank_r5": 94.0,
+          "light_v13_r5": 97.5,
+          "delta_pp": 3.5,
+          "p_r5": 0.0845
+        }
+      }
+    },
+    "light_no_rerank_v13_vs_linearrag_109m_3000": {
+      "linearrag_109m_macro_r5": 67.59,
+      "light_no_rerank_v13_macro_r5": 83.41,
+      "delta_r5_pp": 15.82,
+      "p_r5": 0.0001,
+      "heldout_2850_delta_r5_pp": 15.8,
+      "heldout_2850_p_r5": 0.0001,
+      "per_ds": {
+        "musique": {
+          "linearrag_109m_r5": 53.13,
+          "light_no_rerank_v13_r5": 62.96,
+          "delta_pp": 9.83,
+          "p_r5": 0.0001
+        },
+        "2wiki": {
+          "linearrag_109m_r5": 72.35,
+          "light_no_rerank_v13_r5": 93.17,
+          "delta_pp": 20.82,
+          "p_r5": 0.0001
+        },
+        "hotpot": {
+          "linearrag_109m_r5": 77.3,
+          "light_no_rerank_v13_r5": 94.1,
+          "delta_pp": 16.8,
+          "p_r5": 0.0001
+        }
+      }
+    }
+  },
+  "complete": true
+}

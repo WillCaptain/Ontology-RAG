@@ -1,0 +1,99 @@
+{
+  "experiment": "Exp B2-Fast: v1.3.0-Consistent Zero-Rerank Stages 5-7 (N=3,000)",
+  "stages": {
+    "v13_stage5_gated_3000": {
+      "summaries": {
+        "musique": {
+          "count": 1000,
+          "recall_2": 45.28,
+          "recall_5": 62.7,
+          "recall_10": 72.16,
+          "all_gold_5": 31.6
+        },
+        "2wiki": {
+          "count": 1000,
+          "recall_2": 74.35,
+          "recall_5": 94.1,
+          "recall_10": 97.85,
+          "all_gold_5": 83.6
+        },
+        "hotpot": {
+          "count": 1000,
+          "recall_2": 78.65,
+          "recall_5": 93.1,
+          "recall_10": 97.6,
+          "all_gold_5": 87.1
+        }
+      },
+      "macro": {
+        "recall_2": 66.09,
+        "recall_5": 83.3,
+        "recall_10": 89.2,
+        "all_gold_5": 67.43
+      }
+    },
+    "v13_stage6_hop3_doc_guard_nommr_3000": {
+      "summaries": {
+        "musique": {
+          "count": 1000,
+          "recall_2": 45.09,
+          "recall_5": 62.96,
+          "recall_10": 73.07,
+          "all_gold_5": 31.1
+        },
+        "2wiki": {
+          "count": 1000,
+          "recall_2": 75.22,
+          "recall_5": 93.73,
+          "recall_10": 97.32,
+          "all_gold_5": 82.5
+        },
+        "hotpot": {
+          "count": 1000,
+          "recall_2": 78.7,
+          "recall_5": 93.7,
+          "recall_10": 97.9,
+          "all_gold_5": 88.0
+        }
+      },
+      "macro": {
+        "recall_2": 66.34,
+        "recall_5": 83.46,
+        "recall_10": 89.43,
+        "all_gold_5": 67.2
+      }
+    },
+    "v13_stage7_light_no_rerank_3000": {
+      "summaries": {
+        "musique": {
+          "count": 1000,
+          "recall_2": 46.47,
+          "recall_5": 62.96,
+          "recall_10": 71.88,
+          "all_gold_5": 30.5
+        },
+        "2wiki": {
+          "count": 1000,
+          "recall_2": 75.28,
+          "recall_5": 93.17,
+          "recall_10": 97.02,
+          "all_gold_5": 81.1
+        },
+        "hotpot": {
+          "count": 1000,
+          "recall_2": 80.0,
+          "recall_5": 94.1,
+          "recall_10": 97.95,
+          "all_gold_5": 88.8
+        }
+      },
+      "macro": {
+        "recall_2": 67.25,
+        "recall_5": 83.41,
+        "recall_10": 88.95,
+        "all_gold_5": 66.8
+      }
+    }
+  },
+  "complete": true
+}

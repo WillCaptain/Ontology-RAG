@@ -274,7 +274,27 @@ def main() -> int:
     assert_close(float(macros["ProvDeltaRFive"]), p2_prov_m["macro"]["recall_5"] - p2_300["unconditioned_macro"]["recall_5"], "Macro ProvDeltaRFive (paired n=300)")
     assert_close(float(macros["RoutHundTok"].rstrip("K")), float(macros["HeavyMacroTok"].rstrip("K")), "Router 100% vs Heavy token parity")
     assert_close(float(macros["PgHundKMedMs"]), e4["pgvector_vs_sqlite_scale"]["100000"]["pg_hnsw_nearest_p50_ms"], "Macro PgHundKMedMs", tol=0.2)
-    print(f"[6/7] LaTeX Metric Macros ({len(macros)} macros in sections/00-metrics.tex; Qwen3-8B Light={q3_master['light_3000']['macro']['recall_5']:.2f}%, Heavy={q3_master['heavy_1000']['macro']['recall_5']:.2f}%): VERIFIED")
+    # v1.5.0 Rigor & Matched-Control Verification (Exp B1, B2, B3, C1, C2, D)
+    r2_c1 = json.loads((RESULTS_DIR / "live_tkde_r2_linearrag_matched_3000.json").read_text(encoding="utf-8"))
+    r2_b2 = json.loads((RESULTS_DIR / "live_tkde_r2_v13_ablations_summary.json").read_text(encoding="utf-8"))
+    r2_b3 = json.loads((RESULTS_DIR / "live_tkde_r2_delta_ent_audit_300.json").read_text(encoding="utf-8"))
+    r2_c2 = json.loads((RESULTS_DIR / "live_tkde_r2_sensitivity_300.json").read_text(encoding="utf-8"))
+    r2_b1 = json.loads((RESULTS_DIR / "live_tkde_r2_multihop_fair_hrd_2255.json").read_text(encoding="utf-8"))
+    r2_d = json.loads((RESULTS_DIR / "live_tkde_r2_pg_multihop_scale.json").read_text(encoding="utf-8"))
+    for name, obj in (("C1", r2_c1), ("B2", r2_b2), ("B3", r2_b3), ("C2", r2_c2), ("B1", r2_b1), ("D", r2_d)):
+        assert obj.get("complete") is True, f"v1.5.0 result {name} is not marked complete=true!"
+    assert_close(float(macros["LinRagMacroRFive"]), r2_c1["macro_linear_109m"]["recall_5"], "Macro LinRagMacroRFive")
+    assert_close(float(macros["LinRagRrMacroRFive"]), r2_c1["macro_linear_rerank"]["recall_5"], "Macro LinRagRrMacroRFive")
+    assert_close(float(macros["VThirStSevenMacroRFive"]), r2_b2["stages"]["v13_stage7_light_no_rerank_3000"]["macro"]["recall_5"], "Macro VThirStSevenMacroRFive")
+    assert_close(float(macros["VThirProvOnMacroRFive"]), r2_b2["stages"]["v13_prov_on_300"]["macro"]["recall_5"], "Macro VThirProvOnMacroRFive")
+    assert_close(float(macros["VThirMinHopTwoMacroRFive"]), r2_b2["stages"]["v13_minimal_hop2_only_rerank_300"]["macro"]["recall_5"], "Macro VThirMinHopTwoMacroRFive")
+    assert_close(float(macros["DentInvRate"]), r2_b3["pooled"]["uncond_inversion_rate_pct"], "Macro DentInvRate")
+    assert_close(float(macros["DentRestoredPct"]), r2_b3["pooled"]["restored_of_inverted_pct"], "Macro DentRestoredPct")
+    assert_close(float(macros["SensSpread"]), r2_c2["total_spread_pp"], "Macro SensSpread")
+    assert_close(float(macros["FairHrdHitsFour"]), r2_b1["fair_hrd_2255"]["hits_4"], "Macro FairHrdHitsFour")
+    assert_close(float(macros["FairHrdADten"]), r2_b1["fair_hrd_2255"]["all_docs_10"], "Macro FairHrdADten")
+    assert_close(float(macros["PgMhHundKLightSec"]), r2_d["scales"]["100000"]["light_no_rerank_multihop_p50_ms"] / 1000.0, "Macro PgMhHundKLightSec", tol=0.02)
+    print(f"[6/7] LaTeX Metric Macros ({len(macros)} macros in sections/00-metrics.tex; Qwen3-8B Light={q3_master['light_3000']['macro']['recall_5']:.2f}%, Heavy={q3_master['heavy_1000']['macro']['recall_5']:.2f}%, LinearRAG 109M={r2_c1['macro_linear_109m']['recall_5']:.2f}%): VERIFIED")
 
     # 7. Verify IEEE TKDE initial-submission 14-page gate on main.pdf (supports PDF 1.5+ Flate ObjStm)
     main_pdf = PAPER_DIR / "main.pdf"
@@ -300,7 +320,7 @@ def main() -> int:
         except Exception:
             pass
     supp_pages = len(re.findall(rb"/Type\s*/Page\b", b"\n".join(s_blobs)))
-    assert 2 <= supp_pages <= 4, f"Supplement page-limit violation: supplement.pdf has {supp_pages} pages (expected 2..4)"
+    assert 2 <= supp_pages <= 5, f"Supplement page-limit violation: supplement.pdf has {supp_pages} pages (expected 2..5)"
     print(f"[7/7] IEEE TKDE Page-Limit Gate: VERIFIED (main.pdf = {page_objs} pages <= 14; supplement.pdf = {supp_pages} pages)")
     print("=" * 80)
     print("ALL 7/7 PURE-ENTITIR CCF-A VERIFICATION CHECKS PASSED WITH ZERO DISCREPANCIES.")

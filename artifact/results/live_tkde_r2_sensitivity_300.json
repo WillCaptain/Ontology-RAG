@@ -1,0 +1,179 @@
+{
+  "experiment": "Exp C2: \u00b120% Scalar Weight Sensitivity Sweep & -Hop1 Pruning (n=300 strictly held-out, idx 100..199, zero rerank)",
+  "baseline_macro_r5": 81.94,
+  "min_macro_r5": 81.25,
+  "max_macro_r5": 83.5,
+  "total_spread_pp": 2.25,
+  "pruned_no_hop1_p_r5": 0.7663,
+  "sweep": {
+    "baseline_v13": {
+      "macro": {
+        "recall_2": 66.28,
+        "recall_5": 81.94,
+        "recall_10": 88.17,
+        "all_gold_5": 64.33
+      },
+      "per_ds_r5": {
+        "musique": 62.83,
+        "2wiki": 91.0,
+        "hotpot": 92.0
+      },
+      "delta_vs_base_r5_pp": 0.0
+    },
+    "w_hop2_minus20": {
+      "macro": {
+        "recall_2": 66.36,
+        "recall_5": 81.75,
+        "recall_10": 87.67,
+        "all_gold_5": 64.0
+      },
+      "per_ds_r5": {
+        "musique": 62.5,
+        "2wiki": 90.25,
+        "hotpot": 92.5
+      },
+      "delta_vs_base_r5_pp": -0.19
+    },
+    "w_hop2_plus20": {
+      "macro": {
+        "recall_2": 66.61,
+        "recall_5": 82.61,
+        "recall_10": 88.61,
+        "all_gold_5": 65.67
+      },
+      "per_ds_r5": {
+        "musique": 63.83,
+        "2wiki": 91.5,
+        "hotpot": 92.5
+      },
+      "delta_vs_base_r5_pp": 0.67
+    },
+    "w_hop3_minus20": {
+      "macro": {
+        "recall_2": 66.28,
+        "recall_5": 81.94,
+        "recall_10": 88.44,
+        "all_gold_5": 64.33
+      },
+      "per_ds_r5": {
+        "musique": 62.83,
+        "2wiki": 91.0,
+        "hotpot": 92.0
+      },
+      "delta_vs_base_r5_pp": 0.0
+    },
+    "w_hop3_plus20": {
+      "macro": {
+        "recall_2": 66.78,
+        "recall_5": 81.78,
+        "recall_10": 88.17,
+        "all_gold_5": 64.0
+      },
+      "per_ds_r5": {
+        "musique": 62.83,
+        "2wiki": 90.5,
+        "hotpot": 92.0
+      },
+      "delta_vs_base_r5_pp": -0.16
+    },
+    "w_guard_minus20": {
+      "macro": {
+        "recall_2": 66.61,
+        "recall_5": 82.28,
+        "recall_10": 88.42,
+        "all_gold_5": 65.0
+      },
+      "per_ds_r5": {
+        "musique": 63.83,
+        "2wiki": 91.0,
+        "hotpot": 92.0
+      },
+      "delta_vs_base_r5_pp": 0.34
+    },
+    "w_guard_plus20": {
+      "macro": {
+        "recall_2": 66.11,
+        "recall_5": 82.25,
+        "recall_10": 88.31,
+        "all_gold_5": 65.0
+      },
+      "per_ds_r5": {
+        "musique": 62.5,
+        "2wiki": 91.25,
+        "hotpot": 93.0
+      },
+      "delta_vs_base_r5_pp": 0.31
+    },
+    "gate_base_minus20": {
+      "macro": {
+        "recall_2": 66.11,
+        "recall_5": 81.92,
+        "recall_10": 88.19,
+        "all_gold_5": 64.33
+      },
+      "per_ds_r5": {
+        "musique": 62.5,
+        "2wiki": 91.25,
+        "hotpot": 92.0
+      },
+      "delta_vs_base_r5_pp": -0.02
+    },
+    "gate_base_plus20": {
+      "macro": {
+        "recall_2": 66.61,
+        "recall_5": 82.39,
+        "recall_10": 88.08,
+        "all_gold_5": 65.33
+      },
+      "per_ds_r5": {
+        "musique": 64.17,
+        "2wiki": 91.0,
+        "hotpot": 92.0
+      },
+      "delta_vs_base_r5_pp": 0.45
+    },
+    "w_vec_lex_60_40": {
+      "macro": {
+        "recall_2": 66.08,
+        "recall_5": 81.25,
+        "recall_10": 87.81,
+        "all_gold_5": 63.0
+      },
+      "per_ds_r5": {
+        "musique": 61.75,
+        "2wiki": 90.0,
+        "hotpot": 92.0
+      },
+      "delta_vs_base_r5_pp": -0.69
+    },
+    "w_vec_lex_90_10": {
+      "macro": {
+        "recall_2": 67.14,
+        "recall_5": 83.5,
+        "recall_10": 87.92,
+        "all_gold_5": 68.0
+      },
+      "per_ds_r5": {
+        "musique": 65.5,
+        "2wiki": 91.5,
+        "hotpot": 93.5
+      },
+      "delta_vs_base_r5_pp": 1.56
+    },
+    "pruned_no_hop1": {
+      "macro": {
+        "recall_2": 63.42,
+        "recall_5": 81.75,
+        "recall_10": 87.19,
+        "all_gold_5": 65.33
+      },
+      "per_ds_r5": {
+        "musique": 61.5,
+        "2wiki": 89.75,
+        "hotpot": 94.0
+      },
+      "delta_vs_base_r5_pp": -0.19
+    }
+  },
+  "complete": true
+}

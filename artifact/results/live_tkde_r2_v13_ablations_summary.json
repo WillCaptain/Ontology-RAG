@@ -1,0 +1,405 @@
+{
+  "experiment": "Exp B2: v1.3.0-Consistent Stages 5-7 (N=3,000), Paired Provenance (n=300), and Listing-1 Pruning",
+  "stages": {
+    "v13_stage5_gated_3000": {
+      "summaries": {
+        "musique": {
+          "count": 1000,
+          "recall_2": 45.28,
+          "recall_5": 62.7,
+          "recall_10": 72.16,
+          "all_gold_5": 31.6
+        },
+        "2wiki": {
+          "count": 1000,
+          "recall_2": 74.35,
+          "recall_5": 94.1,
+          "recall_10": 97.85,
+          "all_gold_5": 83.6
+        },
+        "hotpot": {
+          "count": 1000,
+          "recall_2": 78.65,
+          "recall_5": 93.1,
+          "recall_10": 97.6,
+          "all_gold_5": 87.1
+        }
+      },
+      "macro": {
+        "recall_2": 66.09,
+        "recall_5": 83.3,
+        "recall_10": 89.2,
+        "all_gold_5": 67.43
+      }
+    },
+    "v13_stage6_hop3_doc_guard_nommr_3000": {
+      "summaries": {
+        "musique": {
+          "count": 1000,
+          "recall_2": 45.09,
+          "recall_5": 62.96,
+          "recall_10": 73.07,
+          "all_gold_5": 31.1
+        },
+        "2wiki": {
+          "count": 1000,
+          "recall_2": 75.22,
+          "recall_5": 93.73,
+          "recall_10": 97.32,
+          "all_gold_5": 82.5
+        },
+        "hotpot": {
+          "count": 1000,
+          "recall_2": 78.7,
+          "recall_5": 93.7,
+          "recall_10": 97.9,
+          "all_gold_5": 88.0
+        }
+      },
+      "macro": {
+        "recall_2": 66.34,
+        "recall_5": 83.46,
+        "recall_10": 89.43,
+        "all_gold_5": 67.2
+      }
+    },
+    "v13_stage7_light_no_rerank_3000": {
+      "summaries": {
+        "musique": {
+          "count": 1000,
+          "recall_2": 46.47,
+          "recall_5": 62.96,
+          "recall_10": 71.88,
+          "all_gold_5": 30.5
+        },
+        "2wiki": {
+          "count": 1000,
+          "recall_2": 75.28,
+          "recall_5": 93.17,
+          "recall_10": 97.02,
+          "all_gold_5": 81.1
+        },
+        "hotpot": {
+          "count": 1000,
+          "recall_2": 80.0,
+          "recall_5": 94.1,
+          "recall_10": 97.95,
+          "all_gold_5": 88.8
+        }
+      },
+      "macro": {
+        "recall_2": 67.25,
+        "recall_5": 83.41,
+        "recall_10": 88.95,
+        "all_gold_5": 66.8
+      }
+    },
+    "v13_prov_off_300": {
+      "summaries": {
+        "musique": {
+          "count": 100,
+          "recall_2": 47.92,
+          "recall_5": 63.25,
+          "recall_10": 68.17,
+          "all_gold_5": 28.0
+        },
+        "2wiki": {
+          "count": 100,
+          "recall_2": 67.5,
+          "recall_5": 84.75,
+          "recall_10": 95.25,
+          "all_gold_5": 61.0
+        },
+        "hotpot": {
+          "count": 100,
+          "recall_2": 86.5,
+          "recall_5": 96.0,
+          "recall_10": 98.5,
+          "all_gold_5": 92.0
+        }
+      },
+      "macro": {
+        "recall_2": 67.31,
+        "recall_5": 81.33,
+        "recall_10": 87.31,
+        "all_gold_5": 60.33
+      }
+    },
+    "v13_prov_on_300": {
+      "summaries": {
+        "musique": {
+          "count": 100,
+          "recall_2": 45.42,
+          "recall_5": 66.25,
+          "recall_10": 72.0,
+          "all_gold_5": 33.0
+        },
+        "2wiki": {
+          "count": 100,
+          "recall_2": 70.0,
+          "recall_5": 94.0,
+          "recall_10": 98.25,
+          "all_gold_5": 81.0
+        },
+        "hotpot": {
+          "count": 100,
+          "recall_2": 85.5,
+          "recall_5": 98.0,
+          "recall_10": 99.0,
+          "all_gold_5": 96.0
+        }
+      },
+      "macro": {
+        "recall_2": 66.97,
+        "recall_5": 86.08,
+        "recall_10": 89.75,
+        "all_gold_5": 70.0
+      }
+    },
+    "v13_pruned_no_hop1_rerank_300": {
+      "summaries": {
+        "musique": {
+          "count": 100,
+          "recall_2": 43.92,
+          "recall_5": 65.67,
+          "recall_10": 70.75,
+          "all_gold_5": 34.0
+        },
+        "2wiki": {
+          "count": 100,
+          "recall_2": 70.5,
+          "recall_5": 95.25,
+          "recall_10": 98.25,
+          "all_gold_5": 84.0
+        },
+        "hotpot": {
+          "count": 100,
+          "recall_2": 84.5,
+          "recall_5": 98.0,
+          "recall_10": 99.0,
+          "all_gold_5": 96.0
+        }
+      },
+      "macro": {
+        "recall_2": 66.31,
+        "recall_5": 86.31,
+        "recall_10": 89.33,
+        "all_gold_5": 71.33
+      }
+    },
+    "v13_minimal_hop2_only_rerank_300": {
+      "summaries": {
+        "musique": {
+          "count": 100,
+          "recall_2": 43.42,
+          "recall_5": 66.0,
+          "recall_10": 70.42,
+          "all_gold_5": 35.0
+        },
+        "2wiki": {
+          "count": 100,
+          "recall_2": 70.5,
+          "recall_5": 94.25,
+          "recall_10": 98.25,
+          "all_gold_5": 82.0
+        },
+        "hotpot": {
+          "count": 100,
+          "recall_2": 83.5,
+          "recall_5": 98.0,
+          "recall_10": 99.0,
+          "all_gold_5": 96.0
+        }
+      },
+      "macro": {
+        "recall_2": 65.81,
+        "recall_5": 86.08,
+        "recall_10": 89.22,
+        "all_gold_5": 71.0
+      }
+    }
+  },
+  "comparisons": {
+    "prov_rho0_to_rho1_all300": {
+      "a_macro_r5": 81.33,
+      "b_macro_r5": 86.08,
+      "delta_r5_pp": 4.75,
+      "p_r5": 0.0001,
+      "a_macro_ag5": 60.33,
+      "b_macro_ag5": 70.0,
+      "delta_ag5_pp": 9.67,
+      "p_ag5": 0.0001,
+      "per_ds": {
+        "musique": {
+          "a_r5": 63.25,
+          "b_r5": 66.25,
+          "delta_r5_pp": 3.0,
+          "p_r5": 0.0537
+        },
+        "2wiki": {
+          "a_r5": 84.75,
+          "b_r5": 94.0,
+          "delta_r5_pp": 9.25,
+          "p_r5": 0.0001
+        },
+        "hotpot": {
+          "a_r5": 96.0,
+          "b_r5": 98.0,
+          "delta_r5_pp": 2.0,
+          "p_r5": 0.0349
+        }
+      }
+    },
+    "prov_rho0_to_rho1_heldout150": {
+      "a_macro_r5": 80.0,
+      "b_macro_r5": 85.28,
+      "delta_r5_pp": 5.28,
+      "p_r5": 0.0001,
+      "a_macro_ag5": 57.33,
+      "b_macro_ag5": 68.0,
+      "delta_ag5_pp": 10.67,
+      "p_ag5": 0.0001,
+      "per_ds": {
+        "musique": {
+          "a_r5": 63.0,
+          "b_r5": 64.33,
+          "delta_r5_pp": 1.33,
+          "p_r5": 0.4278
+        },
+        "2wiki": {
+          "a_r5": 82.0,
+          "b_r5": 94.5,
+          "delta_r5_pp": 12.5,
+          "p_r5": 0.0001
+        },
+        "hotpot": {
+          "a_r5": 95.0,
+          "b_r5": 97.0,
+          "delta_r5_pp": 2.0,
+          "p_r5": 0.1746
+        }
+      }
+    },
+    "pruned_no_hop1_vs_full_300": {
+      "a_macro_r5": 86.08,
+      "b_macro_r5": 86.31,
+      "delta_r5_pp": 0.22,
+      "p_r5": 0.6037,
+      "a_macro_ag5": 70.0,
+      "b_macro_ag5": 71.33,
+      "delta_ag5_pp": 1.33,
+      "p_ag5": 0.0923,
+      "per_ds": {
+        "musique": {
+          "a_r5": 66.25,
+          "b_r5": 65.67,
+          "delta_r5_pp": -0.58,
+          "p_r5": 0.546
+        },
+        "2wiki": {
+          "a_r5": 94.0,
+          "b_r5": 95.25,
+          "delta_r5_pp": 1.25,
+          "p_r5": 0.12
+        },
+        "hotpot": {
+          "a_r5": 98.0,
+          "b_r5": 98.0,
+          "delta_r5_pp": 0.0,
+          "p_r5": 1.0
+        }
+      }
+    },
+    "minimal_hop2_only_vs_full_300": {
+      "a_macro_r5": 86.08,
+      "b_macro_r5": 86.08,
+      "delta_r5_pp": -0.0,
+      "p_r5": 0.9879,
+      "a_macro_ag5": 70.0,
+      "b_macro_ag5": 71.0,
+      "delta_ag5_pp": 1.0,
+      "p_ag5": 0.3245,
+      "per_ds": {
+        "musique": {
+          "a_r5": 66.25,
+          "b_r5": 66.0,
+          "delta_r5_pp": -0.25,
+          "p_r5": 0.7928
+        },
+        "2wiki": {
+          "a_r5": 94.0,
+          "b_r5": 94.25,
+          "delta_r5_pp": 0.25,
+          "p_r5": 0.8157
+        },
+        "hotpot": {
+          "a_r5": 98.0,
+          "b_r5": 98.0,
+          "delta_r5_pp": 0.0,
+          "p_r5": 1.0
+        }
+      }
+    },
+    "v13_stage7_to_stage8_3000": {
+      "a_macro_r5": 83.41,
+      "b_macro_r5": 87.32,
+      "delta_r5_pp": 3.91,
+      "p_r5": 0.0001,
+      "a_macro_ag5": 66.8,
+      "b_macro_ag5": 73.27,
+      "delta_ag5_pp": 6.47,
+      "p_ag5": 0.0001,
+      "per_ds": {
+        "musique": {
+          "a_r5": 62.96,
+          "b_r5": 70.13,
+          "delta_r5_pp": 7.18,
+          "p_r5": 0.0001
+        },
+        "2wiki": {
+          "a_r5": 93.17,
+          "b_r5": 95.47,
+          "delta_r5_pp": 2.3,
+          "p_r5": 0.0001
+        },
+        "hotpot": {
+          "a_r5": 94.1,
+          "b_r5": 96.35,
+          "delta_r5_pp": 2.25,
+          "p_r5": 0.0001
+        }
+      }
+    },
+    "skylake_vs_icelake_parity_300": {
+      "a_macro_r5": 86.39,
+      "b_macro_r5": 86.08,
+      "delta_r5_pp": -0.31,
+      "p_r5": 0.562,
+      "a_macro_ag5": 71.0,
+      "b_macro_ag5": 70.0,
+      "delta_ag5_pp": -1.0,
+      "p_ag5": 0.4519,
+      "per_ds": {
+        "musique": {
+          "a_r5": 65.42,
+          "b_r5": 66.25,
+          "delta_r5_pp": 0.83,
+          "p_r5": 0.4779
+        },
+        "2wiki": {
+          "a_r5": 96.25,
+          "b_r5": 94.0,
+          "delta_r5_pp": -2.25,
+          "p_r5": 0.0188
+        },
+        "hotpot": {
+          "a_r5": 97.5,
+          "b_r5": 98.0,
+          "delta_r5_pp": 0.5,
+          "p_r5": 0.4479
+        }
+      }
+    }
+  },
+  "complete": true
+}

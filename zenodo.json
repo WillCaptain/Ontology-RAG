@@ -1,8 +1,8 @@
 {
-  "title": "Ontology-RAG Reproducibility Artifact (v1.4.0): Zero-LLM Subject-Document Ontologies, Qwen3-Embedding-8B Benchmarks, Production VirtualSet Traversal, GCP Audits, and 100K pgvector",
+  "title": "Ontology-RAG Reproducibility Artifact (v1.5.0): Zero-LLM Subject-Document Ontologies, Qwen3-Embedding-8B Benchmarks, Matched LinearRAG, Mechanistic Logit & Sensitivity Audits, and Live 100K PG Multi-Hop Scaling",
   "upload_type": "dataset",
-  "publication_date": "2026-12-29",
-  "version": "1.4.0",
+  "publication_date": "2026-12-30",
+  "version": "1.5.0",
   "license": "Apache-2.0",
   "related_identifiers": [
     {
@@ -34,5 +34,5 @@
     "Provenance Reranking",
     "pgvector"
   ],
-  "description": "Complete reproducibility artifact (v1.4.0) accompanying 'Ontology-RAG: Zero-LLM-Index Subject-Document Ontologies and Receiver-Typed VirtualSet Traversal for Multi-Hop Reasoning'. Primary Qwen/Qwen3-Embedding-8B (1024d MRL) + bge-reranker-v2-m3 benchmarks across MuSiQue, 2WikiMultiHopQA, and HotpotQA (0 offline indexing LLM): zero-LLM Light Mode achieves 87.98% 3-benchmark Macro R@5 (87.93% on the disjoint 2,850 held-out split; 71.55% MuSiQue, 95.50% 2Wiki, 96.90% HotpotQA) and 69.45 F1 / 59.57% EM in controlled Fixed-Top-5 Reader QA (+13.89 pp R@5 and +10.46 F1 over matched Flat Dense, p=0.0001); Global-tau Auto Router (40% budget, tau=0.74) achieves 92.54% R@5 / 71.88 F1; production Heavy Mode (N=1,000) achieves 94.98% Macro R@5 and 74.06 F1 / 62.11% EM (85.93% MuSiQue, 99.77% 2Wiki, 99.25% HotpotQA). Also includes paired MuSiQue World A (0-LLM) vs. World B (10.3M-token LLM-rich, 72.07% R@5 / 55.01 F1, p=0.2192), complete 109M CPU portability & diagnostic ablation logs (87.32% Light / 94.23% Heavy, MultiHop-RAG N=2,255, Same-LLM thinking controls, GCP static repair, 100K pgvector), 793,490-tuple zero-LLM world snapshots, and zero-dependency ./reproduce.sh cryptographic verification."
+  "description": "Complete reproducibility artifact (v1.5.0) accompanying 'Ontology-RAG: Zero-LLM-Index Subject-Document Ontologies and Receiver-Typed VirtualSet Traversal for Multi-Hop Reasoning' (arXiv:2612.05414). Primary Qwen/Qwen3-Embedding-8B (1024d) + 568M bge-reranker-v2-m3 benchmarks across 3,000 Wikipedia queries (0 offline LLM): zero-LLM Light Mode achieves 87.98% 3-benchmark Macro R@5 (87.93% held-out 2,850; +13.89 pp over matched Flat Dense, p=0.0001) and 69.45 F1 / 59.57% EM; Auto Router (40%, tau=0.74) achieves 92.54% R@5 / 71.88 F1; Heavy Mode (N=1,000) achieves 94.98% R@5 / 74.06 F1; paired MuSiQue World A (0-LLM) vs World B (10.3M-token LLM-rich) confirms 99.3% retention (71.55% vs 72.07%, p=0.2192). v1.5.0 adds strictly matched-backbone LinearRAG (109M N=3,000: 83.41% vs 67.59%, +15.82 pp, p=0.0001 with 10.7x fewer index vectors; 109M+568M paired n=300: 86.39% vs 75.94%, +10.44 pp, p=0.0001), v1.3.0-aligned Stages 5-8 & paired provenance toggling (+4.75 pp R@5 / +9.67 pp AG@5, p=0.0001), direct Delta_ent logit audits across 235 hidden-bridge pairs (39.57% inversion -> 76.34% restored, +4.421 logits, p=0.0001), held-out +-20% sensitivity sweeps (0.86 pp graph/gate band) & minimal Hop-2 pruning (86.08% vs 86.08%, p=0.9879), pool- & metadata-matched MultiHop-RAG Hybrid+Rerank+Div. (N=2,255: 81.46% vs 82.66% Hits@4, p=0.0842; Light leads Hits@10 p=0.0001 while HRD leads AD@10 69.98% vs 57.83%), and live PostgreSQL HNSW+GIN+B-tree 2-3-hop join scaling across 11.7K-100K chunks / 2.76M tuples (1.56x latency growth at 8.6x scale), all verified by zero-dependency ./reproduce.sh."
 }

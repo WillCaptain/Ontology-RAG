@@ -3,7 +3,7 @@
 \label{app:protocols}
 
 \subsection{Runtime Configuration, Storage Backends, and Evaluation Protocols}
-All four benchmark worlds (\textbf{793,490} tuples across MuSiQue, 2WikiMultiHopQA, HotpotQA, and MultiHop-RAG) run inside Entitir's \texttt{OntologyWorld} over the 12-definition schema. The storage layer supports both SQLite (FTS5, B-tree FK indexes, and batched 400-ID \texttt{IN (...)} hydration on our 8-vCPU Xeon Platinum 8369B server) and PostgreSQL (\texttt{pgvector} \texttt{<=>} HNSW vector pushdown; our synthetic 100K-chunk scale benchmark in Table~VII Panel~C isolates HNSW \texttt{nearest} scaling without a GIN \texttt{to\_tsvector} index, leaving end-to-end GIN-indexed multi-hop \texttt{SubjectMention} join scaling at million-chunk scale to future work).
+All four benchmark worlds (\textbf{793,490} tuples across MuSiQue, 2WikiMultiHopQA, HotpotQA, and MultiHop-RAG) run inside Entitir's \texttt{OntologyWorld} over the 12-definition schema. The storage layer supports both SQLite (FTS5, B-tree FK indexes, and batched 400-ID \texttt{IN (...)} hydration) and PostgreSQL~16 (\texttt{pgvector} \texttt{<=>} HNSW vector pushdown + GIN \texttt{to\_tsvector} indexes on chunks and subjects + B-tree FK indexes, evaluated end-to-end across 11.7K--100K chunks / 320K--2.76M tuples in Table~VII Panel~C).
 
 Dense embeddings run via a pluggable OpenAI-compatible \texttt{/v1/embeddings} client configured with \texttt{Qwen/Qwen3-Embedding-8B} (1024d Matryoshka, query-instruction prefix, 4,096-entry query-embedding LRU cache) for our primary SOTA runs, and local loopback HTTP \texttt{BAAI/bge-base-en-v1.5} (109M, 768d, \textbf{\BgePassPerSec~passages/s} unbatched CPU HTTP) for self-contained CPU portability and controlled diagnostic ablations. \texttt{VirtualSet.rerank} uses \texttt{BAAI/bge-reranker-v2-m3} (568M, ONNX int8). Primary Heavy Mode and Reader QA runs use \texttt{deepseek-v4.1-flash-1214} at temperature $0.0$; archived matched-backbone CPU controls (Table~\ref{tab:cpu-portability}) use \texttt{deepseek-v4.1-flash-1017} across non-thinking and thinking-enabled ontology-free Flat-Agent baselines:
 \begin{itemize}
@@ -16,11 +16,11 @@ Tables~\ref{tab:rq2-granular}--\ref{tab:subtype-breakdown} detail the 8-stage \t
 
 \begin{table*}[t]
 \centering
-\caption{Granular 8-stage \texttt{VirtualSet} operator progression across all $3 \times 1{,}000 = 3{,}000$ Wikipedia queries, plus paired $n=300$ ($100{\times}3$) Observation~2 provenance-conditioning ablation ($\rho{=}0 \to 1$). Stages~1--7 and the $n{=}300$ pair share the initial \texttt{.take(32)->.take(14)} pool (where full Light Mode scored $86.48\%$, $+2.99$~pp over Stage~7); Stage~8 reflects the widened \mainlstref\ expression ($87.32\%$, $+0.84$~pp additional).}
+\caption{Granular 8-stage \texttt{VirtualSet} progression across all $3 \times 1{,}000 = 3{,}000$ Wikipedia queries (Stages~5--8 aligned to exact \mainlstref\ weights and pool), plus paired $n{=}300$ ($100{\times}3$) Observation~2 provenance toggling ($\rho{=}0 \to 1$) and \mainlstref\ pruning controls.}
 \label{tab:rq2-granular}
 \scriptsize
 \setlength{\tabcolsep}{3.0pt}
-\renewcommand{\arraystretch}{0.94}
+\renewcommand{\arraystretch}{0.92}
 \begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}Xcccccccc@{}}
 \toprule
 \texttt{VirtualSet} Stage & \textbf{MuSiQue R@5} & \textbf{2Wiki R@5} & \textbf{HotpotQA R@5} & \textbf{Macro R@2} & \textbf{Macro R@5} & \textbf{Macro R@10} & \textbf{Macro AG@5} & \textbf{Idx/Qry LLM} \\
@@ -29,20 +29,22 @@ Tables~\ref{tab:rq2-granular}--\ref{tab:subtype-breakdown} detail the 8-stage \t
 2. \texttt{+ Lexical FTS} (\texttt{Entitir Hybrid}) & \HybMuRFive & \HybTwRFive & \HybHpRFive & \HybMacroRTwo & \HybMacroRFive & \HybMacroRTen & \HybMacroAGFive & 0 / 0 \\
 3. \texttt{+ Hop-1 Subject q\_chunk} & \StepHopOneMuRFive & \StepHopOneTwRFive & \StepHopOneHpRFive & \StepHopOneMacroRTwo & \StepHopOneMacroRFive & \StepHopOneMacroRTen & \StepHopOneMacroAGFive & 0 / 0 \\
 4. \texttt{+ Hop-2 SubjectMention} (ungated) & \StepHopTwoUngMuRFive & \StepHopTwoUngTwRFive & \StepHopTwoUngHpRFive & \StepHopTwoUngMacroRTwo & \StepHopTwoUngMacroRFive & \StepHopTwoUngMacroRTen & \StepHopTwoUngMacroAGFive & 0 / 0 \\
-5. \texttt{+ Residual Gate} (\texttt{nearest/fts\_residual}) & \StepHopTwoGatMuRFive & \StepHopTwoGatTwRFive & \StepHopTwoGatHpRFive & \StepHopTwoGatMacroRTwo & \StepHopTwoGatMacroRFive & \StepHopTwoGatMacroRTen & \StepHopTwoGatMacroAGFive & 0 / 0 \\
-6. \texttt{+ Hop-3 \& DocumentLink} (pre-\texttt{mmr}) & \StepHopThrDocMuRFive & \StepHopThrDocTwRFive & \StepHopThrDocHpRFive & \StepHopThrDocMacroRTwo & \StepHopThrDocMacroRFive & \StepHopThrDocMacroRTen & \StepHopThrDocMacroAGFive & 0 / 0 \\
-7. \texttt{+ MMR} (\textbf{\texttt{Light Mode w/o rerank}}, 109M) & \LnrMuRFive & \LnrTwRFive & \LnrHpRFive & \LnrMacroRTwo & \textbf{\LnrMacroRFive} & \LnrMacroRTen & \LnrMacroAGFive & 0 / 0 \\
+5. \texttt{+ Residual Gate} (\mainlstref\ aligned) & \VThirStFiveMuRFive & \VThirStFiveTwRFive & \VThirStFiveHpRFive & \VThirStFiveMacroRTwo & \VThirStFiveMacroRFive & \VThirStFiveMacroRTen & \VThirStFiveMacroAGFive & 0 / 0 \\
+6. \texttt{+ Hop-3, DocLink \& Dense Guard} (pre-\texttt{mmr}) & \VThirStSixMuRFive & \VThirStSixTwRFive & \VThirStSixHpRFive & \VThirStSixMacroRTwo & \VThirStSixMacroRFive & \VThirStSixMacroRTen & \VThirStSixMacroAGFive & 0 / 0 \\
+7. \texttt{+ MMR} (\textbf{\texttt{Light Mode w/o rerank}}, 109M) & \VThirStSevenMuRFive & \VThirStSevenTwRFive & \VThirStSevenHpRFive & \VThirStSevenMacroRTwo & \textbf{\VThirStSevenMacroRFive} & \VThirStSevenMacroRTen & \VThirStSevenMacroAGFive & 0 / 0 \\
 8. \textbf{\texttt{+ Provenance Rerank}} (\textbf{Light Mode}, $N{=}3{,}000$) & \textbf{\LightMuRFive} & \textbf{\LightTwRFive} & \textbf{\LightHpRFive} & \textbf{\LightMacroRTwo} & \textbf{\LightMacroRFive} & \textbf{\LightMacroRTen} & \textbf{\LightMacroAGFive} & \textbf{0 / 0} \\
 \midrule
-Observation~2 ($n{=}300$ paired): \texttt{Unconditioned} ($\rho{=}0$) & \UncondMuRFive & \UncondTwRFive & \UncondHpRFive & \UncondMacroRTwo & \UncondMacroRFive & \UncondMacroRTen & \UncondMacroAGFive & 0 / 0 \\
-Observation~2 ($n{=}300$ paired): \textbf{\texttt{Provenance}} ($\rho{=}1$) & \textbf{\ProvMuRFive} & \textbf{\ProvTwRFive} & \textbf{\ProvHpRFive} & \textbf{\ProvMacroRTwo} & \textbf{\ProvMacroRFive} & \textbf{\ProvMacroRTen} & \textbf{\ProvMacroAGFive} & \textbf{0 / 0} \\
+Obs.~2 ($n{=}300$ paired, \mainlstref): \texttt{Unconditioned} ($\rho{=}0$) & \VThirProvOffMuRFive & \VThirProvOffTwRFive & \VThirProvOffHpRFive & \VThirProvOffMacroRTwo & \VThirProvOffMacroRFive & \VThirProvOffMacroRTen & \VThirProvOffMacroAGFive & 0 / 0 \\
+Obs.~2 ($n{=}300$ paired, \mainlstref): \textbf{\texttt{Provenance}} ($\rho{=}1$) & \textbf{\VThirProvOnMuRFive} & \textbf{\VThirProvOnTwRFive} & \textbf{\VThirProvOnHpRFive} & \textbf{\VThirProvOnMacroRTwo} & \textbf{\VThirProvOnMacroRFive} & \textbf{\VThirProvOnMacroRTen} & \textbf{\VThirProvOnMacroAGFive} & \textbf{0 / 0} \\
+Pruning ($n{=}300$ paired): \texttt{Pruned -Hop1} ($p{=}\VThirPrunNoHopOnePval$) & \VThirPrunNoHopOneMuRFive & \VThirPrunNoHopOneTwRFive & \VThirPrunNoHopOneHpRFive & \VThirPrunNoHopOneMacroRTwo & \VThirPrunNoHopOneMacroRFive & \VThirPrunNoHopOneMacroRTen & \VThirPrunNoHopOneMacroAGFive & 0 / 0 \\
+Pruning ($n{=}300$ paired): \texttt{Minimal Hop-2 Only} ($p{=}\VThirMinHopTwoPval$) & \VThirMinHopTwoMuRFive & \VThirMinHopTwoTwRFive & \VThirMinHopTwoHpRFive & \VThirMinHopTwoMacroRTwo & \VThirMinHopTwoMacroRFive & \VThirMinHopTwoMacroRTen & \VThirMinHopTwoMacroAGFive & 0 / 0 \\
 \bottomrule
 \end{tabularx}
 \end{table*}
 
 \begin{table*}[t]
 \centering
-\caption{Per-category \texttt{Hits@4}, \texttt{StrictFact@4}, and \texttt{AllDocs@10} across all $N=2{,}255$ answerable MultiHop-RAG queries (\emph{Inference} $816$, \emph{Comparison} $856$, \emph{Temporal} $583$), plus stratified $n=300$ Light vs.\ Heavy Mode reference.}
+\caption{Per-category \texttt{Hits@4}, \texttt{StrictFact@4}, and \texttt{AllDocs@10} across all $N=2{,}255$ answerable MultiHop-RAG queries (\emph{Inference} $816$, \emph{Comparison} $856$, \emph{Temporal} $583$), including strictly pool- and metadata-matched \texttt{Hybrid+Rerank+Div.} and stratified $n=300$ Heavy Mode reference.}
 \label{tab:multihop-cat}
 \renewcommand{\arraystretch}{0.92}
 \resizebox{\textwidth}{!}{%
@@ -55,7 +57,7 @@ Observation~2 ($n{=}300$ paired): \textbf{\texttt{Provenance}} ($\rho{=}1$) & \t
 \texttt{Entitir Flat Dense} (\texttt{chunks.nearest}, $N{=}2{,}255$) & \MHFullFlatHitsFour & \MHFullFlatSFfour & \MHFullFlatADten & \MHFullFlatInfHitsFour & \MHFullFlatInfSFfour & \MHFullFlatInfADten & \MHFullFlatCompHitsFour & \MHFullFlatCompSFfour & \MHFullFlatCompADten & \MHFullFlatTempHitsFour & \MHFullFlatTempSFfour & \MHFullFlatTempADten \\
 \texttt{Parent-Boosted Tree} ($\alpha{=}0.35$, Obs.~1, $N{=}2{,}255$) & \MHFullTreeHitsFour & \MHFullTreeSFfour & \MHFullTreeADten & \MHFullTreeInfHitsFour & \MHFullTreeInfSFfour & \MHFullTreeInfADten & \MHFullTreeCompHitsFour & \MHFullTreeCompSFfour & \MHFullTreeCompADten & \MHFullTreeTempHitsFour & \MHFullTreeTempSFfour & \MHFullTreeTempADten \\
 \texttt{Entitir Hybrid} (\texttt{nearest} + \texttt{fts}, $N{=}2{,}255$) & \MHFullHybHitsFour & \MHFullHybSFfour & \MHFullHybADten & \MHFullHybInfHitsFour & \MHFullHybInfSFfour & \MHFullHybInfADten & \MHFullHybCompHitsFour & \MHFullHybCompSFfour & \MHFullHybCompADten & \MHFullHybTempHitsFour & \MHFullHybTempSFfour & \MHFullHybTempADten \\
-\texttt{Entitir Hybrid+Rerank+Div.} (No Onto., $N{=}2{,}255$) & \MHFullHrdHitsFour & \MHFullHrdSFfour & \textbf{\MHFullHrdADten} & \MHFullHrdInfHitsFour & \MHFullHrdInfSFfour & \textbf{\MHFullHrdInfADten} & \MHFullHrdCompHitsFour & \MHFullHrdCompSFfour & \textbf{\MHFullHrdCompADten} & \MHFullHrdTempHitsFour & \MHFullHrdTempSFfour & \textbf{\MHFullHrdTempADten} \\
+\texttt{Entitir Hybrid+Rerank+Div.} (Matched Pool+Meta, No Onto.) & \FairHrdHitsFour & \FairHrdSFfour & \textbf{\FairHrdADten} & \FairHrdInfHitsFour & \FairHrdInfSFfour & \textbf{\FairHrdInfADten} & \FairHrdCompHitsFour & \FairHrdCompSFfour & \textbf{\FairHrdCompADten} & \FairHrdTempHitsFour & \FairHrdTempSFfour & \textbf{\FairHrdTempADten} \\
 \texttt{Ontology-RAG Light Mode w/o rerank} ($N{=}2{,}255$) & \MHFullLnrHitsFour & \MHFullLnrSFfour & \MHFullLnrADten & \MHFullLnrInfHitsFour & \MHFullLnrInfSFfour & \MHFullLnrInfADten & \MHFullLnrCompHitsFour & \MHFullLnrCompSFfour & \MHFullLnrCompADten & \MHFullLnrTempHitsFour & \MHFullLnrTempSFfour & \MHFullLnrTempADten \\
 \textbf{Ontology-RAG Light Mode} (\mainlstref, $N{=}2{,}255$) & \textbf{\MHFullLightHitsFour} & \textbf{\MHFullLightSFfour} & \MHFullLightADten & \textbf{\MHFullLightInfHitsFour} & \textbf{\MHFullLightInfSFfour} & \MHFullLightInfADten & \textbf{\MHFullLightCompHitsFour} & \textbf{\MHFullLightCompSFfour} & \MHFullLightCompADten & \textbf{\MHFullLightTempHitsFour} & \textbf{\MHFullLightTempSFfour} & \MHFullLightTempADten \\
 \bottomrule
@@ -66,17 +68,19 @@ Observation~2 ($n{=}300$ paired): \textbf{\texttt{Provenance}} ($\rho{=}1$) & \t
 
 \begin{table*}[t]
 \centering
-\caption{Compact 109M CPU-Only Portability (\texttt{bge-base-en-v1.5}, 768d) and Controlled Same-LLM Flat-Agent Ablation ($n{=}300$ paired: non-thinking vs.\ thinking-enabled ontology-free \texttt{Hybrid+Rerank} against paired Heavy Mode).}
+\caption{Compact 109M CPU Portability (\texttt{bge-base-en-v1.5}, 768d), Strictly Matched-Backbone \texttt{LinearRAG} (ICLR'26), and Controlled Same-LLM Flat-Agent Ablation ($n{=}300$ paired).}
 \label{tab:cpu-portability}
 \scriptsize
-\setlength{\tabcolsep}{3.5pt}
+\setlength{\tabcolsep}{3.2pt}
 \renewcommand{\arraystretch}{0.90}
 \begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}Xcccccc@{}}
 \toprule
-109M CPU Diagnostic / Controlled Ablation Mode & Idx / Qry LLM & MuSiQue R@5 & 2Wiki R@5 & HotpotQA R@5 & \textbf{Macro R@5} & \textbf{QA F1 (EM)} \\
+109M CPU Diagnostic / Controlled Ablation Mode & Idx / Qry LLM & MuSiQue R@5 & 2Wiki R@5 & HotpotQA R@5 & \textbf{Macro R@5} & \textbf{QA F1 (EM) / Notes} \\
 \midrule
+\texttt{LinearRAG} (Matched 109M, $N{=}3{,}000$; \LinRagTotalVecsK~K vecs = \LinRagVecRatio$\times$) & 0 / 0 & \LinRagMuRFive & \LinRagTwRFive & \LinRagHpRFive & \LinRagMacroRFive & \LinRagHeldRFive\% held-out \\
+\texttt{LinearRAG + 568M Rerank + Div.} (Matched, $n{=}300$ paired) & 0 / 0 & \LinRagRrMuRFive & \LinRagRrTwRFive & \LinRagRrHpRFive & \LinRagRrMacroRFive & vs.\ \LinRagRrLightPairedRFive\% Light ($p{=}\LinRagRrPvalLight$) \\
 \texttt{Flat Dense + 568M Rerank} (109M CPU, $N{=}3{,}000$) & 0 / 0 & \FlatRrMuRFive & \FlatRrTwRFive & \FlatRrHpRFive & \FlatRrMacroRFive & -- \\
-\texttt{Light Mode w/o rerank} (109M CPU only, $N{=}3{,}000$) & 0 / 0 & \LnrMuRFive & \LnrTwRFive & \LnrHpRFive & \LnrMacroRFive & \LnrMacroFOne\ (\LnrMacroEM) \\
+\texttt{Light Mode w/o rerank} (109M CPU, \mainlstref\ aligned, $N{=}3{,}000$) & 0 / 0 & \VThirStSevenMuRFive & \VThirStSevenTwRFive & \VThirStSevenHpRFive & \VThirStSevenMacroRFive & \LnrMacroFOne\ (\LnrMacroEM)$^{\dagger}$ \\
 \textbf{Light Mode} (109M CPU portability, $N{=}3{,}000$; \HeldLightMacroRFive\% held-out) & \textbf{0 / 0} & \LightMuRFive & \LightTwRFive & \LightHpRFive & \textbf{\LightMacroRFive} & \textbf{\LightMacroFOne\ (\LightMacroEM)} \\
 \textbf{Heavy Mode} (109M CPU portability, $N{=}1{,}000$) & \textbf{0} / $\le 5$r & \HeavyMuRFive & \HeavyTwRFive & \HeavyHpRFive & \textbf{\HeavyMacroRFive} & \textbf{\HeavyMacroFOne\ (\HeavyMacroEM)} \\
 \midrule
@@ -85,6 +89,43 @@ Observation~2 ($n{=}300$ paired): \textbf{\texttt{Provenance}} ($\rho{=}1$) & \t
 \textbf{Heavy Mode} (paired $n{=}300$; \HeavyPairedThreeHMacroAGFive\% vs.\ \SameLLMThinkMacroAGFive\% AG@5, $p{=}\PvalHeavyVsSameLLMThinkRFive$) & \textbf{0} / $\le 5$r & \textbf{\HeavyPairedThreeHMuRFive} & \textbf{\HeavyPairedThreeHTwRFive} & \textbf{\HeavyPairedThreeHHpRFive} & \textbf{\HeavyPairedThreeHMacroRFive} & \textbf{\HeavyPairedThreeHMacroFOne\ (\HeavyPairedThreeHMacroEM)} \\
 \bottomrule
 \end{tabularx}
+\vspace{1.5pt}\par\noindent\parbox{\textwidth}{\raggedright\footnotesize $^{\dagger}$Controlled Reader QA for \texttt{Light w/o rerank} was evaluated on the initial-pool run (\LnrMacroRFive\% R@5).}
+\end{table*}
+
+\begin{table*}[t]
+\centering
+\caption{Direct Observation~2 $\Delta_{\mathrm{ent}}$ logit audit (\DentNPairs\ hidden-bridge pairs, \texttt{bge-reranker-v2-m3}) and held-out $\pm 20\%$ weight sensitivity sweep ($n{=}300$, \texttt{idx 100..199}, zero rerank; baseline \SensBaseRFive\% R@5).}
+\label{tab:mech-sens}
+\scriptsize
+\setlength{\tabcolsep}{3.5pt}
+\renewcommand{\arraystretch}{0.90}
+\begin{minipage}[t]{0.52\textwidth}
+\centering
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+\textbf{Obs.~2 Logit Audit} & Pairs & Inv.\% & Rest.\% & $\Delta z_{\mathrm{CE}}$ & Win\% (U$\to$P) \\
+\midrule
+MuSiQue & \DentMuN & \DentMuInv & \DentMuRest & +\DentMuLift & \DentMuWinU$\to$\DentMuWinP \\
+2WikiMultiHopQA & \DentTwN & \DentTwInv & \DentTwRest & +\DentTwLift & \DentTwWinU$\to$\DentTwWinP \\
+HotpotQA & \DentHpN & \DentHpInv & \DentHpRest & +\DentHpLift & \DentHpWinU$\to$\DentHpWinP \\
+\textbf{Pooled ($p{=}\DentWinPval$)} & \textbf{\DentNPairs} & \textbf{\DentInvRate} & \textbf{\DentRestoredPct} & \textbf{+\DentLift} & \textbf{\DentWinUncond$\to$\DentWinProv} \\
+\bottomrule
+\end{tabular}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.46\textwidth}
+\centering
+\begin{tabular}{@{}lccc@{}}
+\toprule
+\textbf{Held-Out $\pm 20\%$ Sweep} & $-20\%$ & Base & $+20\%$ \\
+\midrule
+$w_{\mathrm{hop2}}$ ($0.64 / 0.80 / 0.96$) & \SensHopTwoLo & \SensBaseRFive & \SensHopTwoHi \\
+$w_{\mathrm{hop3}}$ ($0.40 / 0.50 / 0.60$) & \SensHopThrLo & \SensBaseRFive & \SensHopThrHi \\
+$w_{\mathrm{guard}}$ ($0.16 / 0.20 / 0.24$) & \SensGuardLo & \SensBaseRFive & \SensGuardHi \\
+$\text{gate}_{\mathrm{base}}$ ($0.16 / 0.20 / 0.24$) & \SensGateLo & \SensBaseRFive & \SensGateHi \\
+$w_{\mathrm{vec}}/w_{\mathrm{lex}}$ (60/40 vs.\ 90/10) & \SensVecLexLo & \SensBaseRFive & \SensVecLexHi \\
+\bottomrule
+\end{tabular}
+\end{minipage}
 \end{table*}
 
 \begin{table*}[t]

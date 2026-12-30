@@ -172,7 +172,7 @@ def main() -> int:
     assert_close(macro_light_r5, float(macros["LightMacroRFive"]), "Light Mode N=3,000 Macro R@5")
     assert_close(macro_held_r5, float(macros["HeldLightMacroRFive"]), "Light Mode N=2,850 Held-Out Macro R@5")
     print(
-        f"[1/7] Light Mode Raw pred[] Re-Scoring (N=3,000 / 2,850 held-out): "
+        f"[1/8] Light Mode Raw pred[] Re-Scoring (N=3,000 / 2,850 held-out): "
         f"MuSiQue={ds_r5['musique']:.2f}%, 2Wiki={ds_r5['2wiki']:.2f}%, Hotpot={ds_r5['hotpot']:.2f}% "
         f"-> Macro R@5={macro_light_r5:.2f}% (Held-Out={macro_held_r5:.2f}%, R@2={macro_light_r2:.2f}%)"
     )
@@ -202,7 +202,7 @@ def main() -> int:
     assert_close(qa_scores["Flat Dense"][0], float(macros["FlatMacroEM"]), "Reader QA Flat Dense Macro EM")
     assert_close(qa_scores["Light Mode"][0], float(macros["LightMacroEM"]), "Reader QA Light Mode Macro EM")
     print(
-        f"[2/7] Controlled Reader QA Raw String Re-Scoring (9,000 evals): "
+        f"[2/8] Controlled Reader QA Raw String Re-Scoring (9,000 evals): "
         f"Flat={qa_scores['Flat Dense'][1]:.2f} F1 ({qa_scores['Flat Dense'][0]:.2f}% EM) -> "
         f"Light={qa_scores['Light Mode'][1]:.2f} F1 ({qa_scores['Light Mode'][0]:.2f}% EM; "
         f"+{qa_scores['Light Mode'][1]-qa_scores['Flat Dense'][1]:.2f} F1)"
@@ -259,7 +259,7 @@ def main() -> int:
     macro_th_r5 = sum(th_r5_ds) / 3.0
     assert_close(macro_th_r5, float(macros["SameLLMThinkMacroRFive"]), "Thinking-Enabled Same-LLM Macro R@5")
     print(
-        f"[3/7] Heavy Mode, Thinking-Enabled Flat-Agent & Global-tau Router Re-Scoring: "
+        f"[3/8] Heavy Mode, Thinking-Enabled Flat-Agent & Global-tau Router Re-Scoring: "
         f"Heavy Macro R@5={macro_heavy_r5:.2f}% ({macro_heavy_f1:.2f} F1, {macro_heavy_em:.2f}% EM); "
         f"Thinking Flat-Agent (n=300) Macro R@5={macro_th_r5:.2f}%; "
         f"Global Router (esc={100.0*total_esc/total_paired:.1f}%) Macro R@5={macro_rout40_r5:.2f}%"
@@ -296,7 +296,7 @@ def main() -> int:
     assert_close(re_mh_heavy["all_docs_10"], float(macros["MHHeavyADten"]), "MultiHop-RAG n=300 Heavy AllDocs@10 (raw re-score)")
     assert_close(re_mh_heavy["map_10"], float(macros["MHHeavyMAP"]), "MultiHop-RAG n=300 Heavy MAP@10 (raw re-score)")
     print(
-        f"[4/7] MultiHop-RAG Raw-Tuple Re-Scoring & Prop. 1 (N=2,255 Light + n=300 Heavy): "
+        f"[4/8] MultiHop-RAG Raw-Tuple Re-Scoring & Prop. 1 (N=2,255 Light + n=300 Heavy): "
         f"Light Hits@4={re_mh_light['hits_4']:.2f}%, StrictFact@4={re_mh_light['strict_fact_4']:.2f}%, "
         f"AllDocs@10={re_mh_light['all_docs_10']:.2f}% (vs Hybrid+Rerank+Div {v_hrd['hits_4']:.2f}%/{v_hrd['all_docs_10']:.2f}% AD@10; "
         f"Prop.1 Tree AD@10: {v_flat['all_docs_10']:.2f}%->{v_tree35['all_docs_10']:.2f}%->{v_tree50['all_docs_10']:.2f}%; "
@@ -312,7 +312,7 @@ def main() -> int:
     pg_row = pg_100k["pgvector_vs_sqlite_scale"]["100000"]
     assert_close(pg_row["pg_hnsw_nearest_p50_ms"], 209.85, "100K pgvector HNSW p50 ms", tol=0.2)
     print(
-        f"[5/7] Cold-Start GCP (~this) & 100K pgvector Audits: "
+        f"[5/8] Cold-Start GCP (~this) & 100K pgvector Audits: "
         f"Syntax Repair={gcp_rep['with_gcp_repair_notes_ok']}/{gcp_rep['paired_repair_trials']} ({gcp_rep['with_gcp_repair_notes_pct']:.2f}% vs {gcp_rep['without_repair_notes_pct']:.2f}% untyped); "
         f"Strict Pre-DB R@5={gcp_rag['macro_summary']['without_gcp']['recall_5']:.2f}%->{gcp_rag['macro_summary']['with_gcp']['recall_5']:.2f}%; "
         f"100K pgvector p50={pg_row['pg_hnsw_nearest_p50_ms']:.2f}ms (vs SQLite {pg_row['sqlite_scan_nearest_p50_ms']:.2f}ms)"
@@ -344,7 +344,7 @@ def main() -> int:
                     mention_count += 1
     assert len(subj_catalog) >= 400 and mention_count >= 1000
     print(
-        f"[6/7] Live Zero-LLM 12-Class Subject Extractor Smoke Test (200 raw passages, 0 LLM calls): "
+        f"[6/8] Live Zero-LLM 12-Class Subject Extractor Smoke Test (200 raw passages, 0 LLM calls): "
         f"extracted {len(subj_catalog)} canonical Subjects & {mention_count} sentence-scoped SubjectMentions"
     )
 
@@ -384,14 +384,70 @@ def main() -> int:
     assert_close(sum(q3_hv_r5.values()) / 3.0, float(macros["QHeavyMacroRFive"]), "Qwen3 Heavy Mode Macro R@5")
     assert_close(sum(q3_hv_f1.values()) / 3.0, float(macros["QHeavyMacroFOne"]), "Qwen3 Heavy Mode Macro F1", tol=0.08)
     print(
-        f"[7/7] Primary v1.4.0 Qwen3-Embedding-8B @ 1024d Raw Re-Scoring (10,000+ evals): "
+        f"[7/8] Primary v1.4.0 Qwen3-Embedding-8B @ 1024d Raw Re-Scoring (10,000+ evals): "
         f"Flat={sum(q3_fl_r5.values())/3:.2f}% ({sum(q3_qa_fl_f1.values())/3:.2f} F1) -> "
         f"Light={sum(q3_li_r5.values())/3:.2f}% ({sum(q3_qa_li_f1.values())/3:.2f} F1; Held-Out={sum(q3_held_r5.values())/3:.2f}%) -> "
         f"Heavy={sum(q3_hv_r5.values())/3:.2f}% ({sum(q3_hv_f1.values())/3:.2f} F1); "
         f"MuSiQue World B={wb_r5:.2f}% ({wb_f1:.2f} F1)"
     )
+
+    # 8. From-Scratch Re-Scoring of v1.5.0 Matched LinearRAG (N=3,000 / n=300), v1.3.0 Stages 5-7, & Fair MultiHop HRD (N=2,255)
+    lr_pq = json.load(gzip.open(RESULTS_DIR / "live_tkde_r2_linearrag_matched_3000_pq.json.gz", "rt", encoding="utf-8"))
+    lr109_r5, lrrr_r5 = {}, {}
+    for ds in ("musique", "2wiki", "hotpot"):
+        rows109 = lr_pq[ds]["linear_109m"]
+        rowsrr = lr_pq[ds]["linear_rerank"]
+        assert len(rows109) == 1000 and len(rowsrr) == 100
+        lr109_r5[ds] = sum(100.0 * recall_at_k([int(x) for x in r["pred"]], gold_maps[ds][int(r["idx"])], 5) for r in rows109) / 1000.0
+        lrrr_r5[ds] = sum(100.0 * recall_at_k([int(x) for x in r["pred"]], gold_maps[ds][int(r["idx"])], 5) for r in rowsrr) / 100.0
+    assert_close(sum(lr109_r5.values()) / 3.0, float(macros["LinRagMacroRFive"]), "LinearRAG 109M Macro R@5")
+    assert_close(sum(lrrr_r5.values()) / 3.0, float(macros["LinRagRrMacroRFive"]), "LinearRAG+568M Macro R@5")
+
+    b2_pq = json.load(gzip.open(RESULTS_DIR / "live_tkde_r2_v13_ablations_per_query.json.gz", "rt", encoding="utf-8"))
+    st7_r5 = {
+        ds: sum(100.0 * recall_at_k([int(x) for x in r["pred"]], gold_maps[ds][int(r["idx"])], 5) for r in b2_pq["v13_stage7_light_no_rerank_3000"]["per_query"][ds]) / 1000.0
+        for ds in ("musique", "2wiki", "hotpot")
+    }
+    prov_on_r5 = {
+        ds: sum(100.0 * recall_at_k([int(x) for x in r["pred"]], gold_maps[ds][int(r["idx"])], 5) for r in b2_pq["v13_prov_on_300"]["per_query"][ds]) / 100.0
+        for ds in ("musique", "2wiki", "hotpot")
+    }
+    assert_close(sum(st7_r5.values()) / 3.0, float(macros["VThirStSevenMacroRFive"]), "v1.3.0 Stage 7 Macro R@5")
+    assert_close(sum(prov_on_r5.values()) / 3.0, float(macros["VThirProvOnMacroRFive"]), "v1.3.0 Prov-On n=300 Macro R@5")
+
+    mh_raw_qs = json.load(gzip.open(ART_DIR / "benchmarks/MultiHopRAG_2255.json.gz", "rt", encoding="utf-8"))
+    fhrd_tr = json.load(gzip.open(RESULTS_DIR / "live_tkde_r2_mh_fair_hrd_trajectories.json.gz", "rt", encoding="utf-8"))
+    t_pool = fhrd_tr["tuples"]
+    fhrd_rows = fhrd_tr["fair_hrd_2255"]
+    assert len(fhrd_rows) == 2255
+    f_h4 = f_ad10 = 0
+    for row in fhrd_rows:
+        qobj = mh_raw_qs[int(row["orig_idx"])]
+        evs = qobj.get("evidence_list") or []
+        gdocs = list(dict.fromkeys((ev.get("title") or "").strip().lower() for ev in evs if ev.get("title")))
+        gevs = [((ev.get("title") or "").strip().lower(), "".join(str(ev.get("fact", "")).lower().split())) for ev in evs]
+        tups = [t_pool[tid] for tid in row["tids"]]
+        if gdocs and all(gd in {str(t[1]).strip().lower() for t in tups[:10]} for gd in gdocs):
+            f_ad10 += 1
+        hit4 = False
+        for t in tups[:4]:
+            cdoc = str(t[1]).strip().lower()
+            cws = "".join(str(t[2]).lower().split())
+            if any(cdoc == gd and gf and (gf[:45] in cws or cws[:45] in gf) for gd, gf in gevs):
+                hit4 = True
+                break
+        if hit4:
+            f_h4 += 1
+    assert_close(100.0 * f_h4 / 2255.0, float(macros["FairHrdHitsFour"]), "Fair MultiHop HRD Hits@4")
+    assert_close(100.0 * f_ad10 / 2255.0, float(macros["FairHrdADten"]), "Fair MultiHop HRD AllDocs@10")
+    print(
+        f"[8/8] v1.5.0 Rigor Controls Raw Re-Scoring: "
+        f"LinearRAG 109M={sum(lr109_r5.values())/3:.2f}% / +568M={sum(lrrr_r5.values())/3:.2f}%; "
+        f"v1.3.0 Stage7={sum(st7_r5.values())/3:.2f}% / ProvOn300={sum(prov_on_r5.values())/3:.2f}%; "
+        f"Fair MultiHop HRD (N=2,255) Hits@4={100.0*f_h4/2255:.2f}% / AD@10={100.0*f_ad10/2255:.2f}%"
+    )
     print("=" * 80)
-    print(f"ALL 7/7 RAW-TRAJECTORY & ZERO-LLM EXTRACTION REPRODUCTION GATES PASSED ({time.time() - t0:.2f}s).")
+    print(f"ALL 8/8 RAW-TRAJECTORY & ZERO-LLM EXTRACTION REPRODUCTION GATES PASSED ({time.time() - t0:.2f}s).")
     return 0
 
 
