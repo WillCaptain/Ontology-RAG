@@ -1,6 +1,6 @@
 {
   "experiment": "Exp D: End-to-End PostgreSQL HNSW + GIN FTS + B-Tree Multi-Hop SubjectMention Join Scaling",
-  "host": "47.98.157.109 (4-vCPU Xeon Platinum, PostgreSQL 16 + pgvector 1.0.0 HNSW + GIN FTS)",
+  "host": "4-vCPU Xeon Platinum (PostgreSQL 16 + pgvector 1.0.0 HNSW + GIN FTS)",
   "n_eval_queries": 30,
   "scales": {
     "11656": {

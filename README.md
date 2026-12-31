@@ -7,7 +7,7 @@
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24768576.svg)](https://doi.org/10.5281/zenodo.24768576)
 [![Paper PDF](https://img.shields.io/badge/Paper-PDF_(14p)-dc2626.svg)](main.pdf)
 [![Supplement PDF](https://img.shields.io/badge/Supplement-PDF_(4p)-0284c7.svg)](supplement.pdf)
-[![Artifact Verified](https://img.shields.io/badge/Artifact-85%2F85_SHA--256_Verified-059669.svg)](artifact/MANIFEST.json)
+[![Artifact Verified](https://img.shields.io/badge/Artifact-90%2F90_SHA--256_Verified-059669.svg)](artifact/MANIFEST.json)
 [![License](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
 
 > **Paper:** [arXiv:2612.05414](https://arxiv.org/abs/2612.05414) · [Interactive HTML](https://arxiv.org/html/2612.05414) · [HF Paper Page](https://huggingface.co/papers/2612.05414) · [14-page IEEE TKDE PDF](main.pdf) · [4-page Supplement](supplement.pdf) · **Data:** [HF Dataset](https://huggingface.co/datasets/will-zhang/Ontology-RAG) · [Zenodo Concept DOI](https://doi.org/10.5281/zenodo.24768576)
@@ -32,7 +32,7 @@ Official code, 12-definition executable schema, zero-LLM world snapshots (`793,4
 | `LightRAG` / `GraphRAG` | API | 152M tokens | 1+ calls | — | — | — | — | 55.2 (44.6%) |
 
 - **Zero-LLM vs. LLM-Rich Indexing Ablation (`MuSiQue N = 1,000`, `Qwen3-8B @ 1024d`):** Compiling an optional LLM-enriched ontology (World B: `10.3M` Flash tokens generating 72 semantic topic folders, document summaries, and `113.9K` cross-document links) scores `72.07%` R@5 / `55.01` F1 (`44.80%` EM) vs. `71.55%` R@5 / `54.09` F1 (`43.80%` EM) for our zero-LLM spine (World A; paired bootstrap $p = 0.2192$ R@5, $p = 0.3171$ F1) — proving zero-LLM indexing captures **99.3%** of retrieval accuracy at `$0` offline LLM cost.
-- **Strictly Matched-Backbone `LinearRAG` Control (`BAAI/bge-base-en-v1.5` 109M):** Under identical stored passage vectors (`N = 3,000`), zero-rerank `Light Mode w/o rerank` (**`83.41%`**) outperforms matched `LinearRAG` (**`67.59%`**) by **`+15.82 pp`** ($p = 0.0001$; `+15.80 pp` on 2,850 held-out) while indexing **`10.7x` fewer dense vectors** (`27.6K` passages vs. `295.7K` passage+sentence+entity vectors). Adding the identical 568M cross-encoder + `diversify` ($n = 300$ paired), Light Mode (**`86.39%`**) still beats matched `LinearRAG + Rerank + Div.` (**`75.94%`**) by **`+10.44 pp`** ($p = 0.0001$; `+16.33 pp` `AllGold@5`; held-out $n = 150$: `+7.33 pp`, $p = 0.0004$).
+- **Strictly Matched-Backbone `LinearRAG` Control (`BAAI/bge-base-en-v1.5` 109M):** Under identical stored passage vectors (`N = 3,000`, using `spacy en_core_web_sm` and unmodified official PPR/threshold defaults $\theta = 0.5$; official `LinearRAG` uses `en_core_web_trf` on `MPNet`), zero-rerank `Light Mode w/o rerank` (**`83.41%`**) outperforms matched `LinearRAG` (**`67.59%`**) by **`+15.82 pp`** ($p = 0.0001$; `+15.80 pp` on 2,850 held-out) while indexing **`10.7x` fewer dense vectors** (`27.6K` passages vs. `295.7K` passage+sentence+entity vectors). Adding the identical 568M cross-encoder + `diversify` ($n = 300$ paired), Light Mode (**`86.39%`**) still beats matched `LinearRAG + Rerank + Div.` (**`75.94%`**) by **`+10.44 pp`** ($p = 0.0001$; `+16.33 pp` `AllGold@5`; held-out $n = 150$: `+7.33 pp`, $p = 0.0004$).
 - **CPU-Only Portability & MultiHop-RAG (`N = 2,255` News Queries):** Swapping only the pluggable `/v1/embeddings` endpoint to local 109M CPU `BAAI/bge-base-en-v1.5` (768d) retains **`87.32%` Light Mode / `94.23%` Heavy Mode** Macro R@5 (`+13.90 pp` over `Flat Dense + Rerank`), and executes unmodified on MultiHop-RAG (`N = 2,255`) at **`82.66%` `Hits@4` (`92.24%` `Hits@10`)** vs. **`81.46%` `Hits@4` (`89.62%` `Hits@10`, `69.98%` `AD@10`)** for strictly pool- and metadata-matched ontology-free `Hybrid+Rerank+Div.` ($p = 0.0842$ `Hits@4`, $p = 0.0001$ `Hits@10`, $p = 0.0001$ `AD@10`), while Heavy Mode reaches **`93.00%` `Hits@4` (`100.00%` `DocHits@10`)** ($n = 300$).
 - **Controlled Protocol Note:** Published baselines above are cited verbatim from prior papers with different encoders/readers and no 568M cross-encoder. Under our matched `Qwen3-8B @ 1024d` backbone (`N = 3,000`), zero-LLM Light Mode gains **`+13.89 pp` macro R@5** (`74.09% -> 87.98%`, $p = 0.0001$) and **`+10.46` F1 / `+9.50 pp` EM** (`58.99 -> 69.45` F1) over `Flat Dense` with the identical fixed-top-5 `deepseek-v4.1-flash-1214` reader (`temp=0.0`).
 
@@ -58,7 +58,7 @@ cd Ontology-RAG
 
 `./reproduce.sh` executes three independent verification & from-scratch reproduction suites:
 
-1. **`python3 artifact/scripts/verify_paper_tables.py`** — Mechanically verifies `85/85` SHA-256 file digests in `artifact/MANIFEST.json`, 12-definition Spine parity (`spine_v3_subject_definitions.json`), 4 zero-LLM world tuple counts (`793,490` tuples), `1,013` auto-generated LaTeX macros (`sections/00-metrics.tex`), cross-references, and `main.pdf` (`14` pages) / `supplement.pdf` (`4` pages) gates.
+1. **`python3 artifact/scripts/verify_paper_tables.py`** — Mechanically verifies `90/90` SHA-256 file digests in `artifact/MANIFEST.json`, 12-definition Spine parity (`spine_v3_subject_definitions.json`), 4 zero-LLM world tuple counts (`793,490` tuples), `1,021` auto-generated LaTeX macros (`sections/00-metrics.tex`), cross-references, and `main.pdf` (`14` pages) / `supplement.pdf` (`4` pages) gates.
 2. **`python3 artifact/scripts/reproduce_zero_llm_graphs.py`** — Deterministically rebuilds the MuSiQue zero-LLM document/passage/IDF-wikilink ontology graph (`9,838` docs, `11,656` passages, `8,583` links) bit-for-bit from raw `artifact/benchmarks/*.json.gz` (`0` LLM calls, `0` APIs) and verifies MultiHop-RAG world alignment (`609` articles, `6,660` chunks, `2,255` queries).
 3. **`python3 artifact/scripts/reproduce_from_raw_trajectories.py`** — Ignores cached summary floats and **recomputes all headline metrics from scratch** directly from raw ground-truth `artifact/benchmarks/*.json.gz` + per-query `pred[]` / chunk-tuple lists and raw `ans` strings across **all `6,555` core queries** (`3,000` Wikipedia Light + `2,850` held-out, `9,000` Reader QA, `1,000` Wikipedia Heavy + `300` Thinking-Enabled Same-LLM Flat-Agent + Global-$\tau$ Router, `2,255` MultiHop-RAG Light + `300` MultiHop-RAG Heavy from `live_v3_multihop_trajectories.json.gz`, `202` GCP `ExpressionDiagnosis` repair trials + `450` strict pre-DB chains, `100K` `pgvector` HNSW, and live zero-LLM 12-class `Subject` + `SubjectMention` extraction).
 
@@ -87,7 +87,7 @@ Multi-hop retrieval-augmented generation (RAG) confronts four coupled failure mo
 
 1. **OpenIE Graph-RAG Indexing Tax**: Systems such as HippoRAG, HippoRAG 2, GraphRAG, and LightRAG invoke tens of thousands of offline LLM calls (`27.6K` calls / `26M–152M` tokens) to extract triples before a single query can be answered.
 2. **Parent-Boosted Sibling Monopolization (Observation 1)**: Adding an ancestor document bonus $\alpha s_p$ to sibling chunks inside a $b$-chunk parent document causes top-$k$ sibling monopolization whenever $\alpha s_p > s_{(k)}^{-p} - s_{(k)}^{(p)}$, collapsing cross-document diversity (`AllDocs@10`: `24.75% -> 16.76% -> 13.84%` across all `2,255` MultiHop-RAG queries).
-3. **Cross-Encoder Hidden-Bridge Inversion (Observation 2)**: Standard query-passage cross-encoders demote second-hop target passages whose bridge entity $e^*$ is unstated in the surface query $q$. Direct entity-masked logit auditing across `235` hidden-bridge pairs reveals `39.57%` unconditioned inversion (`52.27%` MuSiQue), with bridge-sentence conditioning restoring `76.34%` of inversions (`+4.421` logit lift, pairwise win rate `60.43% -> 90.64%`, $p = 0.0001$); toggling $\rho = 0 \to 1$ on widened Listing 1 pools (`n = 300` paired) lifts R@5 `81.33% -> 86.08%` (`+4.75 pp`, $p = 0.0001$) and `AllGold@5` `60.33% -> 70.00%` (`+9.67 pp`, $p = 0.0001$; held-out `idx 50..99`: `+5.28 pp` R@5 / `+10.67 pp` AG@5).
+3. **Cross-Encoder Hidden-Bridge Inversion (Observation 2)**: Standard query-passage cross-encoders demote second-hop target passages whose bridge entity $e^*$ is unstated in the surface query $q$. Direct entity-masked logit auditing across `235` hidden-bridge pairs reveals `39.57%` unconditioned inversion (`52.27%` MuSiQue; on the `93` inverted pairs, distractors gain `+3.51` vs. `+0.90` masked $\Delta_{\mathrm{ent}}$ logits, lifted to `+4.72` by provenance), with bridge-sentence conditioning restoring `76.34%` of inversions (`+4.421` logit lift, pairwise win rate `60.43% -> 90.64%`, $p = 0.0001$); toggling $\rho = 0 \to 1$ on widened Listing 1 pools (`n = 300` paired) lifts R@5 `81.33% -> 86.08%` (`+4.75 pp`, $p = 0.0001$) and `AllGold@5` `60.33% -> 70.00%` (`+9.67 pp`, $p = 0.0001$; held-out `idx 50..99`: `+5.28 pp` R@5 / `+10.67 pp` AG@5).
 4. **Silent Dynamic Empty Projections in Agentic Graph Queries**: In untyped / dynamically evaluated query DSLs, hallucinated lambda projections (e.g., `x.text`) evaluate missing properties to empty strings and silently return `[]` (`60.4%` silent empties, `0.0%` Recall@5 at $k=0$). Pre-execution **Generic Constraints Projection (GCP)** self-type (`~this`) `ExpressionDiagnosis` converges to **`99.5%` (`201/202`, mean `1.59` rounds vs. `87.6%` untyped, $p = 0.0001$)** on cold-start syntax repair, and under strict pre-DB gating lifts compiled multi-hop chains from `5.6%` to **`52.4%`** and Recall@5 from `0.0%` to **`61.7%`** ($p = 0.0001$).
 
 ---
@@ -178,20 +178,25 @@ Ontology-RAG/
 ├── requirements.txt                    # Optional PyTorch/Transformers deps for live neural demo
 ├── main.pdf / main.tex                 # 14-page IEEE TKDE compsoc manuscript
 ├── supplement.pdf / supplement.tex     # 4-page Electronic Supplemental Material (Appendix A + full Light expression)
-├── sections/                           # Modular LaTeX sections + 1,013 auto-generated macros (00-metrics.tex)
+├── sections/                           # Modular LaTeX sections + 1,021 auto-generated macros (00-metrics.tex)
 ├── assets/                             # Vector SVG architecture & Pareto frontier figures
 └── artifact/
-    ├── MANIFEST.json                   # SHA-256 checksums for all 85 artifact files
+    ├── MANIFEST.json                   # SHA-256 checksums for all 90 artifact files
     ├── schema/
     │   └── spine_v3_subject_definitions.json   # 12-definition zero-LLM Subject-Document Ontology
     ├── benchmarks/                     # Compressed corpora & query sets (MuSiQue, 2Wiki, HotpotQA, MultiHop-RAG)
     ├── worlds/                         # Compiled zero-LLM OntologyWorld snapshots (793,490 tuples)
-    ├── results/                        # Complete Light, Heavy, Reader QA, GCP repair, & 100K pgvector JSON logs
+    ├── results/                        # Complete Light, Heavy, Reader QA, LinearRAG, logit, sensitivity, fair HRD & 100K PG logs
     └── scripts/
         ├── verify_paper_tables.py              # [0-dep] 7-gate SHA-256, schema, macro & PDF page verifier
         ├── reproduce_zero_llm_graphs.py        # [0-dep] Bit-for-bit zero-LLM ontology graph builder from raw corpora
         ├── reproduce_from_raw_trajectories.py  # [0-dep] From-scratch metric & Reader QA re-scorer over raw pred[]/ans
-        ├── render_metrics_tex.py               # [0-dep] Regenerates all 571 LaTeX macros in sections/00-metrics.tex
+        ├── render_metrics_tex.py               # [0-dep] Regenerates all 1,021 LaTeX macros in sections/00-metrics.tex
+        ├── run_exp_c1_linearrag.py             # [v1.5.0] Matched-backbone 109M & 109M+568M LinearRAG control runner
+        ├── run_exp_b1_b2_c2.py                 # [v1.5.0] Fair MultiHop HRD, v1.3.0-aligned ablations, pruning & ±20% sensitivity runner
+        ├── run_exp_b3_delta_ent.py             # [v1.5.0] Direct entity-masked Delta_ent logit audit runner
+        ├── TkdePgScaleBench.java               # [v1.5.0] Live PostgreSQL 16 HNSW + GIN + B-tree 100K multi-hop scaling benchmark
+        ├── TkdeWorldServer.java                # [v1.5.0] Standalone Entitir VirtualSet benchmark HTTP server
         ├── run_ontology_rag_tool_bench.py      # [Production] Single-source benchmark harness calling ontology_rag_bench_retrieve
         ├── run_standalone_light_demo.py        # [Open-weights] Standalone Python + SQLite FTS5 + BGE Light Mode runner
         ├── build_subject_worlds.py             # Deterministic zero-LLM 12-class Subject + SubjectMention compiler

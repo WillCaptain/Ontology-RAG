@@ -1140,6 +1140,8 @@ def render_all(m: dict, ccfa: dict, derived: dict, qwen3: dict | None = None) ->
     # Exp B3: Direct Mechanistic Delta_ent Logit Audit (N=235 hidden-bridge pairs)
     b3p = r2_b3["pooled"]
     b3d = r2_b3["per_dataset"]
+    b3_inv_cases = [c for c in r2_b3["cases"] if float(c.get("inverted_uncond", 0.0)) > 0.5]
+    n_b3_inv = max(1, len(b3_inv_cases))
     macros.update({
         "DentNPairs": str(int(b3p["n_hidden_bridge_pairs"])),
         "DentNInv": str(int(b3p["n_inverted"])),
@@ -1153,6 +1155,14 @@ def render_all(m: dict, ccfa: dict, derived: dict, qwen3: dict | None = None) ->
         "DentWinProv": fmt2(b3p["pairwise_win_prov_pct"]),
         "DentWinGain": fmt2(b3p["pairwise_win_prov_pct"] - b3p["pairwise_win_uncond_pct"]),
         "DentWinPval": fmt_pval(b3p["p_pairwise_win_gain"]),
+        "DentPoolDeltaCTwo": fmt2(b3p["mean_delta_ent_c2"]),
+        "DentPoolDeltaCd": fmt2(b3p["mean_delta_ent_cd"]),
+        "DentPoolDeltaQprov": fmt2(b3p["mean_delta_ent_qprov_c2"]),
+        "DentPoolGap": fmt2(b3p["mean_delta_ent_gap_cd_minus_c2"]),
+        "DentPoolGapPval": fmt_pval(b3p["p_delta_ent_gap"]),
+        "DentInvDeltaCTwo": fmt2(sum(c["delta_ent_c2"] for c in b3_inv_cases) / n_b3_inv),
+        "DentInvDeltaCd": fmt2(sum(c["delta_ent_cd"] for c in b3_inv_cases) / n_b3_inv),
+        "DentInvDeltaQprov": fmt2(sum(c["delta_ent_qprov_c2"] for c in b3_inv_cases) / n_b3_inv),
         "DentMuN": str(int(b3d["musique"]["n_hidden_bridge_pairs"])),
         "DentMuInv": fmt2(b3d["musique"]["uncond_inversion_rate_pct"]),
         "DentMuRest": fmt2(b3d["musique"]["restored_of_inverted_pct"]),
@@ -1274,28 +1284,31 @@ def render_markdown_docs(mc: dict, provisional: bool) -> None:
     cover = f"""{banner}# Cover Letter — IEEE Transactions on Knowledge and Data Engineering (IEEE TKDE)
 
 **Date:** December 30, 2026  
-**To:** Editor-in-Chief, *IEEE Transactions on Knowledge and Data Engineering (TKDE)*  
-**Manuscript Type:** Regular Paper (`main.pdf`, strict 14-page `IEEEtran` `10pt,journal,compsoc` format + Electronic Supplemental Material `supplement.pdf`)  
-**Title:** *Ontology-RAG: Zero-LLM-Index Subject--Document Ontologies and Receiver-Typed VirtualSet Traversal for Multi-Hop Reasoning*  
-**Author:** Qunhui Zhang (School of Software, Shanghai Jiao Tong University, Shanghai, China; `will_zhang@sjtu.edu.cn`)
+**To:** Editor-in-Chief and Associate Editors, *IEEE Transactions on Knowledge and Data Engineering (TKDE)*  
+**Manuscript Type:** Regular Paper (`main.pdf`, strict 14-page `IEEEtran` `10pt,journal,compsoc` format + 4-page Electronic Supplemental Material `supplement.pdf`)  
+**Title:** *Ontology-RAG: Zero-LLM-Index Subject-Document Ontologies and Receiver-Typed VirtualSet Traversal for Multi-Hop Reasoning*  
+**Author:** Qunhui Zhang (School of Software, Shanghai Jiao Tong University, 800 Dongchuan Road, Shanghai 200240, China; `will_zhang@sjtu.edu.cn`)
 
 ---
 
 Dear Editor-in-Chief and Associate Editors,
 
-Please find enclosed our original Regular Paper manuscript entitled **"Ontology-RAG: Zero-LLM-Index Subject--Document Ontologies and Receiver-Typed VirtualSet Traversal for Multi-Hop Reasoning"** for consideration for publication in *IEEE Transactions on Knowledge and Data Engineering (TKDE)*.
+Please find enclosed our original Regular Paper manuscript entitled **"Ontology-RAG: Zero-LLM-Index Subject-Document Ontologies and Receiver-Typed VirtualSet Traversal for Multi-Hop Reasoning"** for consideration for publication in *IEEE Transactions on Knowledge and Data Engineering (TKDE)*.
 
-### Core Technical Contributions
+### Core Technical Contributions and Fit for IEEE TKDE
 
 1. **Zero-LLM 12-Definition `OntologyWorld` & Empirical Validation of Multi-Hop Pathologies**:
-   - Raw corpora compile with **zero offline LLM calls** into a normalized 12-definition Entitir `OntologyWorld` (`793,490` tuples), lifting complete gold-chain connectivity from `15.0% -> 88.1%` (MuSiQue), `44.0% -> 69.1%` (2WikiMultiHopQA), and `60.2% -> 88.9%` (HotpotQA) while indexing embeddings only on passages (requiring `{mc['LinRagVecRatio']}x` fewer index vectors than sentence+entity-embedded `LinearRAG`).
-   - **Observation 1 (Parent-Boost Sibling Monopolization)** is validated across all `2,255` MultiHop-RAG queries (`AllDocs@10` drops `{mc['MHFullFlatADten']}% -> {mc['MHFullTreeADten']}% -> {mc['MHFullTreeFiftyADten']}%`). **Observation 2 (Hidden-Bridge Cross-Encoder Inversion)** is validated both mechanistically via direct entity-masked logit audits across `{mc['DentNPairs']}` hidden-bridge pairs (`{mc['DentInvRate']}%` unconditioned inversion, `{mc['DentRestoredPct']}%` restored with `+{mc['DentLift']}` logit lift, pairwise win rate `{mc['DentWinUncond']}% -> {mc['DentWinProv']}%`, $p = {mc['DentWinPval']}$) and via paired end-to-end provenance toggling (`rho = 0 -> 1`, $n = 300$, `{mc['VThirProvOffMacroRFive']}% -> {mc['VThirProvOnMacroRFive']}%` R@5, `+{mc['VThirProvDeltaRFive']} pp`, `+{mc['VThirProvDeltaAGFive']} pp` `AllGold@5`, $p = {mc['VThirProvPvalRFive']}$; held-out $n = 150$: `+{mc['VThirProvHeldDeltaRFive']} pp` R@5, $p = {mc['VThirProvHeldPvalRFive']}$).
+   - Raw corpora compile with **zero offline LLM calls** into a normalized 12-definition Entitir `OntologyWorld` (`793,490` tuples), lifting complete gold-chain connectivity from `15.0% -> 88.1%` (MuSiQue), `44.0% -> 69.1%` (2WikiMultiHopQA), and `60.2% -> 88.9%` (HotpotQA) while indexing embeddings only on passages (`{mc['LinRagVecRatio']}x` fewer index vectors than sentence+entity-embedded `LinearRAG`).
+   - **Observation 1 (Parent-Boost Sibling Monopolization)** is validated across all `2,255` MultiHop-RAG queries (`AllDocs@10` drops `{mc['MHFullFlatADten']}% -> {mc['MHFullTreeADten']}% -> {mc['MHFullTreeFiftyADten']}%`). **Observation 2 (Hidden-Bridge Cross-Encoder Inversion)** is validated mechanistically via direct entity-masked logit audits across `{mc['DentNPairs']}` hidden-bridge pairs (`{mc['DentInvRate']}%` unconditioned inversion; on the `{mc['DentNInv']}` inverted pairs, distractors gain `+{mc['DentInvDeltaCd']}` vs. `+{mc['DentInvDeltaCTwo']}` masked logits, lifted to `+{mc['DentInvDeltaQprov']}` by provenance; `{mc['DentRestoredPct']}%` restored with `+{mc['DentLift']}` logit lift, pairwise win rate `{mc['DentWinUncond']}% -> {mc['DentWinProv']}%`, $p = {mc['DentWinPval']}$) and via paired end-to-end provenance toggling (`rho = 0 -> 1`, $n = 300$, `{mc['VThirProvOffMacroRFive']}% -> {mc['VThirProvOnMacroRFive']}%` R@5, `+{mc['VThirProvDeltaRFive']} pp`, `+{mc['VThirProvDeltaAGFive']} pp` `AllGold@5`, $p = {mc['VThirProvPvalRFive']}$; held-out $n = 150$: `+{mc['VThirProvHeldDeltaRFive']} pp` R@5, $p = {mc['VThirProvHeldPvalRFive']}$).
 
 2. **Primary SOTA, Matched-Backbone `LinearRAG`, Zero-LLM vs. LLM-Rich Indexing, and End-to-End 100K PG Multi-Hop Scaling**:
    - **Primary `Qwen/Qwen3-Embedding-8B` (1024d) + 568M cross-encoder (`N = 3,000` Wikipedia queries, `2,850` held-out):** Zero-LLM **Light Mode** reaches **`{mc['QLightMacroRFive']}%` macro Recall@5** (`{mc['QHeldLightMacroRFive']}%` held-out; `+{mc['QGainLightOverFlatRFive']} pp` over matched `Flat Dense`, $p = {mc['QPvalMuRFive']}$) and **`{mc['QLightMacroFOne']}` controlled Reader F1 (`{mc['QLightMacroEM']}%` EM)**, exceeding published reference marks of 70B+7B `HippoRAG 2` (`87.1%` R@5, `65.0` F1) and `IRCoT+LinearRAG` (`84.4%` R@5, `68.6` F1) at zero LLM calls (transparently noting encoder, cross-encoder, and reader differences). A paired 1,000-query MuSiQue ablation shows zero-LLM indexing already captures 99.3% of a 10.3M-token LLM-enriched ontology's recall (`{mc['QLightMuRFive']}%` vs. `{mc['QWorldBMuRFive']}%`, $p = {mc['QWorldBPvalRFive']}$).
-   - **Strictly Matched-Backbone `LinearRAG` (`109M` & `109M+568M`):** Under identical `BAAI/bge-base-en-v1.5` passage vectors (`N = 3,000`), zero-rerank `Light Mode w/o rerank` (`{mc['VThirStSevenMacroRFive']}%`) beats matched `LinearRAG` (`{mc['LinRagMacroRFive']}%`) by **`+{mc['LinRagDeltaLnrMacro']} pp`** ($p = {mc['LinRagPvalLnrMacro']}$) with `{mc['LinRagVecRatio']}x` fewer index vectors; with the identical 568M cross-encoder + `diversify` ($n = 300$ paired), Light Mode (`{mc['LinRagRrLightPairedRFive']}%`) beats matched `LinearRAG+Rerank` (`{mc['LinRagRrMacroRFive']}%`) by **`+{mc['LinRagRrDeltaLight']} pp`** ($p = {mc['LinRagRrPvalLight']}$; held-out $n = 150$: `+{mc['LinRagRrHeldDeltaLight']} pp`, $p = {mc['LinRagRrHeldPvalLight']}$).
-   - **Heavy Mode, MultiHop-RAG Matched Control, Pruning/Sensitivity, and End-to-End 100K PG Scaling:** Heavy Mode reaches **`{mc['QHeavyMacroRFive']}%` R@5 / `{mc['QHeavyMacroFOne']}` F1** (`1,000` Wikipedia queries) and **`{mc['MHHeavyHitsFour']}%` `Hits@4`** (`n = 300` MultiHop-RAG). On all `N = 2,255` explicit-clause MultiHop-RAG queries, strictly pool- and metadata-matched `Hybrid+Rerank+Div.` (`{mc['FairHrdHitsFour']}%` `Hits@4`, `{mc['FairHrdADten']}%` `AD@10`) vs. Light Mode (`{mc['MHFullLightHitsFour']}%` `Hits@4`, $p = {mc['FairHrdPvalHitsFour']}$; `{mc['MHFullLightHitsTen']}%` vs. `{mc['FairHrdHitsTen']}%` `Hits@10`, $p = {mc['FairHrdPvalHitsTen']}$; `{mc['MHFullLightADten']}%` `AD@10`, $p = {mc['FairHrdPvalADten']}$) cleanly delineates hidden-bridge vs. explicit-clause regimes. Held-out $\\pm 20\\%$ weight sweeps stay inside a `{mc['SensGraphBand']} pp` graph/gate band (`{mc['SensSpread']} pp` total spread), Minimal Hop-2 pruning retains `{mc['VThirMinHopTwoMacroRFive']}%` vs. `{mc['VThirProvOnMacroRFive']}%` ($p = {mc['VThirMinHopTwoPval']}$), and live PostgreSQL `HNSW` + `GIN` FTS + 2--3-hop `SubjectMention` joins scale only `{mc['PgMhScaleRatio']}x` (`{mc['PgMhElevenLightSec']} s -> {mc['PgMhHundKLightSec']} s`) at `8.6x` corpus size (`11.7K -> 100K` chunks / `2.76M` tuples).
-   - **Open Reproducibility:** Release `{RELEASE_TAG}` is archived at GitHub (`https://github.com/WillCaptain/Ontology-RAG`) and Zenodo Concept DOI `10.5281/zenodo.{ZENODO_CONCEPT_ID}` with single-command verification (`./reproduce.sh`).
+   - **Strictly Matched-Backbone `LinearRAG` (`109M` & `109M+568M`):** Under identical `BAAI/bge-base-en-v1.5` passage vectors (`N = 3,000`, `spacy en_core_web_sm`, unmodified official defaults), zero-rerank `Light Mode w/o rerank` (`{mc['VThirStSevenMacroRFive']}%`) beats matched `LinearRAG` (`{mc['LinRagMacroRFive']}%`) by **`+{mc['LinRagDeltaLnrMacro']} pp`** ($p = {mc['LinRagPvalLnrMacro']}$) with `{mc['LinRagVecRatio']}x` fewer index vectors; with the identical 568M cross-encoder + `diversify` ($n = 300$ paired), Light Mode (`{mc['LinRagRrLightPairedRFive']}%`) beats matched `LinearRAG+Rerank` (`{mc['LinRagRrMacroRFive']}%`) by **`+{mc['LinRagRrDeltaLight']} pp`** ($p = {mc['LinRagRrPvalLight']}$; held-out $n = 150$: `+{mc['LinRagRrHeldDeltaLight']} pp`, $p = {mc['LinRagRrHeldPvalLight']}$).
+   - **Heavy Mode, MultiHop-RAG Matched Control, Pruning/Sensitivity, and End-to-End 100K PG Scaling:** Heavy Mode reaches **`{mc['QHeavyMacroRFive']}%` R@5 / `{mc['QHeavyMacroFOne']}` F1** (`1,000` Wikipedia queries) and **`{mc['MHHeavyHitsFour']}%` `Hits@4`** (`n = 300` MultiHop-RAG). On all `N = 2,255` explicit-clause MultiHop-RAG queries, strictly pool- and metadata-matched `Hybrid+Rerank+Div.` (`{mc['FairHrdHitsFour']}%` `Hits@4`, `{mc['FairHrdADten']}%` `AD@10`) vs. Light Mode (`{mc['MHFullLightHitsFour']}%` `Hits@4`, $p = {mc['FairHrdPvalHitsFour']}$; `{mc['MHFullLightHitsTen']}%` vs. `{mc['FairHrdHitsTen']}%` `Hits@10`, $p = {mc['FairHrdPvalHitsTen']}$; `{mc['MHFullLightADten']}%` `AD@10`, $p = {mc['FairHrdPvalADten']}$) cleanly delineates hidden-bridge vs. explicit-clause regimes. Held-out $\\pm 20\\%$ weight sweeps stay inside a `{mc['SensGraphBand']} pp` graph/gate band (`{mc['SensSpread']} pp` total spread), Minimal Hop-2 pruning retains `{mc['VThirMinHopTwoMacroRFive']}%` vs. `{mc['VThirProvOnMacroRFive']}%` ($p = {mc['VThirMinHopTwoPval']}$), and live PostgreSQL `HNSW` + `GIN` FTS + 2-3-hop `SubjectMention` joins scale only `{mc['PgMhScaleRatio']}x` (`{mc['PgMhElevenLightSec']} s -> {mc['PgMhHundKLightSec']} s`) at `8.6x` corpus size (`11.7K -> 100K` chunks / `2.76M` tuples).
+
+### Editorial & Ethical Declarations
+
+This manuscript is original work, has not been published previously, and is not under consideration for publication elsewhere. In accordance with IEEE Preprint Policy, an unrefereed author preprint (`arXiv:2612.05414`) and the `{RELEASE_TAG}` reproducibility artifact (complete schemas, zero-LLM world snapshots, raw JSON logs, runner scripts, and zero-dependency `./reproduce.sh` verifiers at `https://github.com/WillCaptain/Ontology-RAG`, Zenodo Concept DOI `10.5281/zenodo.{ZENODO_CONCEPT_ID}`) are publicly archived under Apache-2.0. Two cited companion preprints (`arXiv:2607.19693` on Generic Constraints Projection; `arXiv:2607.18821` on base `VirtualSet` compilation) define the underlying language/runtime substrate; this paper contributes the zero-LLM 12-definition RAG ontology spine, sibling-monopolization and cross-encoder inversion analyses, residual-gated and edge-sentence provenance operators, and the unified multi-hop RAG evaluation. The author declares no competing financial or personal conflicts of interest.
 
 Sincerely,
 
@@ -1306,44 +1319,78 @@ School of Software, Shanghai Jiao Tong University (`will_zhang@sjtu.edu.cn`)
         (PAPER_ROOT / "COVER_LETTER_TKDE.md").write_text(cover, encoding="utf-8")
 
     abstract_plain = (
-        "Multi-hop retrieval-augmented generation (RAG) must bridge evidence across documents without prohibitive "
-        "offline LLM indexing costs. Flat chunk retrieval misses unstated intermediate entities, OpenIE-based "
-        "Graph-RAG requires tens of thousands of offline LLM calls, parent-boosted containment trees amplify "
-        "sibling chunks from one document, and standard cross-encoders demote second-hop passages that share no "
-        "surface entity with the query. We present Ontology-RAG, a two-mode retrieval architecture built on an "
-        "executable subject-document ontology and receiver-typed VirtualSet query algebra. With zero offline LLM "
-        "calls, raw repositories compile into a 12-definition ontology whose sentence-scoped SubjectMention "
-        "incidences raise complete gold-chain connectivity to 88.1%, 69.1%, and 88.9% on MuSiQue, 2WikiMultiHopQA, "
-        "and HotpotQA. Over this schema, Light Mode executes one shared VirtualSet expression with zero query LLM "
-        "calls via residual-gated bipartite expansion and edge-sentence provenance reranking, while Heavy Mode "
-        "performs multi-round agentic traversal validated before SQL execution by receiver-preserving self-type "
-        "(~this) checks. Across 3,000 Wikipedia queries with Qwen3-Embedding-8B (1024d) and a 568M cross-encoder, "
-        f"zero-LLM Light Mode reaches {mc['QLightMacroRFive']}% macro Recall@5 (+{mc['QGainLightOverFlatRFive']} pp "
-        f"over matched flat dense, p={mc['QPvalMuRFive']}) and {mc['QLightMacroFOne']} controlled Reader F1, "
-        f"while Heavy Mode reaches {mc['QHeavyMacroRFive']}% Recall@5 and {mc['QHeavyMacroFOne']} F1 (1,000 queries). "
-        f"Under matched 109M backbones, Ontology-RAG outperforms LinearRAG by +{mc['LinRagDeltaLnrMacro']} pp "
-        f"(+{mc['LinRagRrDeltaLight']} pp with matched 568M reranking) with {mc['LinRagVecRatio']}x fewer index vectors."
+        "Multi-hop retrieval-augmented generation (RAG) must bridge cross-document evidence without prohibitive "
+        "offline LLM indexing. Flat retrieval misses unstated bridge entities, OpenIE Graph-RAG invokes tens of "
+        "thousands of LLM calls, parent-boosted trees amplify single-document siblings, and cross-encoders demote "
+        "second-hop passages lacking query entities. We present Ontology-RAG, a two-mode architecture over an "
+        "executable subject-document ontology and receiver-typed VirtualSet algebra. With zero offline LLMs, "
+        "corpora compile into a 12-definition ontology whose SubjectMention edges lift gold-chain connectivity "
+        "to 88.1%, 69.1%, and 88.9% on MuSiQue, 2WikiMultiHopQA, and HotpotQA. Light Mode evaluates one shared "
+        "expression with zero query LLMs via residual-gated bipartite expansion and edge-sentence provenance "
+        "reranking; Heavy Mode runs multi-round agentic traversal checked pre-execution by self-type (~this) "
+        f"diagnostics. Across 3,000 Wikipedia queries (Qwen3-Embedding-8B 1024d + 568M reranker), zero-LLM Light "
+        f"Mode reaches {mc['QLightMacroRFive']}% macro Recall@5 (+{mc['QGainLightOverFlatRFive']} pp over flat "
+        f"dense, p={mc['QPvalMuRFive']}) and {mc['QLightMacroFOne']} Reader F1; Heavy Mode reaches "
+        f"{mc['QHeavyMacroRFive']}% Recall@5 and {mc['QHeavyMacroFOne']} F1 (1,000 queries). Under matched 109M "
+        f"backbones, Light Mode beats LinearRAG by +{mc['LinRagDeltaLnrMacro']} pp (+{mc['LinRagRrDeltaLight']} pp "
+        f"reranked; {mc['LinRagVecRatio']}x fewer vectors), retains 99.3% of a 10.3M-token LLM-enriched MuSiQue "
+        f"index, and reaches {mc['MHFullLightHitsFour']}% Hits@4 on 2,255 MultiHop-RAG queries."
     )
     wc = len(abstract_plain.split())
-    assert wc <= 250, f"Abstract word count {wc} > 250!"
+    assert wc <= 200, f"Abstract word count {wc} > 200 (IEEE TKDE limit)!"
 
     subm = f"""{banner}# Ontology-RAG — IEEE TKDE, arXiv & Zenodo Release Package (`{RELEASE_TAG}`)
 
 - **Target Primary Venue**: **IEEE Transactions on Knowledge and Data Engineering (IEEE TKDE)**
-- **IEEE TKDE Main Manuscript PDF**: `main.pdf` (**strict 14 pages** in `\\documentclass[10pt,journal,compsoc]{{IEEEtran}}` including references & biography)
-- **IEEE TKDE Electronic Supplemental Material PDF**: `supplement.pdf` (4 pages)
+- **Live IEEE TKDE Submission Portal (IEEE Research Exchange)**: [`https://ieee.submission.researchexchange.com/journal/tkde-cs`](https://ieee.submission.researchexchange.com/journal/tkde-cs)
+- **IEEE TKDE Main Manuscript PDF**: `main.pdf` (**strict 14 pages** in `\\documentclass[10pt,journal,compsoc]{{IEEEtran}}` including references & biography, `0` Overfull boxes, `0` undefined refs)
+- **IEEE TKDE Electronic Supplemental Material PDF**: `supplement.pdf` (4 pages, Appendix A + full Light Mode `VirtualSet` expression + prompts)
 - **Cover Letter**: `COVER_LETTER_TKDE.md`
-- **arXiv Preprint**: `arXiv:2612.05414` (`cs.IR`, `cs.AI`, `cs.CL`)
+- **Published arXiv Preprint**: [`arXiv:2612.05414`](https://arxiv.org/abs/2612.05414) · [HTML](https://arxiv.org/html/2612.05414) (`cs.IR` primary + `cs.AI`, `cs.CL`)
 - **Public Flagship Code & Artifact Repository**: [`https://github.com/WillCaptain/Ontology-RAG`](https://github.com/WillCaptain/Ontology-RAG) (Release [`{RELEASE_TAG}`](https://github.com/WillCaptain/Ontology-RAG/releases/tag/{RELEASE_TAG}))
 - **Zenodo Concept DOI**: [`10.5281/zenodo.{ZENODO_CONCEPT_ID}`](https://doi.org/10.5281/zenodo.{ZENODO_CONCEPT_ID})
 
-## Abstract (`{wc}` words)
+---
 
+## Copy-Paste Metadata for IEEE Research Exchange (`tkde-cs`)
+
+### 1. Article Type
+`Regular Paper`
+
+### 2. Title
+```text
+Ontology-RAG: Zero-LLM-Index Subject-Document Ontologies and Receiver-Typed VirtualSet Traversal for Multi-Hop Reasoning
+```
+
+### 3. Plain-Text Portal Abstract (`{wc}` words, `<= 200`-word IEEE TKDE limit)
 ```text
 {abstract_plain}
 ```
 
-## Verification Command
+### 4. Keywords / Index Terms (6 terms)
+```text
+Multi-hop retrieval-augmented generation, executable ontology, hybrid graph-vector query processing, receiver-preserving self-types, zero-LLM graph indexing, provenance-aware reranking
+```
+
+### 5. Author Details
+- **Name**: `Qunhui Zhang`
+- **Affiliation**: `School of Software, Shanghai Jiao Tong University, 800 Dongchuan Road, Shanghai 200240, China`
+- **Email**: `will_zhang@sjtu.edu.cn`
+
+### 6. Standard Portal Declarations (Copy-Paste Ready)
+- **Preprint / Prior Dissemination Disclosure**:
+  ```text
+  In accordance with IEEE Preprint Policy, an unrefereed preprint of this manuscript is archived on arXiv (arXiv:2612.05414), and the accompanying reproducibility artifact ({RELEASE_TAG}) is archived on GitHub (https://github.com/WillCaptain/Ontology-RAG) and Zenodo (Concept DOI: https://doi.org/10.5281/zenodo.{ZENODO_CONCEPT_ID}). Two cited companion preprints (arXiv:2607.19693 on Generic Constraints Projection type inference; arXiv:2607.18821 on general VirtualSet query compilation) define the underlying language/runtime substrate; this manuscript contributes the zero-LLM 12-definition RAG ontology spine, sibling-monopolization and cross-encoder inversion analyses, residual-gated and edge-sentence provenance VirtualSet operators, and the unified Light/Heavy/Router evaluation across four multi-hop benchmarks.
+  ```
+- **Data & Code Availability Statement**:
+  ```text
+  All schemas, zero-LLM world snapshots (793,490 tuples), raw per-query trajectory logs (Qwen3-Embedding-8B primary suite + 109M matched LinearRAG, aligned ablations, Delta_ent logit audits, sensitivity/pruning, fair MultiHop-RAG, and 100K PG scaling), benchmark runner scripts, and zero-dependency verification scripts (./reproduce.sh) are publicly available under Apache-2.0 at https://github.com/WillCaptain/Ontology-RAG and archived on Zenodo (Concept DOI: https://doi.org/10.5281/zenodo.{ZENODO_CONCEPT_ID}).
+  ```
+- **Conflict of Interest**: `None declared.`
+
+---
+
+## Pre-Submission Integrity Gate (`< 10s`)
 
 ```bash
 ./reproduce.sh

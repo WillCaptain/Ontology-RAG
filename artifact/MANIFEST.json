@@ -3,7 +3,7 @@
   "paper": "Ontology-RAG: Zero-LLM-Index Subject-Document Ontologies and Receiver-Typed VirtualSet Traversal for Multi-Hop Reasoning",
   "pure_entitir_verified": true,
   "provisional": false,
-  "file_count": 74,
+  "file_count": 90,
   "files": {
     "ONTOLOGY_RAG_TECHNICAL_REPORT.md": {
       "sha256": "a02340b61f52362ca56d4da7941a4f45101c3965388a90d757a45c77bd3eafef",
@@ -230,8 +230,8 @@
       "bytes": 6951
     },
     "results/live_tkde_r2_pg_multihop_scale.json": {
-      "sha256": "373223d35bfae7989710cbad5897cbf9e3ca3dfd342402fd975cc6092780f9f3",
-      "bytes": 2172
+      "sha256": "86c3d197cac1046c26e2b54def43df2ded5c76aa88d5efa5d9a3a3eb1560f974",
+      "bytes": 2158
     },
     "results/live_tkde_r2_sensitivity_300.json": {
       "sha256": "c7cb2b84b82359373797e79929b231ca61f2f121a0d909bcef878ddd53f882d4",
@@ -269,6 +269,14 @@
       "sha256": "a1097d4000f578d333cc56e2c382059ec5d4e8b84ef44ed3ad082a46d4e9e6b1",
       "bytes": 3386
     },
+    "scripts/TkdePgScaleBench.java": {
+      "sha256": "38ac5419fd72826a4c7c857fb951d3d8add733eea177300ac49c558f514075af",
+      "bytes": 26074
+    },
+    "scripts/TkdeWorldServer.java": {
+      "sha256": "2be6e39b776a30ffea01551f2541da0048905fac27df721d4523c786021953a2",
+      "bytes": 14184
+    },
     "scripts/build_hipporag_trio_worlds.py": {
       "sha256": "12f5c7108ba17c6ad45e9501cf7ed2b6045f42e6b26ae22a89643f861c7cc93d",
       "bytes": 20756
@@ -290,8 +298,8 @@
       "bytes": 14913
     },
     "scripts/render_metrics_tex.py": {
-      "sha256": "2d8fb3f2d02db04ca6a7411f9c8da04882f0f30d237cfd4108b769161ac6e6fc",
-      "bytes": 92547
+      "sha256": "dc1c3992149fa3f5628c787c66dcd3e5695bae0417e3e9a9a53ea0c9abeda22a",
+      "bytes": 96988
     },
     "scripts/reproduce_from_raw_trajectories.py": {
       "sha256": "a49a8eac19d40946ef52ec1092ff4cbd97df2e62c38a95114d30b6676ee84145",
@@ -308,6 +316,18 @@
     "scripts/run_ccfa_upgrade_suite.py": {
       "sha256": "4a3163d57b49e51b1db95981509fa6717d978d8123b523b0b5b735f4cbfa6dfd",
       "bytes": 92521
+    },
+    "scripts/run_exp_b1_b2_c2.py": {
+      "sha256": "05204ad7e1afd56ebbf35f087f296575be0f6afd11c2a848729ecf47d66cd555",
+      "bytes": 45726
+    },
+    "scripts/run_exp_b3_delta_ent.py": {
+      "sha256": "f75f6c66eb23040386611232f3ebd61c1e5dd7e4dd5e9a4e27e523ebbbbd9afa",
+      "bytes": 17185
+    },
+    "scripts/run_exp_c1_linearrag.py": {
+      "sha256": "35279e30d001930f0ab0e1df3b3b6726691e35132a5b6b44d0c0f96c00059c3f",
+      "bytes": 31500
     },
     "scripts/run_ontology_rag_tool_bench.py": {
       "sha256": "85bba160ec331b8bae9436555a9f54c62cf783151a9c0caababfb1e03ba714d7",

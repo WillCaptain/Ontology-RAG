@@ -40,6 +40,7 @@ Pruning ($n{=}300$ paired): \texttt{Pruned -Hop1} ($p{=}\VThirPrunNoHopOnePval$)
 Pruning ($n{=}300$ paired): \texttt{Minimal Hop-2 Only} ($p{=}\VThirMinHopTwoPval$) & \VThirMinHopTwoMuRFive & \VThirMinHopTwoTwRFive & \VThirMinHopTwoHpRFive & \VThirMinHopTwoMacroRTwo & \VThirMinHopTwoMacroRFive & \VThirMinHopTwoMacroRTen & \VThirMinHopTwoMacroAGFive & 0 / 0 \\
 \bottomrule
 \end{tabularx}
+\vspace{1.5pt}\par\noindent\parbox{\textwidth}{\raggedright\footnotesize Stages~5--7 and the $n{=}300$ paired provenance/pruning rows executed on the 4-vCPU Skylake SQLite ablation runner (\texttt{Provenance} $\rho{=}1$: \VThirProvOnMacroRFive\% macro R@5 vs.\ \LinRagRrLightPairedRFive\% for the identical $n{=}300$ slice inside the 8-vCPU Ice Lake PostgreSQL Stage~8 run; $-0.31$~pp macro parity, $p{=}0.562$, reflecting ONNX int8 AVX2 vs.\ AVX-512 VNNI and SQLite vs.\ PG FTS tie-breaking).}
 \end{table*}
 
 \begin{table*}[t]
@@ -89,12 +90,12 @@ Pruning ($n{=}300$ paired): \texttt{Minimal Hop-2 Only} ($p{=}\VThirMinHopTwoPva
 \textbf{Heavy Mode} (paired $n{=}300$; \HeavyPairedThreeHMacroAGFive\% vs.\ \SameLLMThinkMacroAGFive\% AG@5, $p{=}\PvalHeavyVsSameLLMThinkRFive$) & \textbf{0} / $\le 5$r & \textbf{\HeavyPairedThreeHMuRFive} & \textbf{\HeavyPairedThreeHTwRFive} & \textbf{\HeavyPairedThreeHHpRFive} & \textbf{\HeavyPairedThreeHMacroRFive} & \textbf{\HeavyPairedThreeHMacroFOne\ (\HeavyPairedThreeHMacroEM)} \\
 \bottomrule
 \end{tabularx}
-\vspace{1.5pt}\par\noindent\parbox{\textwidth}{\raggedright\footnotesize $^{\dagger}$Controlled Reader QA for \texttt{Light w/o rerank} was evaluated on the initial-pool run (\LnrMacroRFive\% R@5).}
+\vspace{1.5pt}\par\noindent\parbox{\textwidth}{\raggedright\footnotesize $^{\dagger}$Controlled Reader QA for \texttt{Light w/o rerank} was evaluated on the initial-pool run (\LnrMacroRFive\% R@5). Matched \texttt{LinearRAG} uses \texttt{spacy en\_core\_web\_sm} and unmodified official defaults ($\theta{=}0.5$, \texttt{damping}=0.5, \texttt{passage\_ratio}=1.5, \texttt{passage\_node\_weight}=0.05) over exact stored 109M \texttt{bge-base-en-v1.5} vectors; official \texttt{LinearRAG} uses \texttt{en\_core\_web\_trf} on \texttt{MPNet}, whose lower cosine floor avoids BGE over-activation. The paired \LinRagRrLightPairedRFive\% Light reference uses the Ice Lake PG Stage~8 run on \texttt{idx 0..99} (vs.\ \VThirProvOnMacroRFive\% on the Skylake SQLite ablation runner in Table~\ref{tab:rq2-granular}, $p{=}0.562$).}
 \end{table*}
 
 \begin{table*}[t]
 \centering
-\caption{Direct Observation~2 $\Delta_{\mathrm{ent}}$ logit audit (\DentNPairs\ hidden-bridge pairs, \texttt{bge-reranker-v2-m3}) and held-out $\pm 20\%$ weight sensitivity sweep ($n{=}300$, \texttt{idx 100..199}, zero rerank; baseline \SensBaseRFive\% R@5).}
+\caption{Direct Observation~2 $\Delta_{\mathrm{ent}}$ entity-masked logit audit (\DentNPairs\ hidden-bridge pairs, \texttt{bge-reranker-v2-m3}; on \DentNInv\ inverted pairs, masked $\Delta_{\mathrm{ent}}(c_d){=}+\DentInvDeltaCd$ vs.\ $\Delta_{\mathrm{ent}}(c^*_2){=}+\DentInvDeltaCTwo \to +\DentInvDeltaQprov$ with provenance) and held-out $\pm 20\%$ weight sensitivity sweep ($n{=}300$, \texttt{idx 100..199}, zero rerank; baseline \SensBaseRFive\% R@5).}
 \label{tab:mech-sens}
 \scriptsize
 \setlength{\tabcolsep}{3.5pt}
